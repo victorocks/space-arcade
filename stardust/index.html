@@ -557,7 +557,7 @@ var PF = (function () {
       b = B[i];
       b.vx = (b.x - b.px) * idt; b.vy = (b.y - b.py) * idt;
       if (b.sleep) {
-        if (Math.abs(b.x - b.px) + Math.abs(b.y - b.py) > 0.2) { b.sleep = false; b.slow = 0; }
+        if ((!b.floor && b.contact === 0) || Math.abs(b.x - b.px) + Math.abs(b.y - b.py) > 0.2) { b.sleep = false; b.slow = 0; }
         else { b.vx = b.vy = 0; continue; }
       }
       if (b.floor) {
@@ -942,6 +942,7 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
 
 /* ===================================================================== GAME DATA */
 var R = PF.R, W = 340, H = 495, DANGER_Y = 92, DROP_Y = 42, TOP = 8, LW = 356, LH = TOP + H + 56;
+var DANGER_TIME = 3.5, DANGER_AGE = 1.2;
 var NAMES = ['Cosmic Dust', 'Pebble', 'Comet', 'Asteroid', 'Moon', 'Mercury', 'Mars', 'Earth', 'Neptune', 'Saturn', 'Jupiter', 'Star'];
 var EMO = ['✨', '🪨', '☄️', '🌑', '🌕', '🟤', '🔴', '🌍', '🔵', '🪐', '🟠', '⭐'];
 var COL = ['#b49cff', '#d2b48c', '#8eeaff', '#a49c90', '#e9e9f2', '#cdb9a3', '#ff7b45', '#4fb2ff', '#5f8fff', '#f3d79a', '#f2b57e', '#ffd84a', '#ff8cf0'];
@@ -1771,10 +1772,10 @@ function drawDanger(c) {
   var ledCol = warn ? (Math.sin(T * 20) > 0 ? '#ff3b5c' : '#ff9aad') : (G.near ? '#ffd84a' : '#46f0ff');
   c.fillStyle = ledCol; circ(c, -2, -2, 3.2); circ(c, W + 2, -2, 3.2);
   if (warn) {
-    var k = Math.min(1, G.danger / 2);
+    var k = Math.min(1, G.danger / DANGER_TIME);
     c.fillStyle = 'rgba(255,59,92,.85)'; c.fillRect(2, DANGER_Y - 2, (W - 4) * k, 4);
     c.font = '800 ' + fs(14) + 'px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'bottom';
-    c.fillStyle = '#ff6b85'; c.fillText('⚠ ' + Math.max(0, 2 - G.danger).toFixed(1) + 's', W / 2, DANGER_Y - 6);
+    c.fillStyle = '#ff6b85'; c.fillText('⚠ ' + Math.max(0, DANGER_TIME - G.danger).toFixed(1) + 's', W / 2, DANGER_Y - 6);
   }
 }
 function drawDropperBack(c) {
@@ -1966,7 +1967,7 @@ function render() {
         c.restore();
       }
       var blink = ((T * 0.9 + b.id * 1.73) % 4.3) < 0.14;
-      var mood = b.tier === 11 || b.born > 0.15 ? 'happy' : ((warn || G.state === 'over') && b.age >= 1 && b.y - b.r < DANGER_Y + 28 ? 'worried' : '');
+      var mood = b.tier === 11 || b.born > 0.15 ? 'happy' : ((warn || G.state === 'over') && b.age >= DANGER_AGE && b.y - b.r < DANGER_Y + 28 ? 'worried' : '');
       var lx = 0, ly = 0;
       if (!b.wild && !mood) {
         var bestD2 = (b.r * 3.4) * (b.r * 3.4);
@@ -2013,7 +2014,7 @@ function render() {
         c.fillText('TAP ★', b.x, py + 0.5);
         c.restore();
       }
-      if ((warn || G.state === 'over') && b.age >= 1 && b.y - b.r < DANGER_Y) {
+      if ((warn || G.state === 'over') && b.age >= DANGER_AGE && b.y - b.r < DANGER_Y) {
         c.strokeStyle = 'rgba(255,59,92,' + (0.5 + 0.5 * Math.sin(T * 20)) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(b.x, b.y, b.r + 3, 0, TAU); c.stroke();
       }
     }
@@ -2027,7 +2028,7 @@ function render() {
   c.setTransform(1, 0, 0, 1, 0, 0);
   if (G.danger > 0 && G.state === 'play') {
     var vg = c.createRadialGradient(cv.width / 2, cv.height / 2, Math.min(cv.width, cv.height) * .35, cv.width / 2, cv.height / 2, Math.max(cv.width, cv.height) * .75);
-    vg.addColorStop(0, 'rgba(255,0,60,0)'); vg.addColorStop(1, 'rgba(255,0,60,' + (0.18 + 0.12 * Math.sin(T * 22)) * Math.min(1, G.danger) + ')');
+    vg.addColorStop(0, 'rgba(255,0,60,0)'); vg.addColorStop(1, 'rgba(255,0,60,' + (0.18 + 0.12 * Math.sin(T * 22)) * Math.min(1, G.danger / DANGER_TIME) + ')');
     c.fillStyle = vg; c.fillRect(0, 0, cv.width, cv.height);
   }
   if (G.flash > 0) { c.fillStyle = 'rgba(255,248,220,' + (G.flash * 0.75) + ')'; c.fillRect(0, 0, cv.width, cv.height); }
@@ -2563,7 +2564,7 @@ function updateGame(dt) {
   if (G.comboShow > 0) G.comboShow -= dt;
   var over = false, near = false;
   for (i = 0; i < B.length; i++) {
-    var b = B[i]; if (b.age < 1.0) continue;
+    var b = B[i]; if (b.age < DANGER_AGE) continue;
     var top = b.y - b.r;
     if (top < DANGER_Y) { if (b.vx * b.vx + b.vy * b.vy < 120 * 120) over = true; }
     else if (top < DANGER_Y + 45) near = true;
@@ -2571,9 +2572,9 @@ function updateGame(dt) {
   G.near = near;
   if (over) {
     G.danger += dt; G.warnT -= dt;
-    if (G.warnT <= 0) { sfx.warn(); G.warnT = 0.45; }
-    if (G.danger > 2.0) { gameOver(); return; }
-  } else { G.danger = Math.max(0, G.danger - dt * 2); G.warnT = 0; }
+    if (G.warnT <= 0) { sfx.warn(); G.warnT = G.danger > DANGER_TIME - 1.2 ? 0.35 : 0.6; }
+    if (G.danger > DANGER_TIME) { gameOver(); return; }
+  } else { G.danger = Math.max(0, G.danger - dt * 2.5); G.warnT = 0; }
   if (G.factQueue.length && G.factDelay > 0) { G.factDelay -= dt; if (G.factDelay <= 0) showFact(G.factQueue.shift(), true); }
 }
 function updateFx(dt) {
