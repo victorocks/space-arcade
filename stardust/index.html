@@ -397,6 +397,16 @@ svg{display:block}
     <div class="row" style="margin-top:12px"><button class="btn primary" id="setClose">Done</button></div>
   </div></div>
 
+  <!-- Lingering Star detonation choice -->
+  <div class="modal hidden" id="mdStar"><div class="card">
+    <div class="kicker">⭐ STAR FORGED</div>
+    <h2>Trigger Supernova?</h2>
+    <canvas id="starCv" width="120" height="120" style="width:120px;height:120px;display:block;margin:8px auto"></canvas>
+    <p class="fact-txt" id="starChoiceTxt">Detonate this Star in a Supernova to vaporize nearby small worlds, earn bonus points, and clear space — or keep it shining in the chamber.</p>
+    <div class="row"><button class="btn primary" id="starBoom">💥 Explode Supernova</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" id="starKeep">✨ Keep Star</button></div>
+  </div></div>
+
   <!-- Game over -->
   <div class="modal hidden" id="mdOver"><div class="card">
     <div class="kicker danger">CHAMBER OVERFLOW</div>
@@ -416,8 +426,8 @@ svg{display:block}
 
 // ==PHYSICS_START==
 var PF = (function () {
-  var R = [13, 17, 22, 28, 35, 42, 50, 58, 66, 75, 84]; // radii per tier
-  var MAXT = 10; // Jupiter; merging two of these produces a star event
+  var R = [13, 17, 22, 28, 35, 42, 50, 58, 66, 75, 84, 92]; // radii per tier (11 = lingering Star)
+  var MAXT = 10, STAR_TIER = 11; // merging two Jupiters produces a lingering Star
   function mulberry32(a) {
     return function () {
       a |= 0; a = (a + 0x6D2B79F5) | 0;
@@ -442,6 +452,7 @@ var PF = (function () {
   }
   function canMerge(a, b) {
     if (a.merging || b.merging || a.dead || b.dead) return false;
+    if (a.tier >= STAR_TIER || b.tier >= STAR_TIER) return false;
     if (a.wild || b.wild) return true;
     return a.tier === b.tier;
   }
@@ -457,10 +468,10 @@ var PF = (function () {
       vx = (a.vx + b.vx) / 2; vy = (a.vy + b.vy) / 2; r0 = Math.max(a.r, b.r);
     }
     a.dead = b.dead = true;
-    if (nt > MAXT) { ev.push({ type: 'star', x: x, y: y, wild: wild }); return; }
+    if (nt > MAXT) nt = STAR_TIER;
     var nb = addBody(w, x, Math.min(y, w.H - r0), nt, false);
-    nb.r = r0; nb.m = r0 * r0; nb.gr = (nb.tr - r0) / 0.12; // grow smoothly over 0.12s
-    nb.vx = vx * 0.65; nb.vy = Math.min(vy * 0.55, -75); nb.born = 1;
+    nb.r = r0; nb.m = r0 * r0; nb.gr = (nb.tr - r0) / (nt === STAR_TIER ? 0.16 : 0.12); // grow smoothly
+    nb.vx = vx * 0.65; nb.vy = Math.min(vy * 0.55, nt === STAR_TIER ? -90 : -75); nb.born = 1;
     var rad = nb.tr * 2.5;
     for (var ri = 0; ri < w.bodies.length; ri++) {
       var ob = w.bodies[ri];
@@ -473,7 +484,7 @@ var PF = (function () {
         ob.sleep = false; ob.slow = 0;
       }
     }
-    ev.push({ type: 'merge', tier: nt, x: nb.x, y: nb.y, wild: wild, id: nb.id });
+    ev.push(nt === STAR_TIER ? { type: 'star', x: nb.x, y: nb.y, wild: wild, id: nb.id } : { type: 'merge', tier: nt, x: nb.x, y: nb.y, wild: wild, id: nb.id });
   }
   function step(w, dt) {
     var B = w.bodies, n = B.length, i, j, k, a, b, ev = [], pairs = [];
@@ -613,7 +624,53 @@ var PF = (function () {
     }
     return top;
   }
-  return { R: R, MAXT: MAXT, mulberry32: mulberry32, createWorld: createWorld, addBody: addBody, step: step, pulse: pulse, rayTop: rayTop };
+  function starAt(w, x, y) {
+    var best = null, bestD = 1e9;
+    for (var i = 0; i < w.bodies.length; i++) {
+      var b = w.bodies[i];
+      if (b.dead || b.tier !== STAR_TIER) continue;
+      var d = Math.hypot(x - b.x, y - b.y);
+      if (d <= b.r * 1.08 && d < bestD) { best = b; bestD = d; }
+    }
+    return best;
+  }
+  function detonateStar(w, id) {
+    var st = null, i;
+    for (i = 0; i < w.bodies.length; i++) {
+      var b = w.bodies[i];
+      if (!b.dead && b.tier === STAR_TIER && (id == null || b.id === id)) { st = b; break; }
+    }
+    if (!st) return null;
+    st.dead = true;
+    var clrRad = st.r * 2.2, blastRad = st.r * 4.2, cleared = [];
+    for (i = 0; i < w.bodies.length; i++) {
+      var ob = w.bodies[i];
+      if (ob.dead || ob === st) continue;
+      var dx = ob.x - st.x, dy = ob.y - st.y, d2 = dx * dx + dy * dy;
+      if (ob.tier <= 3 && !ob.wild && d2 <= clrRad * clrRad) {
+        ob.dead = true;
+        cleared.push({ x: ob.x, y: ob.y, tier: ob.tier });
+        continue;
+      }
+      if (d2 <= blastRad * blastRad) {
+        var d = Math.sqrt(d2), nx = d > 1 ? dx / d : 0, ny = d > 1 ? dy / d : -1;
+        var fall = 1 - d / blastRad;
+        var imp = Math.min(360, (190 + 170 * fall) * (0.45 + 0.55 * (1 - Math.min(85, ob.r) / 100)));
+        ob.vx += nx * imp;
+        ob.vy += ny * imp - 70 * fall;
+        var sp2 = ob.vx * ob.vx + ob.vy * ob.vy;
+        if (sp2 > w.maxV * w.maxV) {
+          var sc = w.maxV / Math.sqrt(sp2);
+          ob.vx *= sc; ob.vy *= sc;
+        }
+        ob.sleep = false; ob.slow = 0;
+      }
+    }
+    w.bodies = w.bodies.filter(function (q) { return !q.dead; });
+    wake(w);
+    return { type: 'supernova', id: st.id, x: st.x, y: st.y, r: st.r, cleared: cleared };
+  }
+  return { R: R, MAXT: MAXT, STAR_TIER: STAR_TIER, mulberry32: mulberry32, createWorld: createWorld, addBody: addBody, step: step, pulse: pulse, rayTop: rayTop, starAt: starAt, detonateStar: detonateStar };
 })();
 // ==PHYSICS_END==
 
@@ -624,6 +681,7 @@ var EMO = ['✨', '🪨', '☄️', '🌑', '🌕', '🟤', '🔴', '🌍', '�
 var COL = ['#b49cff', '#d2b48c', '#8eeaff', '#a49c90', '#e9e9f2', '#cdb9a3', '#ff7b45', '#4fb2ff', '#5f8fff', '#f3d79a', '#f2b57e', '#ffd84a', '#ff8cf0'];
 var POINTS = [0, 6, 12, 20, 30, 42, 56, 72, 90, 110, 132];
 var STAR_BONUS = 2500;
+var SUPERNOVA_BONUS = 1000;
 var WEIGHTS = [34, 28, 20, 12, 6];
 var FACTS = [
   'Space is sprinkled with grains of dust, most smaller than a speck of smoke. Around young stars these grains stick together — the very first step toward building planets.',
@@ -665,7 +723,7 @@ var LORE_NOTES = [
   'Keeper\'s Log: Sapphire storm belts howling faster than sound in the outer twilight.',
   'Keeper\'s Log: Crown jewels of ice and stone circling a giant lighter than water.',
   'Keeper\'s Log: The containment walls hum — one more giant could wake stellar fusion.',
-  'Keeper\'s Log: Twin giants ignite in golden plasma, turning the chamber into a miniature sun!'
+  'Keeper\'s Log: Twin giants ignite into a radiant miniature sun — let it shine in the chamber, or tap it to trigger a Supernova!'
 ];
 var EPOCHS = [
   { max: 1, label: 'Epoch I · Dust' },
@@ -695,7 +753,7 @@ var INTRO_PANELS = [
     scene: 'star',
     kicker: 'CHAPTER 3 · IGNITE A STAR',
     title: 'Chain Combos & Spark Fusion',
-    text: 'Hit ×3 chain merges to charge your ⚡ Gravity Pulse, keep the stack below the danger line, and fuse two Jupiters into a glowing Star!'
+    text: 'Hit ×3 chain merges to charge your ⚡ Gravity Pulse, keep the stack below the danger line, and fuse two Jupiters into a lingering Star — tap it whenever you choose to unleash a Supernova!'
   }
 ];
 var ACHIEVEMENTS = [
@@ -1546,7 +1604,7 @@ function render() {
   }
   drawDanger(c);
   if (G.world && G.state !== 'title') {
-    var live = G.state === 'play' || G.state === 'paused' || G.state === 'fact';
+    var live = G.state === 'play' || G.state === 'paused' || G.state === 'fact' || G.state === 'star';
     if (live) drawDropperBack(c);
     c.save(); c.beginPath(); c.rect(-3, -140, W + 6, H + 144); c.clip();
     var B = G.world.bodies, warn = G.danger > 0;
@@ -1573,6 +1631,25 @@ function render() {
         c.restore();
       } else {
         drawBody(c, b.wild ? 12 : b.tier, b.x, b.y, b.r, b.ang, b.born, false, { blink: blink, mood: mood, lx: lx, ly: ly });
+      }
+      if (b.tier === 11 && G.state === 'play') {
+        var pr = b.r * (1.07 + 0.04 * Math.sin(T * 4.5));
+        c.save();
+        c.strokeStyle = 'rgba(255,216,74,0.65)';
+        c.lineWidth = 2;
+        c.setLineDash([6, 5]);
+        c.beginPath(); c.arc(b.x, b.y, pr, 0, TAU); c.stroke();
+        c.setLineDash([]);
+        var py = b.y + b.r * 0.56, pw = 58, ph = 18;
+        c.fillStyle = 'rgba(10,6,30,0.82)';
+        c.strokeStyle = 'rgba(255,216,74,0.75)';
+        c.lineWidth = 1.2;
+        c.beginPath(); c.roundRect(b.x - pw / 2, py - ph / 2, pw, ph, 9); c.fill(); c.stroke();
+        c.fillStyle = '#ffd84a';
+        c.font = '900 12px system-ui,sans-serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText('TAP ★', b.x, py + 0.5);
+        c.restore();
       }
       if ((warn || G.state === 'over') && b.age >= 1 && b.y - b.r < DANGER_Y) {
         c.strokeStyle = 'rgba(255,59,92,' + (0.5 + 0.5 * Math.sin(T * 20)) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(b.x, b.y, b.r + 3, 0, TAU); c.stroke();
@@ -1683,7 +1760,7 @@ function paintNext() {
 var G = { mode: 'classic', state: 'title', world: null, score: 0, shown: 0, rng: Math.random, qn: 0, cur: null, next: null, curT: 0, dropX: W / 2,
   cooldown: 0, combo: 0, comboT: 0, comboShow: 0, pulses: 0, maxTier: 0, merges: 0, danger: 0, near: false, warnT: 0, shake: 0, flash: 0,
   factQueue: [], factDelay: 0, goal: null, goalDone: false, dayKey: 0, dayNum: 0, stars: 0, bestCombo: 0, aiming: false, newBest: false,
-  drops: 0, blocked: false, prevVy: {}, sq: {}, scoreRank: 0 };
+  drops: 0, blocked: false, prevVy: {}, sq: {}, starTap: null, chosenStarId: null, scoreRank: 0 };
 var P = [], RINGS = [], POPS = [];
 var factFromGame = false, factTier = 0, codexFrom = 'title', achFrom = 'title', scoresFrom = 'title', settingsFrom = 'title';
 var introStep = 0, introReturn = 'title', pendingMode = null, resetArmed = false;
@@ -1702,7 +1779,7 @@ function newGame(mode) {
   G.mode = mode; G.world = PF.createWorld({ W: W, H: H });
   G.score = 0; G.shown = 0; G.combo = 0; G.comboT = 0; G.comboShow = 0; G.pulses = 0; G.maxTier = 0; G.merges = 0; G.danger = 0; G.near = false;
   G.shake = 0; G.flash = 0; G.factQueue = []; G.factDelay = 0; G.goalDone = false; G.stars = 0; G.bestCombo = 0; G.cooldown = 0.35; G.dropX = W / 2;
-  G.newBest = false; G.drops = 0; G.blocked = false; G.prevVy = {}; G.sq = {}; G.scoreRank = 0;
+  G.newBest = false; G.drops = 0; G.blocked = false; G.prevVy = {}; G.sq = {}; G.starTap = null; G.chosenStarId = null; G.scoreRank = 0;
   P.length = 0; RINGS.length = 0; POPS.length = 0;
   if (mode === 'daily') {
     var d = dayInfo();
@@ -1723,7 +1800,7 @@ function newGame(mode) {
   updateHUD(true); updatePulse(); paintNext();
 }
 function hideAll() {
-  ['scrTitle', 'scrIntro', 'scrCodex', 'scrAch', 'scrScores', 'mdFact', 'mdPause', 'mdSettings', 'mdOver'].forEach(function (id) {
+  ['scrTitle', 'scrIntro', 'scrCodex', 'scrAch', 'scrScores', 'mdFact', 'mdPause', 'mdSettings', 'mdStar', 'mdOver'].forEach(function (id) {
     $(id).classList.add('hidden');
   });
 }
@@ -1860,11 +1937,15 @@ function handleEvents(ev) {
       store.stats.stars = (store.stats.stars || 0) + 1;
       var bonus = Math.round(STAR_BONUS * factor);
       addScore(bonus);
-      pushPop(e.x, e.y, '⭐ +' + bonus, '#ffd84a', true, true);
-      starBurst(e.x, e.y); G.flash = 1; G.shake = 16; sfx.star(); buzz([30, 40, 60]);
+      pushPop(e.x, e.y - R[11] * 0.4, '⭐ +' + bonus, '#ffd84a', true, true);
+      burst(e.x, e.y, 11, false);
+      RINGS.push({ x: e.x, y: e.y, r: 30, life: 0, max: 0.75, c: '#ffd84a', big: 1 });
+      RINGS.push({ x: e.x, y: e.y, r: 16, life: -0.1, max: 0.75, c: '#ffffff', big: 1 });
+      if (e.id) G.sq[e.id] = { s: -0.2, v: 2.0, ang: 0 };
+      G.flash = 0.55; G.shake = 8; sfx.star(); buzz([20, 30, 45]);
       if (G.maxTier < 11) G.maxTier = 11;
       checkTierAchs(11);
-      toast('⭐ A STAR IS BORN! ⭐');
+      toast('⭐ A STAR IS BORN! Tap it anytime to explode a Supernova.');
       discover(11, 1.2);
     }
   }
@@ -2252,16 +2333,84 @@ function pauseGame() {
   G.state = 'paused'; G.aiming = false; refreshSound(); $('mdPause').classList.remove('hidden');
 }
 function resumeGame() { $('mdPause').classList.add('hidden'); if (G.state === 'paused') G.state = 'play'; }
+function openStarChoice(starId) {
+  if (!G.world || G.state !== 'play') return;
+  var st = null, B = G.world.bodies;
+  for (var i = 0; i < B.length; i++) if (B[i].id === starId && B[i].tier === 11 && !B[i].dead) { st = B[i]; break; }
+  if (!st) return;
+  G.chosenStarId = starId; G.state = 'star'; G.aiming = false; G.starTap = null;
+  paintIcon($('starCv'), 11, 120, false);
+  $('mdStar').classList.remove('hidden');
+  sfx.click();
+}
+function closeStarChoice() {
+  $('mdStar').classList.add('hidden');
+  G.chosenStarId = null;
+  if (G.state === 'star') G.state = 'play';
+  sfx.click();
+}
+function triggerSupernova() {
+  var sid = G.chosenStarId;
+  $('mdStar').classList.add('hidden');
+  G.chosenStarId = null;
+  if (G.state === 'star') G.state = 'play';
+  if (!G.world || sid == null) return;
+  var res = PF.detonateStar(G.world, sid);
+  if (!res) return;
+  var pts = SUPERNOVA_BONUS + res.cleared.length * 60;
+  addScore(pts);
+  starBurst(res.x, res.y);
+  for (var k = 0; k < res.cleared.length; k++) {
+    var cl = res.cleared[k];
+    for (var s0 = 0; s0 < 6; s0++) {
+      var a = Math.random() * TAU, sp = 60 + Math.random() * 140;
+      P.push({ x: cl.x, y: cl.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0, max: 0.45 + Math.random() * 0.3, c: s0 === 0 ? '#ffffff' : '#ffd84a', sz: 1.6 + Math.random() * 1.4 });
+    }
+  }
+  pushPop(res.x, res.y, '💥 +' + pts, '#ffd84a', true, true);
+  G.flash = 1; G.shake = 16; sfx.star(); sfx.pulse(); buzz([35, 35, 65]);
+  toast(res.cleared.length ? ('💥 Supernova cleared ' + res.cleared.length + ' small worlds! +' + pts) : ('💥 Supernova unleashed! +' + pts));
+}
 
 /* ===================================================================== INPUT & WIRING */
-function setAim(e) { var rect = cv.getBoundingClientRect(); G.dropX = Math.max(0, Math.min(W, (e.clientX - rect.left - ox) / s)); }
+function stageCoords(e) {
+  var rect = cv.getBoundingClientRect();
+  return { x: (e.clientX - rect.left - ox) / s, y: (e.clientY - rect.top - oy) / s };
+}
+function setAim(e) { G.dropX = Math.max(0, Math.min(W, stageCoords(e).x)); }
 stage.addEventListener('pointerdown', function (e) {
   ensureAudio(); if (G.state !== 'play') return;
-  G.aiming = true; try { stage.setPointerCapture(e.pointerId); } catch (er) { /* */ } setAim(e); e.preventDefault();
+  var pt = stageCoords(e), hitStar = G.world ? PF.starAt(G.world, pt.x, pt.y) : null;
+  if (hitStar) {
+    G.starTap = { id: hitStar.id, cx: e.clientX, cy: e.clientY, moved: false };
+    G.aiming = false;
+  } else {
+    G.starTap = null;
+    G.aiming = true;
+    setAim(e);
+  }
+  try { stage.setPointerCapture(e.pointerId); } catch (er) { /* */ }
+  e.preventDefault();
 });
-stage.addEventListener('pointermove', function (e) { if (G.state !== 'play') return; if (G.aiming || e.pointerType === 'mouse') setAim(e); });
-stage.addEventListener('pointerup', function (e) { if (!G.aiming) return; G.aiming = false; if (G.state !== 'play') return; setAim(e); drop(); });
-stage.addEventListener('pointercancel', function () { G.aiming = false; });
+stage.addEventListener('pointermove', function (e) {
+  if (G.state !== 'play') return;
+  if (G.starTap && !G.starTap.moved) {
+    if (Math.hypot(e.clientX - G.starTap.cx, e.clientY - G.starTap.cy) > 12) {
+      G.starTap = null; G.aiming = true; setAim(e);
+    }
+    return;
+  }
+  if (G.aiming || e.pointerType === 'mouse') setAim(e);
+});
+stage.addEventListener('pointerup', function (e) {
+  if (G.starTap) {
+    var stId = G.starTap.id; G.starTap = null;
+    if (G.state === 'play') openStarChoice(stId);
+    return;
+  }
+  if (!G.aiming) return; G.aiming = false; if (G.state !== 'play') return; setAim(e); drop();
+});
+stage.addEventListener('pointercancel', function () { G.aiming = false; G.starTap = null; });
 document.addEventListener('pointerdown', ensureAudio, { passive: true });
 ['pointerdown', 'pointerup', 'pointermove'].forEach(function (tp) { $('disc').addEventListener(tp, function (e) { e.stopPropagation(); }); });
 $('disc').addEventListener('click', function () {
@@ -2283,9 +2432,12 @@ document.addEventListener('keydown', function (e) {
     else if (e.key === 'p' || e.key === 'Escape') pauseGame();
     else if (e.key === 'g') usePulse();
   } else if (G.state === 'paused' && (e.key === 'Escape' || e.key === 'p')) resumeGame();
+  else if (G.state === 'star' && e.key === 'Escape') { closeStarChoice(); e.preventDefault(); }
   else if (G.state === 'fact' && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) { closeFact(); e.preventDefault(); }
 });
 function on(id, fn) { $(id).addEventListener('click', function (e) { ensureAudio(); fn(e); }); }
+on('starBoom', triggerSupernova);
+on('starKeep', closeStarChoice);
 on('btnPlay', function () { sfx.click(); newGame('classic'); });
 on('btnDaily', function () { sfx.click(); newGame('daily'); });
 on('btnCodex', function () { sfx.click(); showCodex('title'); });
@@ -2411,10 +2563,13 @@ function frame(now) {
       var fc = $('factCv'), fx = fc.getContext('2d'); fx.setTransform(dpr, 0, 0, dpr, 0, 0); fx.clearRect(0, 0, 138, 138);
       drawBody(fx, factTier, 69, 69, 138 * .34 * (factTier === 9 ? .72 : 1) * (factTier === 11 ? .8 : 1), Math.sin(T * .8) * .3, 0, true);
     }
+    if (!$('mdStar').classList.contains('hidden')) {
+      paintIcon($('starCv'), 11, 120, false);
+    }
   } catch (err) { if (window.console) console.error(err); }
   requestAnimationFrame(frame);
 }
-try { if (/[?&]debug\b/.test(location.search)) window.PF_DEBUG = { G: G, PF: PF, store: store, gameOver: gameOver, usePulse: usePulse, PF_CLOUD: PF_CLOUD, sfx: sfx }; } catch (e) {}
+try { if (/[?&]debug\b/.test(location.search)) window.PF_DEBUG = { G: G, PF: PF, store: store, gameOver: gameOver, usePulse: usePulse, PF_CLOUD: PF_CLOUD, sfx: sfx, geom: function () { return { ox: ox, oy: oy, s: s }; } }; } catch (e) {}
 buildSprites();
 refreshSound();
 resize();
