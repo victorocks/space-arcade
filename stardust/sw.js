@@ -1,4 +1,4 @@
-const CACHE = 'stardust-pwa-v13';
+const CACHE = 'stardust-pwa-v14';
 const ASSETS = [
   './',
   './index.html',

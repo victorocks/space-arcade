@@ -15,12 +15,44 @@
   }
   if (isNative && P.App && P.App.addListener) {
     P.App.addListener('appStateChange', function (st) {
-      if (st && !st.isActive && window.SD_CLOUD && window.SD_CLOUD.syncCloud) window.SD_CLOUD.syncCloud();
+      if (st && !st.isActive) {
+        if (typeof window.SD_ON_PAUSE === 'function') window.SD_ON_PAUSE();
+        if (window.SD_CLOUD && window.SD_CLOUD.syncCloud) window.SD_CLOUD.syncCloud();
+      } else if (st && st.isActive && typeof window.SD_ON_RESUME === 'function') {
+        window.SD_ON_RESUME();
+      }
     });
     P.App.addListener('backButton', function () {
       if (typeof window.SD_HANDLE_BACK === 'function' && window.SD_HANDLE_BACK()) return;
       if (P.App.exitApp) P.App.exitApp();
     });
+  }
+
+  if (isNative && P.Filesystem && P.Share && typeof P.Filesystem.writeFile === 'function' && typeof P.Share.share === 'function') {
+    window.SD_NATIVE_SHARE_IMAGE = function (opts) {
+      try {
+        var o = opts || {};
+        var name = String(o.filename || 'stardust_snapshot.png').replace(/[^a-zA-Z0-9._-]/g, '_');
+        if (!o.base64) return Promise.resolve(false);
+        return P.Filesystem.writeFile({ path: name, data: o.base64, directory: 'CACHE' }).then(function (wres) {
+          var uriPromise = (wres && wres.uri) ? Promise.resolve(wres.uri)
+            : (typeof P.Filesystem.getUri === 'function'
+              ? P.Filesystem.getUri({ path: name, directory: 'CACHE' }).then(function (u) { return u && u.uri; })
+              : Promise.resolve(''));
+          return uriPromise.then(function (uri) {
+            if (!uri) return false;
+            return P.Share.share({
+              title: o.title || 'STARDUST',
+              text: o.text || '',
+              files: [uri],
+              dialogTitle: 'Share STARDUST Snapshot'
+            }).then(function () { return true; });
+          });
+        }).catch(function () { return false; });
+      } catch (e) {
+        return Promise.resolve(false);
+      }
+    };
   }
 
   var GS = P.PlayGames || P.GameServices || P.GameCenter;

@@ -2359,10 +2359,11 @@ c.fillText(G.merges+' merges · Best ×'+Math.max(1,G.bestCombo)+(G.stars?' · '
 c.textAlign='center';c.fillStyle='#8b96c8';c.font='italic 600 18px system-ui,sans-serif';
 c.fillText('“We are made of stardust,',360,898);
 c.fillText('and to stardust we shall return.”',360,922);
-sc.toBlob(function(blob){
-if(!blob){copyText(shareText());return;}
 var fn=isStar?('stardust_star_'+G.score+'.png'):('stardust_'+G.score+'.png');
 var txt=isStar?('⭐ I forged a STAR in '+shareText()):shareText();
+function runWebSave(){
+sc.toBlob(function(blob){
+if(!blob){copyText(txt);return;}
 try{
 var file=new File([blob],fn,{type:'image/png'});
 if(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
@@ -2377,6 +2378,21 @@ setTimeout(function(){URL.revokeObjectURL(u);},1500);
 toast(isStar?'⭐📸 Star screenshot saved!':'📸 Run snapshot saved!');
 }catch(e){copyText(txt);}
 },'image/png');
+}
+if(typeof window.SD_NATIVE_SHARE_IMAGE==='function'){
+try{
+var b64=sc.toDataURL('image/png').split(',')[1];
+var nat=window.SD_NATIVE_SHARE_IMAGE({base64:b64,filename:fn,title:'STARDUST',text:txt});
+if(nat&&typeof nat.then==='function'){
+nat.then(function(ok){
+if(ok)toast(isStar?'⭐📸 Star screenshot shared!':'📸 Snapshot shared!');
+else runWebSave();
+},runWebSave);
+return;
+}
+}catch(e){}
+}
+runWebSave();
 }catch(e){copyText(shareText());}
 }
 function updateGame(dt){
@@ -3167,9 +3183,11 @@ if(!$('mdOver').classList.contains('hidden')){showTitle();return true;}
 if(G.state==='play'){pauseGame();return true;}
 return false;
 };
+window.SD_ON_PAUSE=function(){save();setAudioPaused(true);pauseGame();};
+window.SD_ON_RESUME=function(){setAudioPaused(false);};
 document.addEventListener('visibilitychange',function(){
-if(document.hidden){save();setAudioPaused(true);pauseGame();}
-else setAudioPaused(false);
+if(document.hidden)window.SD_ON_PAUSE();
+else window.SD_ON_RESUME();
 });
 window.addEventListener('pagehide',function(){save();setAudioPaused(true);});
 window.addEventListener('resize',resize);
