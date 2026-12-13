@@ -1,4 +1,4 @@
-const CACHE = 'kessler-pwa-v3';
+const CACHE = 'kessler-pwa-v4';
 const ASSETS = [
   './',
   './index.html',

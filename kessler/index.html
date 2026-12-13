@@ -67,7 +67,7 @@ button:active{transform:scale(.96)}
 .hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--rim);background:var(--panel);flex-shrink:0;gap:8px}
 .hdr h2{margin:0;font-size:16px;font-weight:900;letter-spacing:1.4px;color:#e0f2fe}
 .hdr-meta{font-size:13px;font-weight:800;color:var(--gold);min-width:44px;text-align:right}
-.scroll{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
 
 /* Intro Screen */
 #scr-intro{justify-content:space-between;padding:12px 16px max(16px,env(safe-area-inset-bottom))}
@@ -89,11 +89,11 @@ button:active{transform:scale(.96)}
 /* Levels Screen */
 .daily-card{background:linear-gradient(135deg,#132347,#0f1b38);border:1px solid rgba(56,189,248,.35);border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;text-align:left;width:100%}
 .daily-card.locked{opacity:.76;border-color:var(--rim);background:var(--panel)}
-.daily-card .dc-l{display:flex;flex-direction:column;gap:3px}
+.daily-card .dc-l{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
 .daily-card .dc-t{font-size:15px;font-weight:800;color:#f8fafc}
 .daily-card .dc-s{font-size:12px;color:var(--muted);font-weight:600}
-.lvl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.lvl-card{background:var(--panel);border:1px solid var(--rim);border-radius:14px;padding:10px 6px;flex-direction:column;gap:4px;min-height:108px;text-align:center}
+.lvl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.lvl-card{background:var(--panel);border:1px solid var(--rim);border-radius:14px;padding:10px 6px;flex-direction:column;gap:4px;min-height:108px;min-width:0;width:100%;overflow:hidden;text-align:center}
 .lvl-card.done{border-color:rgba(52,211,153,.4);background:rgba(15,32,58,.95)}
 .lvl-card.locked{opacity:.48}
 .lvl-num{font-size:12px;font-weight:800;color:var(--muted)}
@@ -101,10 +101,10 @@ button:active{transform:scale(.96)}
 .lvl-st{font-size:13px;color:var(--gold);letter-spacing:1px}
 
 /* Album & Achievements */
-.alb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.alb-item{background:var(--panel);border:1px solid var(--rim);border-radius:14px;padding:10px 6px;flex-direction:column;gap:6px;min-height:112px;text-align:center}
+.alb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.alb-item{background:var(--panel);border:1px solid var(--rim);border-radius:14px;padding:10px 6px;flex-direction:column;gap:6px;min-height:112px;min-width:0;width:100%;overflow:hidden;text-align:center}
 .alb-item.locked{opacity:.52}
-.alb-nm{font-size:12px;font-weight:700;color:#e2e8f0;line-height:1.2}
+.alb-nm{font-size:12px;font-weight:700;color:#e2e8f0;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank-card{background:linear-gradient(135deg,#132245,#0d162d);border:1px solid rgba(56,189,248,.35);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
 .rank-top{display:flex;align-items:center;gap:12px}
 .rank-ico{font-size:32px;line-height:1}
@@ -135,6 +135,15 @@ button:active{transform:scale(.96)}
 .chip{padding:3px 8px;border-radius:999px;background:var(--card);border:1px solid var(--rim);font-size:12px;font-weight:800;color:var(--gold);white-space:nowrap}
 .chip.teal{color:#2dd4bf;border-color:rgba(45,212,191,.35)}
 .chip.pink{color:#f472b6;border-color:rgba(244,114,182,.35)}
+.chip.amber{color:#fde047;border-color:rgba(251,146,60,.55);background:rgba(124,45,18,.38)}
+.t-chal{margin:10px auto 0;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.45);color:#fef08a;font-size:12px;font-weight:800;max-width:94%;line-height:1.35}
+.custom-btn{width:100%;min-height:46px;border-radius:12px;background:rgba(13,22,45,.9);border:1px solid rgba(56,189,248,.35);color:#bae6fd;font-size:13px;font-weight:800;padding:8px 12px}
+.crash-bar{display:none;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:#260c19;border-top:1px solid rgba(251,113,133,.45);flex-shrink:0}
+.crash-bar.on{display:flex}
+.crash-msg{font-size:12px;font-weight:800;color:#fecdd3;flex:1;min-width:0}
+.crash-acts{display:flex;gap:6px;flex-shrink:0}
+.crash-acts button{min-height:44px;padding:0 12px;border-radius:10px;font-size:12px;font-weight:800;background:#13203d;border:1px solid var(--rim);color:#f1f5f9}
+.crash-acts .cb-pri{background:linear-gradient(135deg,#0ea5e9,#0284c7);border-color:#38bdf8;color:#fff}
 .board{position:relative;flex:1;min-height:220px;overflow:hidden;background:#050915}
 #cv{display:block;width:100%;height:100%;touch-action:none}
 #banner{position:absolute;left:50%;top:14px;transform:translateX(-50%) scale(.9);background:rgba(13,22,45,.94);border:1px solid var(--gold);color:#fef08a;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:900;letter-spacing:.8px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;z-index:5}
@@ -227,6 +236,7 @@ button:active{transform:scale(.96)}
       <h1>KESSLER</h1>
       <p id="t-sub">Orbital debris clean-up</p>
       <div id="t-stats" class="t-stats"></div>
+      <div id="t-chal" class="t-chal" style="display:none"></div>
     </div>
     <div class="t-cta">
       <button id="b-play" class="btn-pri">▶ Play Missions</button>
@@ -272,7 +282,7 @@ button:active{transform:scale(.96)}
     <div class="hdr">
       <button id="b-lvl-back" class="ibtn" aria-label="Back">←</button>
       <h2 id="h-missions">MISSIONS</h2>
-      <div id="lvl-stars" class="hdr-meta">★ 0/45</div>
+      <div id="lvl-stars" class="hdr-meta">★ 0/60</div>
     </div>
     <div class="scroll">
       <button id="b-daily2" class="daily-card">
@@ -282,6 +292,7 @@ button:active{transform:scale(.96)}
         </div>
         <span id="dc-badge" class="hdr-meta">→</span>
       </button>
+      <button id="b-custom" class="custom-btn">🧩 Custom Orbit / Share Code</button>
       <div id="lvl-grid" class="lvl-grid"></div>
     </div>
   </section>
@@ -291,7 +302,7 @@ button:active{transform:scale(.96)}
     <div class="hdr">
       <button id="b-alb-back" class="ibtn" aria-label="Back">←</button>
       <h2 id="h-patches">PATCH ALBUM</h2>
-      <div id="alb-cnt" class="hdr-meta">0/15</div>
+      <div id="alb-cnt" class="hdr-meta">0/20</div>
     </div>
     <div class="scroll">
       <div id="alb-grid" class="alb-grid"></div>
@@ -344,6 +355,7 @@ button:active{transform:scale(.96)}
         <span id="ch-fuel" class="chip">FUEL 5</span>
         <span id="ch-laser" class="chip teal" style="display:none">LASER 0</span>
         <span id="ch-sail" class="chip pink" style="display:none">SAIL 0</span>
+        <span id="ch-flare" class="chip amber" style="display:none">☀ FLARE</span>
       </div>
     </div>
     <div class="board">
@@ -355,6 +367,13 @@ button:active{transform:scale(.96)}
       </div>
     </div>
     <div id="g-info">Tap a craft to select.</div>
+    <div id="crash-bar" class="crash-bar">
+      <div id="crash-msg" class="crash-msg"></div>
+      <div class="crash-acts">
+        <button id="b-crash-undo" class="cb-pri">↶ Undo</button>
+        <button id="b-crash-retry">Restart</button>
+      </div>
+    </div>
     <div class="actions">
       <div id="act-tools" class="act-tools">
         <button id="b-laser" class="abtn laser">⚡ LASER</button>
@@ -463,6 +482,21 @@ button:active{transform:scale(.96)}
     </div>
   </div>
 
+  <!-- CUSTOM ORBIT CODE MODAL -->
+  <div id="md-custom" class="md-back" role="dialog" aria-modal="true">
+    <div class="md-card">
+      <div class="md-k">CUSTOM ORBIT</div>
+      <h3 id="cm-title" class="md-h">Custom Orbit Code</h3>
+      <p id="cm-desc" class="md-p"></p>
+      <textarea id="cm-in" class="sync-ta" placeholder="Paste KLP1-... code here"></textarea>
+      <div class="md-acts">
+        <button id="b-cm-play" class="btn-pri">▶ Play Code</button>
+        <button id="b-cm-gen" class="btn-ghost">🎲 Generate &amp; Copy</button>
+        <button id="b-cm-close" class="btn-ghost">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- OVERLAYS -->
   <div id="ach-toast">
     <div id="at-ico" class="at-ico">🏆</div>
@@ -489,11 +523,11 @@ var KL = (function () {
   var N = 12;                 // slots per ring (clock positions)
   var SPEED = [3, 2, 1, 0];   // slots advanced per turn, inner -> outer
   var MAXBOOM = 24;           // cascade safety cap
-  var TY = { T: 'tug', S: 'sat', H: 'sta', D: 'deb', E: 'deb' };
+  var TY = { T: 'tug', S: 'sat', H: 'sta', D: 'deb', E: 'deb', F: 'fuel' };
 
   function parse(str) {
     return str.trim().split(/\s+/).map(function (tok) {
-      var m = /^([TSHDE])(\d)(?:\/(\d))?:(\d+)$/.exec(tok);
+      var m = /^([TSHDEF])(\d)(?:\/(\d))?:(\d+)$/.exec(tok);
       if (!m) throw new Error('bad token ' + tok);
       return { t: TY[m[1]], r: +m[2], s: (+m[4]) % N, c: 0, e: m[3] != null ? +m[3] : -1, g: 0 };
     });
@@ -503,6 +537,7 @@ var KL = (function () {
     var s = {
       rings: def.rings, fuel: def.fuel, fuel0: def.fuel, laser: def.laser || 0, sail: def.sail || 0,
       cap: def.cap || 3, turn: 1, maxTurns: def.turns, goal: def.goal || 'clear',
+      flares: def.flares ? def.flares.slice() : [],
       ap: false, status: 'play', reason: '', burned: 0, nid: 1, wonAt: 0, objs: [], ev: [], lost: []
     };
     parse(def.objs).forEach(function (o) { o.id = s.nid++; s.objs.push(o); });
@@ -514,7 +549,8 @@ var KL = (function () {
     for (var i = 0; i < objs.length; i++) { var o = s.objs[i]; objs[i] = { id: o.id, t: o.t, r: o.r, s: o.s, c: o.c, e: o.e, g: o.g }; }
     return {
       rings: s.rings, fuel: s.fuel, fuel0: s.fuel0, laser: s.laser, sail: s.sail, cap: s.cap, turn: s.turn,
-      maxTurns: s.maxTurns, goal: s.goal, ap: s.ap, status: s.status, reason: s.reason, burned: s.burned,
+      maxTurns: s.maxTurns, goal: s.goal, flares: s.flares ? s.flares.slice() : [],
+      ap: s.ap, status: s.status, reason: s.reason, burned: s.burned,
       nid: s.nid, wonAt: s.wonAt, objs: objs, ev: [], lost: []
     };
   }
@@ -535,6 +571,7 @@ var KL = (function () {
     var out = [];
     if (s.status !== 'play' || s.ap) return out;
     s.objs.forEach(function (o) {
+      if (o.t === 'fuel') return;
       if (o.t === 'deb') {
         if (shooter(s, o)) {
           if (s.laser > 0) out.push({ k: 'laser', id: o.id });
@@ -550,11 +587,12 @@ var KL = (function () {
     return out;
   }
 
-  // tug captures debris sharing its slot (if it has room)
+  // tug captures debris & collects fuel pods sharing its slot
   function grab(s, d) {
     s.objs.filter(function (o) { return o.t === 'tug'; }).forEach(function (t) {
       at(s, t.r, t.s).forEach(function (o) {
         if (o.t === 'deb' && t.c < s.cap) { rm(s, o); t.c++; s.ev.push({ k: 'cap', tug: t.id, id: o.id, r: o.r, s: o.s, d: d }); }
+        else if (o.t === 'fuel') { rm(s, o); s.fuel += 2; s.ev.push({ k: 'refuel', tug: t.id, id: o.id, r: o.r, s: o.s, amt: 2 }); }
       });
     });
   }
@@ -595,9 +633,10 @@ var KL = (function () {
         if (t.t !== 'tug') return;
         g.forEach(function (d) {
           if (d.t === 'deb' && s.objs.indexOf(d) >= 0 && t.c < s.cap) { rm(s, d); t.c++; s.ev.push({ k: 'cap', tug: t.id, id: d.id, r: c.r, s: c.s, d: c.d }); }
+          else if (d.t === 'fuel' && s.objs.indexOf(d) >= 0) { rm(s, d); s.fuel += 2; s.ev.push({ k: 'refuel', tug: t.id, id: d.id, r: c.r, s: c.s, amt: 2 }); }
         });
       });
-      var rest = at(s, c.r, c.s);
+      var rest = at(s, c.r, c.s).filter(function (o) { return o.t !== 'fuel'; });
       if (rest.length < 2) continue;
       booms++;
       s.ev.push({ k: 'boom', r: c.r, s: c.s, d: c.d, ids: rest.map(function (o) { return o.id; }) });
@@ -633,6 +672,14 @@ var KL = (function () {
     s.objs.slice().forEach(function (o) {           // 1. drag sails pull debris down a ring
       if (o.t === 'deb' && o.g) { o.r--; if (o.r < 0) { rm(s, o); s.burned++; s.ev.push({ k: 'burn', id: o.id }); } }
     });
+    if (s.flares && s.flares.indexOf(s.turn) >= 0) { // 1b. solar flare thickens upper air
+      s.ev.push({ k: 'flare', turn: s.turn });
+      s.objs.slice().forEach(function (o) {
+        if (o.t !== 'deb') return;
+        if (o.r === 0) { rm(s, o); s.burned++; s.ev.push({ k: 'burn', id: o.id, flare: 1 }); }
+        else if (o.r === 1) { o.r = 0; o.e = -1; s.ev.push({ k: 'flare_drop', id: o.id }); }
+      });
+    }
     s.objs.forEach(function (o) {                    // 2. eccentric debris swaps altitude
       if (o.e >= 0) { var t = o.r; o.r = o.e; o.e = t; }
     });
@@ -742,15 +789,46 @@ var KL = (function () {
     return { rings: 3, fuel: 4, turns: 8, cap: 3, objs: 'T0:0 D1:4 D2:8 S1:9', goal: 'clear', par: 4 };
   }
 
+  // Quick 3-ring beginner scramble playable before Daily Puzzle unlocks
+  function practice(seed) {
+    var sBase = (seed == null ? Date.now() : seed) | 0;
+    for (var k = 0; k < 120; k++) {
+      var rng = mulberry32((sBase * 2654435761 + k * 97) | 0);
+      var ri = function (n) { return Math.floor(rng() * n); };
+      var used = {}, toks = [];
+      var place = function (ch, r) {
+        for (var tries = 0; tries < 40; tries++) {
+          var sl = ri(N), key0 = r * N + sl;
+          if (!used[key0]) { used[key0] = 1; toks.push(ch + r + ':' + sl); return; }
+        }
+      };
+      place('T', ri(3));
+      place('S', ri(3));
+      place('D', ri(3));
+      place('D', ri(3));
+      var def = { name: 'Practice', rings: 3, fuel: 4, turns: 6, cap: 3, objs: toks.join(' '), goal: 'clear' };
+      var s0 = init(def);
+      if (forecast(s0).booms.length > 0) continue;
+      var w = s0; while (w.status === 'play') w = endTurn(w);
+      if (w.status === 'won') continue;
+      var r = solve(def, { limit: 6000 });
+      if (r.ok && r.turns >= 2 && r.turns <= 4) {
+        def.par = r.turns;
+        return def;
+      }
+    }
+    return { name: 'Practice', rings: 3, fuel: 4, turns: 6, cap: 3, objs: 'T0:0 D1:0 D2:2 S1:9', goal: 'clear', par: 3 };
+  }
+
   return {
     N: N, SPEED: SPEED, init: init, clone: clone, legal: legal, act: act, endTurn: endTurn, forecast: forecast,
     solve: solve, key: key, byId: byId, shooter: shooter, costOf: costOf, debrisLeft: debrisLeft,
-    mulberry32: mulberry32, daily: daily, randomDef: randomDef, parse: parse, LEVELS: null
+    mulberry32: mulberry32, daily: daily, practice: practice, randomDef: randomDef, parse: parse, LEVELS: null
   };
 })();
 
 
-/* ----- Handcrafted missions (objs: T=tug S=satellite H=station D=debris E=eccentric debris  ring:slot, E lo/hi) ----- */
+/* ----- Handcrafted missions (objs: T=tug S=satellite H=station D=debris E=eccentric debris F=fuel pod) ----- */
 KL.LEVELS = [
 { name: 'First Catch', short: 'FIRST CATCH', icon: 'tug', hue: 140, rings: 2, fuel: 2, turns: 3, cap: 3, objs: 'T0:0 D1:0', par: 1,
   tut: [{ t: 'This is your TUG. Tap it to select.', at: 'o1', on: 'sel1' }, { t: 'Debris sits right above. ▲ RAISE into its slot – moving into debris grabs it instantly!', at: 'b-up', on: 'up' }],
@@ -793,7 +871,19 @@ KL.LEVELS = [
   fact: { title: 'Thin Air', text: 'Air drag cleans low orbits: near 400 km junk falls within a few years, but at 800 km it can linger for decades to centuries. In February 2022 a geomagnetic storm thickened the upper air and dragged down about 38 new Starlink satellites.' } },
 { name: 'Kessler Syndrome', short: 'KESSLER 1978', icon: 'k', hue: 275, rings: 4, fuel: 6, turns: 10, cap: 2, laser: 1, sail: 1, objs: 'T0:0 T2:9 H1:2 S3:8 S2:5 D1:9 D3:11 E2/1:2 E3/2:9 D0:1', par: 8,
   tut: [{ t: 'Final exam: every tool, every orbit. Use ↶ UNDO freely – it\'s a puzzle!', at: 'b-undo', on: 'tap' }],
-  fact: { title: 'Kessler Syndrome', text: 'In 1978 NASA scientist Donald J. Kessler warned that collisions could create debris that causes more collisions – a self-sustaining cascade now called the Kessler syndrome. Cleaning up big derelicts is how we prevent it.' } }
+  fact: { title: 'Kessler Syndrome', text: 'In 1978 NASA scientist Donald J. Kessler warned that collisions could create debris that causes more collisions – a self-sustaining cascade now called the Kessler syndrome. Cleaning up big derelicts is how we prevent it.' } },
+{ name: 'Fuel Depot', short: 'FUEL DEPOT', icon: 'fuel', hue: 155, rings: 3, fuel: 2, turns: 8, cap: 3, objs: 'T0:0 F1:0 S1:3 D1:11 D2:3 D2:2', par: 5,
+  tut: [{ t: 'Low fuel! Fly your tug into the green REFUEL POD above to gain +2 FUEL mid-mission.', at: 'o2', on: 'tap' }],
+  fact: { title: 'Orbital Refueling', text: 'Running out of propellant ends most satellite missions. Upcoming orbital propellant depots and servicer craft aim to top up tugs in space so one cleaner can clear many pieces of junk.' } },
+{ name: 'Solar Flare Sweep', short: 'FLARE SWEEP', icon: 'flare', hue: 38, rings: 3, fuel: 3, turns: 6, cap: 3, flares: [2], objs: 'T1:3 S1:7 D0:5 D1:2 D2:3 E2/1:11', par: 5,
+  tut: [{ t: 'SOLAR FLARE hits at End of Turn 2: Ring 0 debris burns up and Ring 1 debris drops 1 ring!', at: 'ch-flare', on: 'tap' }],
+  fact: { title: 'Geomagnetic Drag', text: 'Strong solar flares warm Earth\'s thermosphere so thin air puffs outward, rapidly braking debris in low orbits — though satellites must boost higher afterward to stay aloft.' } },
+{ name: 'GEO Refuel Run', short: 'GEO REFUEL', icon: 'fuel', hue: 170, rings: 4, fuel: 1, turns: 8, cap: 2, laser: 1, objs: 'T2:6 F3:6 S3:2 D3:9 E1/2:4 D0:1', par: 5,
+  fact: { title: 'In-Orbit Servicing', text: 'Northrop Grumman\'s MEV-1 and MEV-2 missions docked with aging communications satellites in geostationary orbit to extend their lives by years instead of abandoning them.' } },
+{ name: 'Double Flare Storm', short: '2× FLARE STORM', icon: 'flare', hue: 25, rings: 3, fuel: 4, turns: 7, cap: 2, sail: 1, flares: [2, 4], objs: 'H1:0 T2:5 S2:1 D2:9 E2/1:3 D1:7', par: 4,
+  fact: { title: 'Solar Cycle 25', text: 'During solar maximum (~every 11 years), frequent X-class flares and CMEs accelerate orbital decay of low-altitude rocket bodies — helping sweep LEO clean naturally.' } },
+{ name: 'Omega Cascade', short: 'OMEGA CASCADE', icon: 'star', hue: 280, rings: 4, fuel: 3, turns: 8, cap: 2, laser: 1, sail: 1, flares: [3], objs: 'T0:0 T2:6 F1:3 H1:8 S3:2 D2:10 E2/3:5 D3:11', par: 6,
+  fact: { title: 'Active Debris Removal', text: 'Combining orbital servicing, drag sails, pulsed lasers, and solar-cycle timing lets mission directors retire high-risk derelicts before a single collision sparks a global cascade.' } }
 ];
 /*LOGIC_END*/
 
@@ -1199,14 +1289,14 @@ var I18N = {
     ach_first_clear_n: 'First Catch', ach_first_clear_d: 'Clear Mission 1',
     ach_star3_1_n: 'Precision Orbit', ach_star3_1_d: 'Earn ★★★ on any mission',
     ach_star3_5_n: 'Orbital Ace', ach_star3_5_d: 'Earn ★★★ on 5 missions',
-    ach_star3_all_n: 'Flawless Skies', ach_star3_all_d: 'Earn ★★★ on all 15 missions',
+    ach_star3_all_n: 'Flawless Skies', ach_star3_all_d: 'Earn ★★★ on all 20 missions',
     ach_no_undo_n: 'First Try', ach_no_undo_d: 'Clear Mission 3+ without Undo',
     ach_burn_5_n: 'Atmospheric Cleaner', ach_burn_5_d: 'Burn up 5 debris pieces total',
     ach_use_laser_n: 'Laser Operator', ach_use_laser_d: 'Fire the Laser Broom',
     ach_use_sail_n: 'Solar Sailor', ach_use_sail_d: 'Deploy a Drag Sail',
     ach_clear_iss_n: 'Station Guardian', ach_clear_iss_d: 'Clear Mission 7 (ISS Burn)',
     ach_clear_geo_n: 'High Altitude', ach_clear_geo_d: 'Clear Mission 8 (Graveyard Orbit)',
-    ach_clear_all_n: 'Sky Sweeper', ach_clear_all_d: 'Complete all 15 missions',
+    ach_clear_all_n: 'Sky Sweeper', ach_clear_all_d: 'Complete all 20 missions',
     ach_daily_unlock_n: 'Certified Director', ach_daily_unlock_d: 'Unlock the Daily Puzzle (5 missions)',
     ach_daily_win_n: 'Daily Shift', ach_daily_win_d: 'Complete a Daily Puzzle',
     ach_streak_3_n: 'Steady Orbit', ach_streak_3_d: 'Reach a 3-day Daily streak',
@@ -1253,7 +1343,33 @@ var I18N = {
     err_json_cs: 'Backup checksum mismatch.',
     prov_code: '☁️ Sync Code: Active',
     prov_play: '🤖 Play Games: Native Hook',
-    prov_icloud: '🍎 iCloud: Native Hook'
+    prov_icloud: '🍎 iCloud: Native Hook',
+
+    flare_chip_now: '☀ FLARE NOW',
+    flare_chip_soon: '☀ FLARE T{t}',
+    banner_refuel: '+2 FUEL!',
+    banner_flare: '☀ SOLAR FLARE!',
+    info_fuel: 'Refuel Pod · Fly any tug into it for +2 FUEL (safe for satellites).',
+    btn_inspect_crash: '🔍 Inspect Crash',
+    crash_loc: '💥 Impact at Ring {r} Slot {s}',
+    practice_btn: '🚀 Practice Scramble',
+    practice_title: 'Practice Scramble',
+    practice_mode_lbl: 'Practice Scramble',
+    daily_lock_prompt: 'Clear {req} missions ({done}/{req} done) to unlock ranked Daily Orbits — or warm up with a quick 3-ring Practice Scramble now!',
+    custom_btn: '🧩 Custom Orbit / Share Code',
+    custom_title: 'Custom Orbit Code',
+    custom_desc: 'Paste a KLP1-... board code from a friend, or generate a verified random puzzle to share.',
+    custom_ph: 'Paste KLP1-... code here',
+    custom_play: '▶ Play Code',
+    custom_gen: '🎲 Generate & Copy',
+    custom_bad: 'Invalid or corrupted KLP1-... code.',
+    custom_copied: '🧩 Puzzle code copied!',
+    custom_mode_lbl: 'Custom Orbit',
+    share_board_btn: '🧩 Share Board',
+    board_copied: '🧩 Board code copied!',
+    btn_challenge: '🏆 Challenge',
+    chal_banner: '🏆 {name} cleared in {turns}t ({stars}★) — beat their run!',
+    chal_won: '🏆 Challenge beaten vs {name}!'
   },
 
   es: {
@@ -1443,14 +1559,14 @@ var I18N = {
     ach_first_clear_n: 'Primera Captura', ach_first_clear_d: 'Completa la Misión 1',
     ach_star3_1_n: 'Órbita Precisa', ach_star3_1_d: 'Consigue ★★★ en cualquier misión',
     ach_star3_5_n: 'As Orbital', ach_star3_5_d: 'Consigue ★★★ en 5 misiones',
-    ach_star3_all_n: 'Cielos Perfectos', ach_star3_all_d: 'Consigue ★★★ en las 15 misiones',
+    ach_star3_all_n: 'Cielos Perfectos', ach_star3_all_d: 'Consigue ★★★ en las 20 misiones',
     ach_no_undo_n: 'A la Primera', ach_no_undo_d: 'Supera Misión 3+ sin Deshacer',
     ach_burn_5_n: 'Reentrada Limpia', ach_burn_5_d: 'Quema 5 piezas de basura en total',
     ach_use_laser_n: 'Operador Láser', ach_use_laser_d: 'Dispara el Láser Orbital',
     ach_use_sail_n: 'Navegante Solar', ach_use_sail_d: 'Despliega una Vela Solar',
     ach_clear_iss_n: 'Guardián de la EEI', ach_clear_iss_d: 'Supera la Misión 7 (ISS)',
     ach_clear_geo_n: 'Alta Altitud', ach_clear_geo_d: 'Supera la Misión 8 (GEO)',
-    ach_clear_all_n: 'Cielos Despejados', ach_clear_all_d: 'Completa las 15 misiones',
+    ach_clear_all_n: 'Cielos Despejados', ach_clear_all_d: 'Completa las 20 misiones',
     ach_daily_unlock_n: 'Dirección Certificada', ach_daily_unlock_d: 'Desbloquea el Reto Diario (5 misiones)',
     ach_daily_win_n: 'Turno Diario', ach_daily_win_d: 'Completa un Reto Diario',
     ach_streak_3_n: 'Órbita Constante', ach_streak_3_d: 'Racha diaria de 3 días',
@@ -1497,7 +1613,33 @@ var I18N = {
     err_json_cs: 'Checksum de respaldo incorrecto.',
     prov_code: '☁️ Código Sync: Activo',
     prov_play: '🤖 Play Games: Hook Nativo',
-    prov_icloud: '🍎 iCloud: Hook Nativo'
+    prov_icloud: '🍎 iCloud: Hook Nativo',
+
+    flare_chip_now: '☀ LLAMARADA YA',
+    flare_chip_soon: '☀ LLAMARADA T{t}',
+    banner_refuel: '+2 ¡COMB.!',
+    banner_flare: '☀ ¡LLAMARADA!',
+    info_fuel: 'Depósito · Lleva un remolcador para +2 COMB. (seguro para satélites).',
+    btn_inspect_crash: '🔍 Ver Choque',
+    crash_loc: '💥 Impacto en Órbita {r} Casilla {s}',
+    practice_btn: '🚀 Práctica Rápida',
+    practice_title: 'Órbita de Práctica',
+    practice_mode_lbl: 'Práctica Rápida',
+    daily_lock_prompt: 'Supera {req} misiones ({done}/{req}) para abrir el Reto Diario — ¡o entrena ahora en una Órbita de Práctica!',
+    custom_btn: '🧩 Órbita Personalizada / Código',
+    custom_title: 'Código de Órbita',
+    custom_desc: 'Pega un código KLP1-... de un amigo o genera una órbita aleatoria verificada para compartir.',
+    custom_ph: 'Pega el código KLP1-... aquí',
+    custom_play: '▶ Jugar Código',
+    custom_gen: '🎲 Generar y Copiar',
+    custom_bad: 'Código KLP1-... inválido.',
+    custom_copied: '🧩 ¡Código copiado!',
+    custom_mode_lbl: 'Órbita Custom',
+    share_board_btn: '🧩 Compartir Tablero',
+    board_copied: '🧩 ¡Tablero copiado!',
+    btn_challenge: '🏆 Retar',
+    chal_banner: '🏆 {name} completó en {turns}t ({stars}★) — ¡supéralo!',
+    chal_won: '🏆 ¡Reto superado contra {name}!'
   },
 
   ja: {
@@ -1687,14 +1829,14 @@ var I18N = {
     ach_first_clear_n: '初回収', ach_first_clear_d: 'ミッション1をクリア',
     ach_star3_1_n: '精密軌道', ach_star3_1_d: 'いずれかで★★★獲得',
     ach_star3_5_n: '軌道エース', ach_star3_5_d: '5つのミッションで★★★獲得',
-    ach_star3_all_n: '完璧な空', ach_star3_all_d: '全15ミッションで★★★獲得',
+    ach_star3_all_n: '完璧な空', ach_star3_all_d: '全20ミッションで★★★獲得',
     ach_no_undo_n: '一発クリア', ach_no_undo_d: 'ミッション3以降を戻す無しでクリア',
     ach_burn_5_n: '大気圏清掃', ach_burn_5_d: 'デブリを累計5個焼却する',
     ach_use_laser_n: 'レーザー射手', ach_use_laser_d: 'レーザーブルームを発射',
     ach_use_sail_n: 'ソーラーセイル', ach_use_sail_d: 'ドラッグセイルを展開',
     ach_clear_iss_n: 'ISS防衛隊長', ach_clear_iss_d: 'ミッション7をクリア',
     ach_clear_geo_n: '静止軌道管理', ach_clear_geo_d: 'ミッション8をクリア',
-    ach_clear_all_n: '宇宙の掃除屋', ach_clear_all_d: '全15ミッションを制覇',
+    ach_clear_all_n: '宇宙の掃除屋', ach_clear_all_d: '全20ミッションを制覇',
     ach_daily_unlock_n: '認定ディレクター', ach_daily_unlock_d: 'デイリー任務を解放 (5任務)',
     ach_daily_win_n: '日課達成', ach_daily_win_d: 'デイリー任務をクリア',
     ach_streak_3_n: '安定軌道', ach_streak_3_d: 'デイリー3日連続クリア',
@@ -1741,7 +1883,33 @@ var I18N = {
     err_json_cs: 'バックアップ検証エラー。',
     prov_code: '☁️ 同期コード: 有効',
     prov_play: '🤖 Play Games: ネイティブ対応',
-    prov_icloud: '🍎 iCloud: ネイティブ対応'
+    prov_icloud: '🍎 iCloud: ネイティブ対応',
+
+    flare_chip_now: '☀ フレア発生',
+    flare_chip_soon: '☀ フレア T{t}',
+    banner_refuel: '+2 燃料補給!',
+    banner_flare: '☀ 太陽フレア!',
+    info_fuel: '燃料ポッド · タグ船で接触すると燃料+2（衛星には安全）',
+    btn_inspect_crash: '🔍 衝突位置を見る',
+    crash_loc: '💥 軌道{r} スロット{s}で衝突',
+    practice_btn: '🚀 練習スクランブル',
+    practice_title: '練習スクランブル',
+    practice_mode_lbl: '練習スクランブル',
+    daily_lock_prompt: 'あと{req}ミッション達成でデイリー解放（現在{done}/{req}）。それまでは3軌道の練習モードですぐ遊べます！',
+    custom_btn: '🧩 カスタム軌道 / 共有コード',
+    custom_title: 'カスタム軌道コード',
+    custom_desc: '友だちの KLP1-... コードを貼り付けるか、ランダム問題を作ってコピーできます。',
+    custom_ph: 'KLP1-... コードを貼り付け',
+    custom_play: '▶ このコードで遊ぶ',
+    custom_gen: '🎲 生成してコピー',
+    custom_bad: '無効な KLP1-... コードです。',
+    custom_copied: '🧩 問題コードをコピーしました！',
+    custom_mode_lbl: 'カスタム軌道',
+    share_board_btn: '🧩 盤面を共有',
+    board_copied: '🧩 盤面コードをコピー！',
+    btn_challenge: '🏆 挑戦状',
+    chal_banner: '🏆 {name}が{turns}T({stars}★)で達成 — 記録に挑もう！',
+    chal_won: '🏆 {name}の記録に勝利！'
   }
 };
 
@@ -2101,17 +2269,73 @@ var KL_CLOUD = (function () {
     }
   }
 
+  function encodePuzzle(def) {
+    if (!def || !def.objs) return '';
+    var p = {
+      r: def.rings || 3,
+      f: def.fuel != null ? def.fuel : 4,
+      t: def.turns || 8,
+      c: def.cap || 3,
+      g: def.goal === 'survive' ? 1 : 0,
+      l: def.laser || 0,
+      s: def.sail || 0,
+      o: String(def.objs).trim(),
+      p: def.par || 5
+    };
+    if (def.flares && def.flares.length) p.fl = def.flares.slice();
+    var payload = toB64Url(JSON.stringify(p));
+    return 'KLP1-' + payload + '.' + fnv1a('KLP1:' + payload);
+  }
+
+  function decodePuzzle(codeStr) {
+    var raw = String(codeStr || '').trim();
+    if (!raw || raw.indexOf('KLP1-') !== 0) return { ok: false, errKey: 'custom_bad' };
+    var dot = raw.lastIndexOf('.');
+    if (dot <= 5 || dot >= raw.length - 1) return { ok: false, errKey: 'custom_bad' };
+    var payload = raw.slice(5, dot);
+    var cs = raw.slice(dot + 1).toUpperCase();
+    if (fnv1a('KLP1:' + payload) !== cs) return { ok: false, errKey: 'custom_bad' };
+    try {
+      var p = JSON.parse(fromB64Url(payload));
+      if (!p || !p.o) return { ok: false, errKey: 'custom_bad' };
+      var def = {
+        name: 'Custom Orbit',
+        rings: Math.max(2, Math.min(4, p.r | 0)),
+        fuel: Math.max(0, Math.min(20, p.f | 0)),
+        turns: Math.max(1, Math.min(20, p.t | 0)),
+        cap: Math.max(1, Math.min(6, p.c | 0)),
+        goal: p.g ? 'survive' : 'clear',
+        laser: Math.max(0, Math.min(5, p.l | 0)),
+        sail: Math.max(0, Math.min(5, p.s | 0)),
+        objs: String(p.o).trim(),
+        par: Math.max(1, Math.min(20, p.p | 0))
+      };
+      if (Array.isArray(p.fl) && p.fl.length) {
+        def.flares = p.fl.map(function (x) { return x | 0; }).filter(function (x) { return x > 0; });
+      }
+      return { ok: true, def: def };
+    } catch (e) {
+      return { ok: false, errKey: 'custom_bad' };
+    }
+  }
+
   return {
     exportCode: exportCode,
     importCode: importCode,
     exportJson: exportJson,
     importJson: importJson,
+    encodePuzzle: encodePuzzle,
+    decodePuzzle: decodePuzzle,
     providers: providers,
     registerNativeProvider: registerNativeProvider,
     syncNativePush: syncNativePush
   };
 })();
-if (typeof window !== 'undefined') window.KL_CLOUD = KL_CLOUD;
+var KL_PUZZLE = { encode: KL_CLOUD.encodePuzzle, decode: KL_CLOUD.decodePuzzle };
+if (typeof window !== 'undefined') {
+  window.KL_CLOUD = KL_CLOUD;
+  window.KL_PUZZLE = KL_PUZZLE;
+}
 
 /* ===================================================================== DUAL-BUS PROCEDURAL AUDIO & HAPTICS */
 var AU = (function () {
@@ -3138,6 +3362,41 @@ function drawLegend(ctx, nRings) {
   ctx.restore();
 }
 
+function drawFuel(ctx, x, y, r, tm, ghost) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (ghost) ctx.globalAlpha = 0.25;
+  var pulse = ghost ? 1 : (1 + 0.07 * Math.sin(tm * 4.5));
+  ctx.scale(pulse, pulse);
+  if (!ghost) {
+    var grd = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.45);
+    grd.addColorStop(0, 'rgba(52, 211, 153, 0.45)');
+    grd.addColorStop(1, 'rgba(52, 211, 153, 0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.45, 0, 6.283);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#065f46';
+  ctx.strokeStyle = '#6ee7b7';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(-r * 0.56, -r * 0.66, r * 1.12, r * 1.32, r * 0.28);
+  else ctx.rect(-r * 0.56, -r * 0.66, r * 1.12, r * 1.32);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#34d399';
+  ctx.fillRect(-r * 0.24, -r * 0.84, r * 0.48, r * 0.2);
+  if (!ghost) {
+    ctx.fillStyle = '#ecfdf5';
+    ctx.font = '900 ' + Math.max(9, Math.round(r * 0.72)) + 'px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('+2', 0, r * 0.04);
+  }
+  ctx.restore();
+}
+
 function drawBoard(tm) {
   var cv = document.getElementById('cv');
   if (!cv) return;
@@ -3155,6 +3414,31 @@ function drawBoard(tm) {
   var selO = (typeof G !== 'undefined' && G.sel != null && typeof KL !== 'undefined') ? KL.byId(st, G.sel) : null;
   var burnGlow = !!(selO && selO.t === 'tug' && selO.r === 0 && selO.c > 0);
   drawEarth(ctx, V.cx, V.cy, V.earth, tm, burnGlow);
+
+  if (st.flares && st.flares.length && V.rings && V.rings.length) {
+    var flareNow = st.flares.indexOf(st.turn) >= 0;
+    var flareSoon = !flareNow && st.flares.indexOf(st.turn + 1) >= 0;
+    if (flareNow || flareSoon) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(V.cx, V.cy, V.rings[0], 0, 6.283);
+      ctx.strokeStyle = flareNow
+        ? ('rgba(251, 146, 60, ' + (0.28 + 0.16 * Math.sin(tm * 7)) + ')')
+        : ('rgba(251, 191, 36, ' + (0.24 + 0.1 * Math.sin(tm * 4)) + ')');
+      ctx.lineWidth = flareNow ? 12 : 6;
+      if (!flareNow) ctx.setLineDash([6, 6]);
+      ctx.stroke();
+      if (V.rings.length > 1) {
+        ctx.beginPath();
+        ctx.arc(V.cx, V.cy, V.rings[1], 0, 6.283);
+        ctx.strokeStyle = flareNow ? 'rgba(253, 224, 71, 0.36)' : 'rgba(251, 191, 36, 0.2)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([5, 6]);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
 
   // Orbit motion trails
   for (var tr = 0; tr < TRAILS.length; tr++) {
@@ -3218,6 +3502,7 @@ function drawBoard(tm) {
       else if (go.t === 'sta') drawSta(ctx, gp.x, gp.y, V.k * 0.8, tm, false, false, true);
       else if (go.t === 'tug') drawTug(ctx, gp.x, gp.y, V.k * 0.8, tm, go, false, true, false);
       else if (go.t === 'deb') drawDeb(ctx, gp.x, gp.y, V.k * 0.8, tm, go, false, true);
+      else if (go.t === 'fuel') drawFuel(ctx, gp.x, gp.y, V.k * 0.8, tm, true);
     }
   }
 
@@ -3275,6 +3560,7 @@ function drawBoard(tm) {
     else if (obj.t === 'sat') drawSat(ctx, p0.x, p0.y, V.k, tm, !!worriedIds[obj.id], isSel, false);
     else if (obj.t === 'sta') drawSta(ctx, p0.x, p0.y, V.k, tm, !!worriedIds[obj.id], isSel, false);
     else if (obj.t === 'tug') drawTug(ctx, p0.x, p0.y, V.k, tm, obj, isSel, false, !!capTugIds[obj.id]);
+    else if (obj.t === 'fuel') drawFuel(ctx, p0.x, p0.y, V.k, tm, false);
 
     // Hint target reticle
     if (typeof G !== 'undefined' && G.hint && G.hint.id === obj.id) {
@@ -3328,6 +3614,51 @@ function drawBoard(tm) {
       var tutPulse = (typeof G !== 'undefined' && G.hint && G.hint.id === selO.id && G.hint.k === la.k);
       drawOnOrbitMedallion(ctx, mp.x, mp.y, la.k, tm, capHL, tutPulse);
       if (typeof G !== 'undefined') G.hitActs.push({ k: la.k, x: mp.x, y: mp.y, r: 28 });
+    }
+  }
+
+  // Crash Inspect overlay
+  if (typeof G !== 'undefined' && G.crashView && G.lastCrash && G.lastCrash.booms) {
+    for (var ci = 0; ci < G.lastCrash.booms.length; ci++) {
+      var cb = G.lastCrash.booms[ci];
+      var cp0 = pos(cb.r, cb.s);
+      if (cb.ids && G.lastCrash.from) {
+        for (var ii = 0; ii < cb.ids.length; ii++) {
+          var fr0 = G.lastCrash.from[cb.ids[ii]];
+          if (!fr0) continue;
+          var fp = pos(fr0.r, fr0.s);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(fp.x, fp.y);
+          ctx.lineTo(cp0.x, cp0.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      ctx.save();
+      ctx.strokeStyle = 'rgba(244, 63, 94, ' + (0.65 + 0.35 * Math.sin(tm * 7)) + ')';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cp0.x, cp0.y, V.k * (1.55 + 0.14 * Math.sin(tm * 7)), 0, 6.283);
+      ctx.stroke();
+      var bLbl = '💥 R' + (cb.r + 1) + ':' + cb.s;
+      ctx.font = '800 12px system-ui, sans-serif';
+      var bw = ctx.measureText(bLbl).width + 12;
+      var bx = Math.max(bw * 0.5 + 8, Math.min(V.w - bw * 0.5 - 8, cp0.x));
+      var by = Math.max(18, cp0.y - V.k * 2.1);
+      ctx.fillStyle = 'rgba(69, 10, 10, 0.92)';
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(bx - bw * 0.5, by - 10, bw, 20);
+      ctx.strokeRect(bx - bw * 0.5, by - 10, bw, 20);
+      ctx.fillStyle = '#ffe4e6';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bLbl, bx, by);
+      ctx.restore();
     }
   }
 
@@ -3545,7 +3876,9 @@ var ICONS = {
   shield: '<path d="M12 2l8 3v6c0 5.5-3.4 9.8-8 11-4.6-1.2-8-5.5-8-11V5l8-3z" fill="#38bdf8"/><circle cx="12" cy="11" r="3" fill="#0f172a"/>',
   swarm: '<circle cx="7" cy="7" r="2.4" fill="#fb7185"/><circle cx="17" cy="8" r="2.4" fill="#c084fc"/><circle cx="12" cy="16" r="2.8" fill="#fbbf24"/><circle cx="6" cy="17" r="2" fill="#38bdf8"/>',
   storm: '<polygon points="13,2 6,13 11,13 10,22 18,10 13,10" fill="#fde047"/>',
-  star: '<polygon points="12,2 15,9 22,9.5 16.5,14.5 18.2,21.5 12,17.8 5.8,21.5 7.5,14.5 2,9.5 9,9" fill="#fbbf24"/>'
+  star: '<polygon points="12,2 15,9 22,9.5 16.5,14.5 18.2,21.5 12,17.8 5.8,21.5 7.5,14.5 2,9.5 9,9" fill="#fbbf24"/>',
+  fuel: '<rect x="6" y="6" width="12" height="14" rx="2.5" fill="#059669" stroke="#6ee7b7" stroke-width="1.6"/><rect x="9" y="3" width="6" height="3" rx="1" fill="#34d399"/><path d="M12 10v6M9 13h6" stroke="#ecfdf5" stroke-width="2.2" stroke-linecap="round"/>',
+  flare: '<circle cx="12" cy="12" r="5" fill="#fbbf24"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="#fde047" stroke-width="1.4" stroke-dasharray="3 2"/>'
 };
 
 function iconSvg(name, size) {
@@ -3579,9 +3912,15 @@ function patchSVG(n, hue, icon, unlocked, stars) {
 /* ===================================================================== KESSLER v2.0 GAME CONTROLLER */
 var G = {
   scr: 'title',
+  mode: 'level',
   lvl: 0,
   curDef: null,
   dailyYmd: '',
+  practiceSeed: 0,
+  customDef: null,
+  challenge: null,
+  lastCrash: null,
+  crashView: false,
   st: null,
   fc: null,
   hist: [],
@@ -3772,6 +4111,16 @@ function refreshTitle() {
       : t('daily_sub_open', { num: num });
   }
 
+  var chEl = $('t-chal');
+  if (chEl) {
+    if (G.challenge) {
+      chEl.style.display = 'inline-block';
+      chEl.textContent = t('chal_banner', { name: G.challenge.name, turns: G.challenge.turns, stars: G.challenge.stars });
+    } else {
+      chEl.style.display = 'none';
+    }
+  }
+
   var audioOn = !!(SV.d.musicOn || SV.d.sfxOn);
   $('b-mute').textContent = audioOn ? '🔊' : '🔇';
   $('g-mute').textContent = audioOn ? '🔊' : '🔇';
@@ -3780,6 +4129,7 @@ function refreshTitle() {
 function renderLevels() {
   $('h-missions').textContent = t('missions_h1');
   $('lvl-stars').textContent = '★ ' + totalStars() + '/' + (KL.LEVELS.length * 3);
+  if ($('b-custom')) $('b-custom').textContent = t('custom_btn');
   var clr = clearedCount();
   var unlocked = dailyUnlocked();
   var ymd = ymdOf();
@@ -3932,14 +4282,45 @@ function startLevel(idx) {
   beginPlay(idx, def, '');
 }
 
+function openPracticePrompt() {
+  var clr = clearedCount();
+  $('m-kicker').textContent = t('daily_lock_title', { done: clr, req: DAILY_UNLOCK });
+  $('m-title').textContent = t('practice_title');
+  $('m-stars').textContent = '🚀';
+  $('m-body').textContent = t('daily_lock_prompt', { req: DAILY_UNLOCK, done: clr });
+  $('m-extra').style.display = 'none';
+  var acts = $('m-acts');
+  acts.innerHTML = '';
+  acts.appendChild(makeModalBtn('btn-pri', t('practice_btn'), function () { startPractice(); }));
+  acts.appendChild(makeModalBtn('btn-ghost', t('btn_missions'), function () { go('levels'); }));
+  acts.appendChild(makeModalBtn('btn-ghost', t('close_btn'), function () {}));
+  $('modal').classList.add('on');
+}
+
+function startPractice(seed) {
+  G.mode = 'practice';
+  G.practiceSeed = (seed != null ? seed : Date.now()) | 0;
+  trk('practice_start');
+  var def = KL.practice(G.practiceSeed);
+  beginPlay(-2, def, '');
+}
+
+function startCustom(def) {
+  G.mode = 'custom';
+  G.customDef = def;
+  trk('custom_play');
+  beginPlay(-3, def, '');
+}
+
 function startDaily() {
   if (!dailyUnlocked()) {
     SFX.warn();
     buzz(18);
     trk('daily_locked_tap', clearedCount());
-    showToast(t('daily_lock_toast', { req: DAILY_UNLOCK, done: clearedCount() }));
+    openPracticePrompt();
     return;
   }
+  G.mode = 'daily';
   trk('daily_start');
   var ymd = ymdOf();
   if (SV.d.dailyDef && SV.d.dailyDef.ymd === ymd && SV.d.dailyDef.def) {
@@ -3965,6 +4346,7 @@ function startDaily() {
 
 function beginPlay(lvlIdx, def, ymd) {
   G.lvl = lvlIdx;
+  G.mode = (lvlIdx === -1) ? 'daily' : (lvlIdx === -2) ? 'practice' : (lvlIdx === -3) ? 'custom' : 'level';
   G.curDef = def;
   G.dailyYmd = ymd || '';
   G.st = KL.init(def);
@@ -3974,6 +4356,8 @@ function beginPlay(lvlIdx, def, ymd) {
   G.anim = null;
   G.hitActs = [];
   G.hint = null;
+  G.lastCrash = null;
+  G.crashView = false;
   G.tutStep = 0;
   G.tutList = [];
   G.tutIdx = 0;
@@ -3987,7 +4371,7 @@ function beginPlay(lvlIdx, def, ymd) {
   if (lvlIdx === 0) {
     G.tutStep = 1;
     showTip(t('tut_l1_1'), 'tut');
-  } else if (def.tut && !SV.d.seenTut['lvl_' + lvlIdx]) {
+  } else if (lvlIdx >= 0 && def.tut && !SV.d.seenTut['lvl_' + lvlIdx]) {
     G.tutList = Array.isArray(def.tut) ? def.tut : [def.tut];
     G.tutIdx = 0;
     showCurrentTut();
@@ -4009,6 +4393,8 @@ function refreshGameUI() {
   if (!st) return;
   var title = (G.lvl === -1)
     ? t('daily_n', { n: puzzleNum(G.dailyYmd) })
+    : (G.lvl === -2) ? t('practice_mode_lbl')
+    : (G.lvl === -3) ? t('custom_mode_lbl')
     : (t('mission_n', { n: G.lvl + 1 }) + ' · ' + (G.curDef.short || G.curDef.name));
   $('g-lvl').textContent = title;
   $('g-turn').textContent = t('turn_lbl', { cur: st.turn, max: st.maxTurns });
@@ -4023,6 +4409,36 @@ function refreshGameUI() {
   $('ch-laser').textContent = t('laser_lbl') + ' ' + st.laser;
   $('ch-sail').style.display = st.sail > 0 ? 'inline-flex' : 'none';
   $('ch-sail').textContent = t('sail_lbl') + ' ' + st.sail;
+
+  var flEl = $('ch-flare');
+  if (flEl) {
+    if (st.flares && st.flares.length) {
+      var flNow = st.flares.indexOf(st.turn) >= 0;
+      var nextFl = null;
+      for (var fi = 0; fi < st.flares.length; fi++) {
+        if (st.flares[fi] >= st.turn) { nextFl = st.flares[fi]; break; }
+      }
+      if (flNow) {
+        flEl.style.display = 'inline-flex';
+        flEl.textContent = t('flare_chip_now');
+      } else if (nextFl != null) {
+        flEl.style.display = 'inline-flex';
+        flEl.textContent = t('flare_chip_soon', { t: nextFl });
+      } else {
+        flEl.style.display = 'none';
+      }
+    } else {
+      flEl.style.display = 'none';
+    }
+  }
+
+  if ($('crash-bar')) {
+    $('crash-bar').classList.toggle('on', !!G.crashView);
+    if (G.crashView) {
+      $('b-crash-undo').textContent = t('btn_undo_act');
+      $('b-crash-retry').textContent = t('btn_restart');
+    }
+  }
 
   $('act-tools').classList.toggle('on', st.laser > 0 || st.sail > 0);
   $('b-undo').textContent = '↶ ' + t('btn_undo');
@@ -4078,6 +4494,8 @@ function refreshGameUI() {
       info.textContent = t('info_sta', { ring: rn, spd: sp });
     } else if (selO.t === 'sat') {
       info.textContent = t('info_sat', { ring: rn, spd: sp });
+    } else if (selO.t === 'fuel') {
+      info.textContent = t('info_fuel');
     } else if (selO.t === 'deb') {
       var dMsg = (selO.e >= 0) ? t('info_deb_ecc') : t('info_deb');
       if (selO.g) dMsg += t('info_deb_sail');
@@ -4199,6 +4617,14 @@ function doAct(kind) {
         SV.save();
         showToast(t('msg_captured'));
       }
+    } else if (ev.k === 'refuel') {
+      var rfPos = pos(ev.r, ev.s);
+      SFX.zap();
+      buzz([12, 16, 20]);
+      showBanner(t('banner_refuel'));
+      burst(rfPos.x, rfPos.y, '#34d399', 20, 100, 3);
+      floatTxt(rfPos.x, rfPos.y - 10, '+2 ⛽', '#34d399');
+      trk('refuel_used');
     } else if (ev.k === 'dump') {
       SV.d.stats.burnedTotal = (SV.d.stats.burnedTotal || 0) + (ev.n || 1);
       SV.save();
@@ -4215,6 +4641,8 @@ function doAct(kind) {
   }
 
   G.st = next;
+  G.lastCrash = null;
+  G.crashView = false;
   G.anim = { from: fromMap, dur: 0.24, t: 0, beams: beams };
   refreshGameUI();
 
@@ -4241,6 +4669,7 @@ function endTurn() {
 
   var next = KL.endTurn(st);
   SFX.whoosh();
+  var crashBooms = [];
   for (var ei = 0; ei < next.ev.length; ei++) {
     var ev = next.ev[ei];
     if (ev.k === 'cap') {
@@ -4250,6 +4679,22 @@ function endTurn() {
       showBanner(t('banner_cap'));
       burst(p.x, p.y, '#34d399', 16, 95, 2.8);
       floatTxt(p.x, p.y - 10, '+1', '#34d399');
+    } else if (ev.k === 'refuel') {
+      var rp = pos(ev.r, ev.s);
+      SFX.zap();
+      buzz(16);
+      showBanner(t('banner_refuel'));
+      burst(rp.x, rp.y, '#34d399', 18, 95, 2.8);
+      floatTxt(rp.x, rp.y - 10, '+2 ⛽', '#34d399');
+      trk('refuel_used');
+    } else if (ev.k === 'flare') {
+      SFX.burn();
+      buzz([15, 20, 25]);
+      showBanner(t('banner_flare'));
+      if (V.rings && V.rings[0]) shock(V.cx, V.cy, '#fbbf24', V.rings[0] * 1.15);
+    } else if (ev.k === 'flare_drop') {
+      var fp = pos(0, 0);
+      burst(fp.x, fp.y, '#fbbf24', 10, 75, 2.4);
     } else if (ev.k === 'burn') {
       SV.d.stats.burnedTotal = (SV.d.stats.burnedTotal || 0) + 1;
       SV.save();
@@ -4258,6 +4703,7 @@ function endTurn() {
       showBanner(t('banner_burn'));
       burst(V.cx, V.cy, '#fb923c', 16, 95, 2.8);
     } else if (ev.k === 'boom') {
+      crashBooms.push(ev);
       var kp = pos(ev.r, ev.s);
       SFX.boom();
       buzz([35, 30, 55]);
@@ -4269,6 +4715,8 @@ function endTurn() {
 
   G.st = next;
   if (G.sel != null && !KL.byId(next, G.sel)) G.sel = null;
+  G.lastCrash = (next.status === 'lost' && crashBooms.length) ? { booms: crashBooms, from: fromMap, turn: st.turn } : null;
+  G.crashView = false;
   G.anim = { from: fromMap, dur: 0.40, t: 0, beams: [] };
   refreshGameUI();
 }
@@ -4280,6 +4728,8 @@ function undo() {
   G.st = G.hist.pop();
   G.noUndoRun = false;
   G.hint = null;
+  G.lastCrash = null;
+  G.crashView = false;
   G.fc = KL.forecast(G.st);
   if (G.sel != null && !KL.byId(G.st, G.sel)) G.sel = null;
   SFX.undo();
@@ -4422,6 +4872,42 @@ function makeModalBtn(cls, label, fn) {
   return b;
 }
 
+function makeShareLink(paramKey, val) {
+  try {
+    if (location && location.protocol && location.protocol.indexOf('http') === 0 && location.origin) {
+      return location.origin + location.pathname + '?' + paramKey + '=' + encodeURIComponent(val);
+    }
+  } catch (e) {}
+  return '';
+}
+
+function restartRun() {
+  if (G.lvl === -1) startDaily();
+  else if (G.lvl === -2) startPractice(G.practiceSeed || Date.now());
+  else if (G.lvl === -3 && G.customDef) startCustom(G.customDef);
+  else startLevel(G.lvl >= 0 ? G.lvl : 0);
+}
+
+function enterCrashInspect() {
+  if (!G.lastCrash || !G.lastCrash.booms || !G.lastCrash.booms.length) return;
+  G.crashView = true;
+  $('modal').classList.remove('on');
+  var bm = G.lastCrash.booms[0];
+  if ($('crash-msg')) $('crash-msg').textContent = t('crash_loc', { r: bm.r + 1, s: bm.s });
+  trk('crash_inspect');
+  refreshGameUI();
+}
+
+function openCustomModal() {
+  $('cm-title').textContent = t('custom_title');
+  $('cm-desc').textContent = t('custom_desc');
+  $('cm-in').placeholder = t('custom_ph');
+  $('b-cm-play').textContent = t('custom_play');
+  $('b-cm-gen').textContent = t('custom_gen');
+  $('b-cm-close').textContent = t('close_btn');
+  $('md-custom').classList.add('on');
+}
+
 function onWin() {
   var st = G.st;
   var def = G.curDef;
@@ -4435,6 +4921,18 @@ function onWin() {
 
   var acts = $('m-acts');
   acts.innerHTML = '';
+  var detail = st.goal === 'survive'
+    ? t('win_detail_survive', { turns: turns, used: used, par: def.par })
+    : t('win_detail_clear', { turns: turns, par: def.par, fuel: st.fuel });
+  if (st.burned > 0) detail += t('burned_msg', { n: st.burned });
+
+  var shareBoardFn = function () {
+    var code = (typeof KL_PUZZLE !== 'undefined') ? KL_PUZZLE.encode(def) : '';
+    var lnk = code ? makeShareLink('puzzle', code) : '';
+    var msg = code + (lnk ? ('\n' + lnk) : '');
+    copyText(msg, t('board_copied'), t('copy_fail_msg'));
+    $('modal').classList.add('on');
+  };
 
   if (G.lvl === -1) {
     var prevRec = SV.d.daily[G.dailyYmd];
@@ -4456,13 +4954,13 @@ function onWin() {
     $('m-kicker').textContent = t('daily_n', { n: num });
     $('m-title').textContent = st.goal === 'survive' ? t('win_survive') : t('win_clear');
     $('m-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
-    var detail = st.goal === 'survive'
-      ? t('win_detail_survive', { turns: turns, used: used, par: def.par })
-      : t('win_detail_clear', { turns: turns, par: def.par, fuel: st.fuel });
-    if (st.burned > 0) detail += t('burned_msg', { n: st.burned });
     $('m-body').textContent = detail;
     $('m-extra').style.display = 'block';
-    $('m-extra').textContent = t('daily_next_note', { streak: SV.d.streak });
+    var dExtra = t('daily_next_note', { streak: SV.d.streak });
+    if (G.challenge && G.challenge.target === ('d' + G.dailyYmd) && (stars > G.challenge.stars || (stars === G.challenge.stars && turns <= G.challenge.turns))) {
+      dExtra = t('chal_won', { name: G.challenge.name }) + ' · ' + dExtra;
+    }
+    $('m-extra').textContent = dExtra;
 
     acts.appendChild(makeModalBtn('btn-ghost', t('btn_retry'), startDaily));
     acts.appendChild(makeModalBtn('btn-pri', t('btn_share'), function () {
@@ -4473,6 +4971,35 @@ function onWin() {
       copyText(shareTxt, t('copied_msg'), t('copy_fail_msg'));
       $('modal').classList.add('on');
     }));
+    acts.appendChild(makeModalBtn('btn-ghost', t('btn_challenge'), function () {
+      trk('share_challenge');
+      var pName = encodeURIComponent(SV.d.name || t('director_default'));
+      var chTok = 'kl.' + pName + '.' + stars + '.' + turns + '.d' + G.dailyYmd;
+      var cUrl = makeShareLink('challenge', chTok);
+      var txt = 'KESSLER ' + t('daily_n', { n: num }) + ': ' + '★'.repeat(stars) + ' · ' + turns + 't!' + (cUrl ? ('\n' + cUrl) : '');
+      copyText(txt, t('copied_msg'), t('copy_fail_msg'));
+      $('modal').classList.add('on');
+    }));
+    acts.appendChild(makeModalBtn('btn-ghost', t('share_board_btn'), shareBoardFn));
+    acts.appendChild(makeModalBtn('btn-ghost', t('btn_missions'), function () { go('levels'); }));
+    acts.appendChild(makeModalBtn('btn-ghost', t('btn_title'), function () { go('title'); }));
+  } else if (G.lvl === -2 || G.lvl === -3) {
+    var isPrac = G.lvl === -2;
+    trk(isPrac ? 'practice_win' : 'custom_win', turns);
+    $('m-kicker').textContent = isPrac ? t('practice_mode_lbl') : t('custom_mode_lbl');
+    $('m-title').textContent = st.goal === 'survive' ? t('win_survive') : t('win_clear');
+    $('m-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    $('m-body').textContent = detail;
+    $('m-extra').style.display = 'block';
+    $('m-extra').textContent = stars === 3
+      ? t('star_perfect')
+      : t('star_hint_clear', { par: def.par, par2: def.par + 1 });
+
+    acts.appendChild(makeModalBtn('btn-ghost', t('btn_retry'), restartRun));
+    if (isPrac) {
+      acts.appendChild(makeModalBtn('btn-pri', t('btn_next'), function () { startPractice(Date.now()); }));
+    }
+    acts.appendChild(makeModalBtn(isPrac ? 'btn-ghost' : 'btn-pri', t('share_board_btn'), shareBoardFn));
     acts.appendChild(makeModalBtn('btn-ghost', t('btn_missions'), function () { go('levels'); }));
     acts.appendChild(makeModalBtn('btn-ghost', t('btn_title'), function () { go('title'); }));
   } else {
@@ -4490,22 +5017,31 @@ function onWin() {
     $('m-kicker').textContent = t('mission_n', { n: idx + 1 }) + (newFact ? ' · ' + t('patch_new') : '');
     $('m-title').textContent = st.goal === 'survive' ? t('win_survive') : t('win_clear');
     $('m-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
-    var d2 = st.goal === 'survive'
-      ? t('win_detail_survive', { turns: turns, used: used, par: def.par })
-      : t('win_detail_clear', { turns: turns, par: def.par, fuel: st.fuel });
-    if (st.burned > 0) d2 += t('burned_msg', { n: st.burned });
-    $('m-body').textContent = d2;
+    $('m-body').textContent = detail;
     $('m-extra').style.display = 'block';
-    $('m-extra').textContent = stars === 3
+    var mExtra = stars === 3
       ? t('star_perfect')
       : (def.goal === 'survive'
         ? t('star_hint_survive', { par: def.par })
         : t('star_hint_clear', { par: def.par, par2: def.par + 1 }));
+    if (G.challenge && G.challenge.target === ('m' + (idx + 1)) && (stars > G.challenge.stars || (stars === G.challenge.stars && turns <= G.challenge.turns))) {
+      mExtra = t('chal_won', { name: G.challenge.name }) + ' · ' + mExtra;
+    }
+    $('m-extra').textContent = mExtra;
 
     acts.appendChild(makeModalBtn('btn-ghost', t('btn_retry'), function () { startLevel(idx); }));
     if (idx + 1 < KL.LEVELS.length) {
       acts.appendChild(makeModalBtn('btn-pri', t('btn_next'), function () { startLevel(idx + 1); }));
     }
+    acts.appendChild(makeModalBtn('btn-ghost', t('btn_challenge'), function () {
+      trk('share_challenge');
+      var pName = encodeURIComponent(SV.d.name || t('director_default'));
+      var chTok = 'kl.' + pName + '.' + stars + '.' + turns + '.m' + (idx + 1);
+      var cUrl = makeShareLink('challenge', chTok);
+      var txt = 'KESSLER ' + t('mission_n', { n: idx + 1 }) + ': ' + '★'.repeat(stars) + ' · ' + turns + 't!' + (cUrl ? ('\n' + cUrl) : '');
+      copyText(txt, t('copied_msg'), t('copy_fail_msg'));
+      $('modal').classList.add('on');
+    }));
     acts.appendChild(makeModalBtn('btn-ghost', t('btn_missions'), function () { go('levels'); }));
     acts.appendChild(makeModalBtn('btn-ghost', t('btn_title'), function () { go('title'); }));
   }
@@ -4514,26 +5050,30 @@ function onWin() {
 
 function onLose() {
   var st = G.st;
-  trk('mission_fail', G.lvl === -1 ? 0 : (G.lvl + 1));
-  trkMap('kl_fail', G.lvl === -1 ? 'daily' : ('m' + (G.lvl + 1)));
+  var trkIdx = G.lvl >= 0 ? (G.lvl + 1) : G.lvl;
+  trk('mission_fail', trkIdx);
+  trkMap('kl_fail', G.lvl === -1 ? 'daily' : (G.lvl >= 0 ? ('m' + (G.lvl + 1)) : G.mode));
   SFX.fail();
   buzz([40, 30, 50]);
-  var isTime = st.reason === 'time';
+  var rKey = (st.lost && st.lost.length)
+    ? (st.lost.indexOf('sta') >= 0 ? 'sta' : (st.lost.indexOf('sat') >= 0 ? 'sat' : 'tug'))
+    : 'time';
+  var isTime = (rKey === 'time');
   $('m-kicker').textContent = t('fail_kicker');
   $('m-title').textContent = isTime ? t('fail_time') : t('fail_boom');
   $('m-stars').textContent = '';
-  $('m-body').textContent = t('reason_' + (st.reason || 'time'));
+  $('m-body').textContent = t('reason_' + rKey);
   $('m-extra').style.display = 'block';
   $('m-extra').textContent = isTime ? t('fail_hint_time') : t('fail_hint_boom');
   var acts = $('m-acts');
   acts.innerHTML = '';
-  if (G.hist.length > 0) {
-    acts.appendChild(makeModalBtn('btn-pri', t('btn_undo_act'), undo));
+  if (!isTime && G.lastCrash && G.lastCrash.booms && G.lastCrash.booms.length) {
+    acts.appendChild(makeModalBtn('btn-pri', t('btn_inspect_crash'), enterCrashInspect));
   }
-  acts.appendChild(makeModalBtn(G.hist.length > 0 ? 'btn-ghost' : 'btn-pri', t('btn_restart'), function () {
-    if (G.lvl === -1) startDaily();
-    else startLevel(G.lvl);
-  }));
+  if (G.hist.length > 0) {
+    acts.appendChild(makeModalBtn((!isTime && G.lastCrash) ? 'btn-ghost' : 'btn-pri', t('btn_undo_act'), undo));
+  }
+  acts.appendChild(makeModalBtn(G.hist.length > 0 ? 'btn-ghost' : 'btn-pri', t('btn_restart'), restartRun));
   acts.appendChild(makeModalBtn('btn-ghost', t('btn_missions'), function () { go('levels'); }));
   $('modal').classList.add('on');
 }
@@ -4719,17 +5259,35 @@ function wireEvents() {
   $('b-alb-back').onclick = function () { SFX.click(); go('title'); };
   $('b-ach-back').onclick = function () { SFX.click(); go('title'); };
   $('b-daily2').onclick = startDaily;
+  if ($('b-custom')) $('b-custom').onclick = function () { SFX.click(); openCustomModal(); };
+  if ($('b-crash-undo')) $('b-crash-undo').onclick = undo;
+  if ($('b-crash-retry')) $('b-crash-retry').onclick = function () { SFX.click(); restartRun(); };
+
+  if ($('b-cm-close')) $('b-cm-close').onclick = function () { SFX.click(); $('md-custom').classList.remove('on'); };
+  if ($('b-cm-play')) $('b-cm-play').onclick = function () {
+    var dec = (typeof KL_PUZZLE !== 'undefined') ? KL_PUZZLE.decode($('cm-in').value) : { ok: false };
+    if (!dec.ok) { SFX.warn(); showToast(t('custom_bad')); return; }
+    try {
+      KL.init(dec.def);
+    } catch (e) { SFX.warn(); showToast(t('custom_bad')); return; }
+    SFX.click();
+    $('md-custom').classList.remove('on');
+    startCustom(dec.def);
+  };
+  if ($('b-cm-gen')) $('b-cm-gen').onclick = function () {
+    SFX.click();
+    var def = KL.daily(Date.now() & 0xfffff, 8000);
+    var code = (typeof KL_PUZZLE !== 'undefined') ? KL_PUZZLE.encode(def) : '';
+    $('cm-in').value = code;
+    copyText(code, t('custom_copied'), t('copy_fail_msg'));
+  };
 
   // Game HUD & actions
   $('b-g-back').onclick = function () { SFX.click(); go('levels'); };
   $('g-hint').onclick = giveHint;
   $('g-help').onclick = function () { SFX.click(); openHelp(); };
   $('g-mute').onclick = toggleGlobalMute;
-  $('b-g-rst').onclick = function () {
-    SFX.click();
-    if (G.lvl === -1) startDaily();
-    else startLevel(G.lvl);
-  };
+  $('b-g-rst').onclick = function () { SFX.click(); restartRun(); };
   $('b-up').onclick = function () { trk('bottom_btn_tap', 'up'); doAct('up'); };
   $('b-down').onclick = function () { trk('bottom_btn_tap', 'down'); doAct('down'); };
   $('b-dump').onclick = function () { trk('bottom_btn_tap', 'dump'); doAct('dump'); };
@@ -5003,9 +5561,33 @@ function boot() {
   SV.load();
   layout();
   wireEvents();
+  var launchedCustom = null;
+  try {
+    var qs = new URLSearchParams(location.search || '');
+    var pCode = qs.get('puzzle');
+    if (pCode && typeof KL_PUZZLE !== 'undefined') {
+      var dec = KL_PUZZLE.decode(pCode);
+      if (dec.ok) {
+        KL.init(dec.def);
+        launchedCustom = dec.def;
+        SV.d.introSeen = true;
+      }
+    }
+    var ch = qs.get('challenge');
+    if (ch && ch.indexOf('kl.') === 0) {
+      var pts = ch.split('.');
+      if (pts.length >= 5) {
+        var nm = cleanName(decodeURIComponent(pts[1] || 'Director')) || 'Director';
+        var stN = Math.max(1, Math.min(3, parseInt(pts[2], 10) || 1));
+        var trN = Math.max(1, Math.min(99, parseInt(pts[3], 10) || 1));
+        G.challenge = { name: nm, stars: stN, turns: trN, target: String(pts[4] || '') };
+      }
+    }
+  } catch (e) {}
   applyLang();
   checkAchs();
-  if (!SV.d.introSeen) startIntro(true);
+  if (launchedCustom) startCustom(launchedCustom);
+  else if (!SV.d.introSeen) startIntro(true);
   else go('title');
   trk('session');
   requestAnimationFrame(loop);
@@ -5015,6 +5597,9 @@ window.KESSLER_UI = {
   go: go,
   startLevel: startLevel,
   startDaily: startDaily,
+  startPractice: startPractice,
+  startCustom: startCustom,
+  enterCrashInspect: enterCrashInspect,
   act: doAct,
   endTurn: endTurn,
   undo: undo,
@@ -5024,6 +5609,7 @@ window.KESSLER_UI = {
   getState: function () {
     return {
       scr: G.scr,
+      mode: G.mode,
       lvl: G.lvl,
       st: G.st,
       dailyUnlocked: dailyUnlocked(),

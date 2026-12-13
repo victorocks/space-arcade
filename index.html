@@ -11,7 +11,7 @@
 <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./stardust/icons/apple-touch-icon.png">
 <script src="./analytics-config.js"></script>
-<title>Space Arcade — Stardust &amp; Kessler</title>
+<title>Space Arcade — Stardust, Kessler &amp; Slingshot</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -115,6 +115,7 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
 }
 .gcard.sd{border-color:rgba(255,79,216,.38);background:linear-gradient(155deg,rgba(25,18,64,.92),rgba(12,16,44,.92))}
 .gcard.kl{border-color:rgba(56,189,248,.38);background:linear-gradient(155deg,rgba(12,26,58,.92),rgba(9,16,38,.92))}
+.gcard.sl{border-color:rgba(77,255,154,.38);background:linear-gradient(155deg,rgba(18,24,62,.92),rgba(11,16,38,.92))}
 .g-head{display:flex;align-items:center;gap:14px}
 .g-ico{width:64px;height:64px;border-radius:16px;flex:0 0 auto;border:1px solid var(--rim);background:#050816;display:block}
 .g-meta{min-width:0;flex:1}
@@ -129,6 +130,7 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
 }
 .sd .badge{background:rgba(255,79,216,.18);color:#ff9ee9;border:1px solid rgba(255,79,216,.35)}
 .kl .badge{background:rgba(56,189,248,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)}
+.sl .badge{background:rgba(77,255,154,.16);color:#6ee7b7;border:1px solid rgba(77,255,154,.38)}
 .g-title{margin:0;font-size:22px;font-weight:900;letter-spacing:1.2px;color:#fff}
 .quote{
   margin:0;
@@ -153,11 +155,38 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
   padding:4px 10px;
   border-radius:999px;
 }
-.cta-row{display:flex;gap:10px;align-items:center}
+.chip.live{color:#fef08a;border-color:rgba(255,216,74,.45);background:rgba(255,216,74,.1)}
+.chal-banner{
+  background:linear-gradient(135deg,rgba(255,216,74,.16),rgba(56,189,248,.14));
+  border:1px solid rgba(255,216,74,.48);
+  border-radius:16px;
+  padding:12px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.chal-txt{font-size:13px;font-weight:800;color:#fef3c7;line-height:1.35;flex:1 1 200px}
+.chal-go{
+  min-height:44px;
+  padding:8px 14px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#fbbf24,#f59e0b);
+  color:#040712;
+  font-size:13px;
+  font-weight:900;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  white-space:nowrap;
+}
+.cta-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .btn-link{
-  flex:1;
+  flex:1 1 160px;
   min-height:46px;
-  padding:10px 16px;
+  padding:10px 14px;
   border-radius:14px;
   text-decoration:none;
   color:#fff;
@@ -170,10 +199,11 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
 }
 .sd .btn-link{background:linear-gradient(135deg,#2fd8ff,#8a5cff 55%,#ff4fd8);box-shadow:0 6px 20px rgba(140,90,255,.38)}
 .kl .btn-link{background:linear-gradient(135deg,#0ea5e9,#0284c7);box-shadow:0 6px 20px rgba(14,165,233,.35)}
-.btn-copy{
+.sl .btn-link{background:linear-gradient(135deg,#10b981,#0ea5e9);box-shadow:0 6px 20px rgba(16,185,129,.35)}
+.btn-copy,.btn-chal{
   min-height:46px;
-  min-width:96px;
-  padding:10px 14px;
+  min-width:74px;
+  padding:10px 12px;
   border-radius:14px;
   background:rgba(255,255,255,.07);
   border:1px solid var(--rim);
@@ -183,6 +213,8 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
   font-weight:800;
   cursor:pointer;
 }
+.btn-chal{border-color:rgba(255,216,74,.45);color:#fef08a;background:rgba(255,216,74,.1)}
+.btn-chal:active{transform:scale(.97)}
 .tip-card{
   background:var(--panel);
   border:1px solid var(--rim);
@@ -210,7 +242,7 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
 .ins-back.on{display:flex}
 .ins-card{
   width:100%;
-  max-width:540px;
+  max-width:580px;
   max-height:88dvh;
   overflow-y:auto;
   background:linear-gradient(180deg,rgba(15,24,52,.98),rgba(8,13,30,.98));
@@ -250,7 +282,7 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
   flex:0 0 auto;
 }
 .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-@media (min-width:520px){.kpi-grid{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:520px){.kpi-grid{grid-template-columns:repeat(3,1fr)}}
 .kpi-tile{
   background:rgba(255,255,255,.04);
   border:1px solid var(--rim);
@@ -260,7 +292,7 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
 }
 .kpi-lbl{font-size:12px;font-weight:700;color:var(--dim)}
 .kpi-val{font-size:20px;font-weight:900;color:var(--cyan);margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi-sub{font-size:12px;color:#cbd5e1;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-sub{font-size:12px;color:#cbd5e1;margin-top:3px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
 .ins-sec-t{font-size:12px;font-weight:900;letter-spacing:.9px;color:var(--cyan);margin-bottom:6px;text-transform:uppercase}
 .cmp-grid{display:flex;flex-direction:column;gap:8px}
 .cmp-card{
@@ -339,6 +371,11 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
       </div>
     </header>
 
+    <div class="chal-banner" id="hubChal" style="display:none">
+      <div class="chal-txt" id="hubChalTxt"></div>
+      <a class="chal-go" id="hubChalGo" href="./">▶ Accept</a>
+    </div>
+
     <section class="cards" aria-label="Games">
       <article class="gcard sd">
         <div class="g-head">
@@ -352,13 +389,15 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
         <p class="g-desc">Drop drifting dust, comets, and moons into the accretion chamber. Fuse matching worlds up to Jupiter and ignite a glowing Star!</p>
         <div class="chips">
           <span class="chip">Daily Challenge</span>
+          <span class="chip">Low-G &amp; 90s Rush</span>
           <span class="chip">16 Trophies</span>
-          <span class="chip">BGM + SFX</span>
           <span class="chip">Offline PWA</span>
         </div>
+        <div class="chips" id="sdLive" style="display:none"></div>
         <div class="cta-row">
           <a class="btn-link" id="playSd" href="./stardust/">▶ Play Stardust</a>
           <button class="btn-copy" type="button" data-path="./stardust/" data-name="STARDUST">Share</button>
+          <button class="btn-chal" id="chalSd" type="button">🏆 Challenge</button>
         </div>
       </article>
 
@@ -370,16 +409,41 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
             <h2 class="g-title">KESSLER</h2>
           </div>
         </div>
-        <p class="g-desc">Lower orbits move faster. Command orbital tugs, lasers, and drag sails to capture space debris before a runaway Kessler cascade.</p>
+        <p class="g-desc">Lower orbits move faster. Command orbital tugs, lasers, refuel pods, and drag sails to sweep space debris before a Kessler cascade.</p>
         <div class="chips">
-          <span class="chip">15 Missions</span>
-          <span class="chip">Daily Puzzle</span>
+          <span class="chip">20 Missions</span>
+          <span class="chip">Solar Flares</span>
           <span class="chip">EN / ES / JA</span>
           <span class="chip">Offline PWA</span>
         </div>
+        <div class="chips" id="klLive" style="display:none"></div>
         <div class="cta-row">
           <a class="btn-link" id="playKl" href="./kessler/">▶ Play Kessler</a>
           <button class="btn-copy" type="button" data-path="./kessler/" data-name="KESSLER">Share</button>
+          <button class="btn-chal" id="chalKl" type="button">🏆 Challenge</button>
+        </div>
+      </article>
+
+      <article class="gcard sl">
+        <div class="g-head">
+          <img class="g-ico" src="./slingshot/icons/icon.svg" alt="Slingshot emblem" width="64" height="64">
+          <div class="g-meta">
+            <span class="badge">GRAVITY GOLF</span>
+            <h2 class="g-title">SLINGSHOT</h2>
+          </div>
+        </div>
+        <p class="g-desc">Pull back to launch probes past swinging planets, moons, asteroids, wormholes, and black holes into capture orbits.</p>
+        <div class="chips">
+          <span class="chip">12 Missions</span>
+          <span class="chip">Daily Orbit</span>
+          <span class="chip">Interactive Tutorial</span>
+          <span class="chip">Offline PWA</span>
+        </div>
+        <div class="chips" id="slLive" style="display:none"></div>
+        <div class="cta-row">
+          <a class="btn-link" id="playSl" href="./slingshot/">▶ Play Slingshot</a>
+          <button class="btn-copy" type="button" data-path="./slingshot/" data-name="SLINGSHOT">Share</button>
+          <button class="btn-chal" id="chalSl" type="button">🏆 Challenge</button>
         </div>
       </article>
     </section>
@@ -408,17 +472,27 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
         <div class="kpi-tile">
           <div class="kpi-lbl">Stardust Plays</div>
           <div class="kpi-val" id="kpiSdVal">0</div>
-          <div class="kpi-sub" id="kpiSdSub">Classic 0 · Daily 0</div>
+          <div class="kpi-sub" id="kpiSdSub">Cl 0 · Da 0 · LG 0 · 90s 0</div>
         </div>
         <div class="kpi-tile">
           <div class="kpi-lbl">Kessler Plays</div>
           <div class="kpi-val" id="kpiKlVal">0</div>
-          <div class="kpi-sub" id="kpiKlSub">Missions 0 · Daily 0</div>
+          <div class="kpi-sub" id="kpiKlSub">Missions 0 · Practice 0 · Daily 0</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-lbl">Slingshot Plays</div>
+          <div class="kpi-val" id="kpiSlVal">0</div>
+          <div class="kpi-sub" id="kpiSlSub">Missions 0 · Daily 0</div>
         </div>
         <div class="kpi-tile">
           <div class="kpi-lbl">Peak Progress</div>
           <div class="kpi-val" id="kpiPeakVal">SD 0</div>
-          <div class="kpi-sub" id="kpiPeakSub">KL Lv 0/15</div>
+          <div class="kpi-sub" id="kpiPeakSub">KL 0/20 · SL 0/12</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-lbl">Total Shots/Drops</div>
+          <div class="kpi-val" id="kpiActVal">0</div>
+          <div class="kpi-sub" id="kpiActSub">SD 0 · SL 0</div>
         </div>
         <div class="kpi-tile">
           <div class="kpi-lbl">Tracked Events</div>
@@ -752,17 +826,22 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
     hub_visit: 'Hub Visits',
     hub_launch_stardust: 'Hub → Stardust',
     hub_launch_kessler: 'Hub → Kessler',
+    hub_launch_slingshot: 'Hub → Slingshot',
     hub_share_site: 'Hub Share Site',
     hub_share_game: 'Hub Share Game',
+    hub_challenge_share: 'Hub Challenge Shares',
     hub_insights_open: 'Insights Opened',
     sd_session: 'Stardust Sessions',
     sd_play_classic: 'Stardust Classic Runs',
     sd_play_daily: 'Stardust Daily Runs',
+    sd_play_lowg: 'Stardust Low-G Runs',
+    sd_play_rush: 'Stardust 90s Rush Runs',
     sd_drop: 'Stardust Orb Drops',
     sd_merge: 'Stardust Merges',
     sd_star_forged: 'Stardust Stars Forged',
     sd_star_tap: 'Stardust Star Taps',
     sd_star_supernova: 'Stardust Supernovas',
+    sd_overdrive: 'Stardust 4+ Overdrives',
     sd_star_keep: 'Stardust Keep Star',
     sd_pulse_used: 'Stardust Gravity Pulses',
     sd_daily_goal_win: 'Stardust Daily Goals',
@@ -774,31 +853,98 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
     sd_scores_open: 'Stardust Scores Opens',
     sd_settings_open: 'Stardust Settings Opens',
     sd_share_score: 'Stardust Score Shares',
+    sd_share_challenge: 'Stardust Challenges',
     kl_session: 'Kessler Sessions',
     kl_mission_start: 'Kessler Mission Starts',
     kl_daily_start: 'Kessler Daily Starts',
+    kl_practice_start: 'Kessler Practice Runs',
+    kl_custom_play: 'Kessler Custom Boards',
     kl_daily_locked_tap: 'Kessler Locked Daily Taps',
     kl_mission_win: 'Kessler Mission Wins',
     kl_daily_win: 'Kessler Daily Wins',
     kl_mission_fail: 'Kessler Mission Fails',
+    kl_crash_inspect: 'Kessler Crash Inspects',
     kl_direct_arrow_tap: 'Kessler Orbit Arrows',
     kl_bottom_btn_tap: 'Kessler Bottom Buttons',
     kl_hint_used: 'Kessler Solver Hints',
     kl_undo_used: 'Kessler Undo Uses',
     kl_laser_used: 'Kessler Laser Fires',
     kl_sail_used: 'Kessler Drag Sails',
+    kl_refuel_used: 'Kessler Fuel Pod Grabs',
     kl_deorbit_used: 'Kessler Deorbit Burns',
     kl_manual_open: 'Kessler Field Manual',
     kl_patches_open: 'Kessler Patches Opens',
     kl_trophies_open: 'Kessler Trophies Opens',
     kl_settings_open: 'Kessler Settings Opens',
     kl_share_daily: 'Kessler Daily Shares',
+    kl_share_challenge: 'Kessler Challenges',
     kl_story_done: 'Kessler Intro Done',
     kl_story_skip: 'Kessler Intro Skipped',
     kl_lang_en: 'Kessler Lang: EN',
     kl_lang_es: 'Kessler Lang: ES',
-    kl_lang_ja: 'Kessler Lang: JA'
+    kl_lang_ja: 'Kessler Lang: JA',
+    sl_session: 'Slingshot Sessions',
+    sl_mission_start: 'Slingshot Mission Starts',
+    sl_daily_start: 'Slingshot Daily Starts',
+    sl_shot: 'Slingshot Launches',
+    sl_boost_used: 'Slingshot Tap Boosts',
+    sl_mission_win: 'Slingshot Mission Wins',
+    sl_daily_win: 'Slingshot Daily Wins',
+    sl_manual_open: 'Slingshot Manual Opens',
+    sl_album_open: 'Slingshot Album Opens',
+    sl_share_score: 'Slingshot Shares',
+    sl_share_challenge: 'Slingshot Challenges'
   };
+
+  function safeJsonLs(k) {
+    try {
+      var raw = localStorage.getItem(k);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function renderLiveCards() {
+    var sd = safeJsonLs('stardust_v1');
+    var sdEl = document.getElementById('sdLive');
+    if (sdEl && sd) {
+      var sdPills = [];
+      var bestSd = Math.max(sd.highScore || 0, sd.lowgBest || 0, sd.rushBest || 0);
+      if (bestSd > 0) sdPills.push('🏆 Best ' + bestSd.toLocaleString('en-US'));
+      if (sd.dailyStreak > 0) sdPills.push('🔥 ' + sd.dailyStreak + 'd streak');
+      if (sdPills.length) {
+        sdEl.style.display = 'flex';
+        sdEl.innerHTML = sdPills.map(function (t) { return '<span class="chip live">' + t + '</span>'; }).join('');
+      }
+    }
+
+    var kl = safeJsonLs('kessler_save_v1');
+    var klEl = document.getElementById('klLive');
+    if (klEl && kl && kl.stars) {
+      var klDone = 0, klStars = 0;
+      Object.keys(kl.stars).forEach(function (k) { if (kl.stars[k] > 0) { klDone++; klStars += kl.stars[k]; } });
+      var klPills = [];
+      if (klDone > 0) klPills.push('🛰️ ' + klDone + '/20 cleared · ★' + klStars);
+      if (kl.streak > 0) klPills.push('🔥 ' + kl.streak + 'd streak');
+      if (klPills.length) {
+        klEl.style.display = 'flex';
+        klEl.innerHTML = klPills.map(function (t) { return '<span class="chip live">' + t + '</span>'; }).join('');
+      }
+    }
+
+    var sl = safeJsonLs('slingshot1');
+    var slEl = document.getElementById('slLive');
+    if (slEl && sl) {
+      var slDone = 0;
+      if (sl.stars) Object.keys(sl.stars).forEach(function (k) { if (sl.stars[k] > 0) slDone++; });
+      var slPills = [];
+      if (slDone > 0) slPills.push('🎯 ' + slDone + '/12 cleared');
+      if (sl.daily && sl.daily.streak > 0) slPills.push('🔥 ' + sl.daily.streak + 'd streak');
+      if (slPills.length) {
+        slEl.style.display = 'flex';
+        slEl.innerHTML = slPills.map(function (t) { return '<span class="chip live">' + t + '</span>'; }).join('');
+      }
+    }
+  }
 
   var clearArmed = false, clearTm = 0;
   function renderInsights() {
@@ -813,16 +959,24 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
     trkPill.textContent = d.optOut ? 'Tracking OFF' : 'Tracking ON';
     trkPill.classList.toggle('off', !!d.optOut);
 
-    var sdC = ev.sd_play_classic || 0, sdD = ev.sd_play_daily || 0;
-    document.getElementById('kpiSdVal').textContent = String(sdC + sdD);
-    document.getElementById('kpiSdSub').textContent = 'Classic ' + sdC + ' · Daily ' + sdD;
+    var sdC = ev.sd_play_classic || 0, sdD = ev.sd_play_daily || 0, sdL = ev.sd_play_lowg || 0, sdR = ev.sd_play_rush || 0;
+    document.getElementById('kpiSdVal').textContent = String(sdC + sdD + sdL + sdR);
+    document.getElementById('kpiSdSub').textContent = 'Cl ' + sdC + ' · Da ' + sdD + ' · LG ' + sdL + ' · 90s ' + sdR;
 
-    var klM = ev.kl_mission_start || 0, klD = ev.kl_daily_start || 0;
-    document.getElementById('kpiKlVal').textContent = String(klM + klD);
-    document.getElementById('kpiKlSub').textContent = 'Missions ' + klM + ' · Daily ' + klD;
+    var klM = ev.kl_mission_start || 0, klP = ev.kl_practice_start || 0, klD = ev.kl_daily_start || 0;
+    document.getElementById('kpiKlVal').textContent = String(klM + klP + klD);
+    document.getElementById('kpiKlSub').textContent = 'Missions ' + klM + ' · Practice ' + klP + ' · Daily ' + klD;
+
+    var slM = ev.sl_mission_start || 0, slD = ev.sl_daily_start || 0;
+    document.getElementById('kpiSlVal').textContent = String(slM + slD);
+    document.getElementById('kpiSlSub').textContent = 'Missions ' + slM + ' · Daily ' + slD;
 
     document.getElementById('kpiPeakVal').textContent = 'SD ' + (mt.sd_peak_score || 0).toLocaleString('en-US');
-    document.getElementById('kpiPeakSub').textContent = 'KL Lv ' + (mt.kl_highest_lvl || 0) + '/15';
+    document.getElementById('kpiPeakSub').textContent = 'KL ' + (mt.kl_highest_lvl || 0) + '/20 · SL ' + (mt.sl_highest_lvl || 0) + '/12';
+
+    var sdDr = ev.sd_drop || 0, slSh = ev.sl_shot || 0;
+    document.getElementById('kpiActVal').textContent = String(sdDr + slSh);
+    document.getElementById('kpiActSub').textContent = 'Drops ' + sdDr + ' · Shots ' + slSh;
 
     var totalEv = 0;
     var keys = Object.keys(ev);
@@ -845,7 +999,7 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
     document.getElementById('cmpSdB').style.width = (100 - sdPct) + '%';
 
     var pN = ev.sd_pulse_used || 0, hN = ev.kl_hint_used || 0, uN = ev.kl_undo_used || 0;
-    var tN = (ev.kl_laser_used || 0) + (ev.kl_sail_used || 0);
+    var tN = (ev.kl_laser_used || 0) + (ev.kl_sail_used || 0) + (ev.sl_boost_used || 0);
     document.getElementById('hPulse').textContent = String(pN);
     document.getElementById('hHints').textContent = String(hN);
     document.getElementById('hUndo').textContent = String(uN);
@@ -856,7 +1010,7 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
     barsEl.innerHTML = '';
     keys.sort(function (a, b) { return (ev[b] || 0) - (ev[a] || 0); });
     if (!keys.length) {
-      barsEl.innerHTML = '<div class="ins-empty">No events recorded yet — play Stardust or Kessler to populate insights!</div>';
+      barsEl.innerHTML = '<div class="ins-empty">No events recorded yet — play Stardust, Kessler, or Slingshot to populate insights!</div>';
     } else {
       var maxV = Math.max(1, ev[keys[0]] || 1);
       var limit = Math.min(12, keys.length);
@@ -944,9 +1098,12 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
   document.getElementById('playKl').addEventListener('click', function () {
     if (window.SA_TRACK) window.SA_TRACK.event('hub', 'launch_kessler');
   });
+  document.getElementById('playSl').addEventListener('click', function () {
+    if (window.SA_TRACK) window.SA_TRACK.event('hub', 'launch_slingshot');
+  });
   document.getElementById('bShareHub').addEventListener('click', function () {
     if (window.SA_TRACK) window.SA_TRACK.event('hub', 'share_site');
-    shareUrl(location.href, 'Space Arcade — Stardust & Kessler');
+    shareUrl(location.href, 'Space Arcade — Stardust, Kessler & Slingshot');
   });
   var btns = document.querySelectorAll('.btn-copy');
   for (var j = 0; j < btns.length; j++) {
@@ -959,6 +1116,62 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
     });
   }
 
+  document.getElementById('chalSd').addEventListener('click', function () {
+    var sd = safeJsonLs('stardust_v1') || {};
+    var sc = Math.max(sd.highScore || 0, 5000);
+    var nm = encodeURIComponent(String(sd.name || 'Pilot').replace(/[<>]/g, '').slice(0, 14) || 'Pilot');
+    var tok = 'sd.' + nm + '.' + sc + '.classic';
+    if (window.SA_TRACK) window.SA_TRACK.event('hub', 'challenge_share', 'sd');
+    shareUrl(new URL('./?challenge=' + encodeURIComponent(tok), location.href).href, 'STARDUST Challenge (' + sc.toLocaleString('en-US') + ' pts)');
+  });
+  document.getElementById('chalKl').addEventListener('click', function () {
+    var kl = safeJsonLs('kessler_save_v1') || {};
+    var nm = encodeURIComponent(String(kl.name || 'Director').replace(/[<>]/g, '').slice(0, 14) || 'Director');
+    var bestL = 1;
+    if (kl.stars) Object.keys(kl.stars).forEach(function (k) { if (kl.stars[k] > 0 && (+k + 1) > bestL) bestL = +k + 1; });
+    var tok = 'kl.' + nm + '.' + ((kl.stars && kl.stars[bestL - 1]) || 3) + '.' + ((kl.best && kl.best[bestL - 1]) || 3) + '.m' + bestL;
+    if (window.SA_TRACK) window.SA_TRACK.event('hub', 'challenge_share', 'kl');
+    shareUrl(new URL('./?challenge=' + encodeURIComponent(tok), location.href).href, 'KESSLER Challenge (Mission ' + bestL + ')');
+  });
+  document.getElementById('chalSl').addEventListener('click', function () {
+    var sl = safeJsonLs('slingshot1') || {};
+    var bestL = 1;
+    if (sl.stars) Object.keys(sl.stars).forEach(function (k) { if (sl.stars[k] > 0 && (+k + 1) > bestL) bestL = +k + 1; });
+    var tok = 'sl.Pilot.' + ((sl.stars && sl.stars[bestL - 1]) || 3) + '.' + ((sl.best && sl.best[bestL - 1]) || 1) + '.m' + bestL;
+    if (window.SA_TRACK) window.SA_TRACK.event('hub', 'challenge_share', 'sl');
+    shareUrl(new URL('./?challenge=' + encodeURIComponent(tok), location.href).href, 'SLINGSHOT Challenge (Mission ' + bestL + ')');
+  });
+
+  function checkHubChallenge() {
+    try {
+      var qs = new URLSearchParams(location.search || '');
+      var ch = qs.get('challenge');
+      if (!ch) return;
+      var parts = ch.split('.');
+      if (parts.length < 4) return;
+      var bEl = document.getElementById('hubChal');
+      var tEl = document.getElementById('hubChalTxt');
+      var gEl = document.getElementById('hubChalGo');
+      var nm = decodeURIComponent(parts[1] || 'Friend').replace(/[<>]/g, '').slice(0, 16) || 'Friend';
+      if (parts[0] === 'sd') {
+        var sc = Number(parts[2]) || 0, md = parts[3] || 'classic';
+        tEl.textContent = '🏆 Challenge from ' + nm + ': Beat ' + sc.toLocaleString('en-US') + ' pts in STARDUST (' + md + ')!';
+        gEl.href = './stardust/?challenge=' + encodeURIComponent(ch);
+        bEl.style.display = 'flex';
+      } else if (parts[0] === 'kl' && parts.length >= 5) {
+        tEl.textContent = '🏆 Challenge from ' + nm + ': Beat ' + parts[3] + 't (' + parts[2] + '★) on KESSLER ' + parts[4].toUpperCase() + '!';
+        gEl.href = './kessler/?challenge=' + encodeURIComponent(ch);
+        bEl.style.display = 'flex';
+      } else if (parts[0] === 'sl' && parts.length >= 5) {
+        tEl.textContent = '🏆 Challenge from ' + nm + ': Beat ' + parts[3] + ' shot(s) (' + parts[2] + '★) in SLINGSHOT ' + parts[4].toUpperCase() + '!';
+        gEl.href = './slingshot/?challenge=' + encodeURIComponent(ch);
+        bEl.style.display = 'flex';
+      }
+    } catch (e) {}
+  }
+
+  renderLiveCards();
+  checkHubChallenge();
   if (window.SA_TRACK) window.SA_TRACK.event('hub', 'visit');
   try {
     if (/[?&]insights\b/.test(location.search)) openInsights(true);
