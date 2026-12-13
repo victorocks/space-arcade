@@ -11,8 +11,31 @@
   var StatusBar = Plugins.StatusBar;
   var SplashScreen = Plugins.SplashScreen;
   var PlayGames = Plugins.PlayGames || Plugins.CapacitorPlayGames;
+  var Haptics = Plugins.Haptics;
   var InAppReview = Plugins.InAppReview;
   var Preferences = Plugins.Preferences;
+
+  // Bridge Capacitor native Haptics into KESSLER buzz(ms, style)
+  window.KL_NATIVE_HAPTIC = function (style, ms) {
+    if (!isNative || !Haptics) return false;
+    try {
+      var st = String(style || '').toLowerCase();
+      if ((st === 'success' || st === 'warning' || st === 'error') && typeof Haptics.notification === 'function') {
+        Haptics.notification({ type: st.toUpperCase() }).catch(function () {});
+        return true;
+      }
+      if (typeof Haptics.impact === 'function') {
+        var imp = st === 'heavy' ? 'HEAVY' : st === 'medium' ? 'MEDIUM' : 'LIGHT';
+        Haptics.impact({ style: imp }).catch(function () {});
+        return true;
+      }
+      if (typeof Haptics.vibrate === 'function') {
+        Haptics.vibrate({ duration: ms || 12 }).catch(function () {});
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  };
 
   // Expose native text Share Sheet hook for KESSLER mission/daily/custom shares
   window.KL_NATIVE_SHARE_TEXT = async function (payload) {
@@ -70,6 +93,7 @@
     var providerId = platform === 'ios' ? 'icloud' : 'play';
     var ids = (window.KL_STORE_IDS && window.KL_STORE_IDS[storeKey]) || { leaderboards: {}, achievements: {} };
     var initPromise = null;
+    var signedIn = false;
     var cachedPlayerId = '';
     var cachedDisplayName = '';
 
@@ -80,6 +104,16 @@
         return initPromise;
       }
       initPromise = Promise.resolve().then(function () {
+        if (typeof PlayGames.addListener === 'function') {
+          PlayGames.addListener('signInStateChanged', function (st) {
+            signedIn = !!(st && st.signedIn);
+            if (st && st.player) {
+              cachedPlayerId = st.player.playerId || cachedPlayerId;
+              cachedDisplayName = st.player.displayName || cachedDisplayName;
+            }
+            if (window.KL_CLOUD && typeof window.KL_CLOUD.notifyAuthChange === 'function') window.KL_CLOUD.notifyAuthChange();
+          });
+        }
         return PlayGames.initialize();
       }).catch(function () {});
       return initPromise;
@@ -102,16 +136,20 @@
       signIn: async function (silent) {
         await ensureInit();
         var res = await PlayGames.signIn({ silent: !!silent });
+        signedIn = !!(res && res.signedIn);
         if (res && res.player) {
           cachedPlayerId = res.player.playerId || cachedPlayerId;
           cachedDisplayName = res.player.displayName || cachedDisplayName;
         }
+        if (window.KL_CLOUD && typeof window.KL_CLOUD.notifyAuthChange === 'function') window.KL_CLOUD.notifyAuthChange();
         return res;
       },
+      isSignedInSync: function () { return signedIn; },
       isSignedIn: async function () {
         await ensureInit();
         var res = await PlayGames.isSignedIn();
-        return !!(res && res.signedIn);
+        signedIn = !!(res && res.signedIn);
+        return signedIn;
       },
       getPlayerName: function () { return cachedDisplayName; },
       submitScore: async function (opts) {

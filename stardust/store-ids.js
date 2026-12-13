@@ -10,22 +10,22 @@ window.SD_STORE_IDS = {
       rush: ''     // CgkI... (STARDUST 90s Rush)
     },
     achievements: {
-      first_merge: '',  // CgkI... First Accretion
-      make_moon: '',    // CgkI... Lunar Forge
-      make_mars: '',    // CgkI... Red Planet
-      make_earth: '',   // CgkI... Pale Blue Dot
-      make_saturn: '',  // CgkI... Lord of the Rings
-      make_jupiter: '', // CgkI... King of Worlds
-      make_star: '',    // CgkI... Stellar Ignition
-      combo_3: '',      // CgkI... Chain Reaction
-      combo_5: '',      // CgkI... Supernova Chain
-      use_pulse: '',    // CgkI... Shockwave
-      wild_merge: '',   // CgkI... Wild Alchemy
-      codex_8: '',      // CgkI... Cosmic Scholar
-      codex_all: '',    // CgkI... Master Astronomer
-      score_2500: '',   // CgkI... Score Hunter
-      score_10k: '',    // CgkI... Galactic Legend
-      daily_win: ''     // CgkI... Daily Explorer
+      first_merge: '',     // CgkI... First Accretion
+      merges_50: '',       // CgkI... Orbital Alchemist
+      merges_250: '',      // CgkI... Cosmic Veteran
+      combo_3: '',         // CgkI... Chain Reaction
+      combo_5: '',         // CgkI... Supernova Chain
+      use_pulse: '',       // CgkI... Shockwave
+      wild_merge: '',      // CgkI... Wild Alchemy
+      twin_worlds: '',     // CgkI... Binary System
+      close_call: '',      // CgkI... Event Horizon
+      star_overdrive: '',  // CgkI... Supernova Overdrive
+      tide_3000: '',       // CgkI... Tidal Navigator
+      rush_2500: '',       // CgkI... Lightspeed Sprint
+      score_2500: '',      // CgkI... Score Hunter
+      score_10k: '',       // CgkI... Galactic Legend
+      daily_win: '',       // CgkI... Daily Explorer
+      daily_streak_3: ''   // CgkI... Solar Cycle
     }
   },
   // App Store Connect -> Services -> Game Center -> Leaderboards & Achievements
@@ -38,21 +38,21 @@ window.SD_STORE_IDS = {
     },
     achievements: {
       first_merge: 'stardust_first_merge',
-      make_moon: 'stardust_make_moon',
-      make_mars: 'stardust_make_mars',
-      make_earth: 'stardust_make_earth',
-      make_saturn: 'stardust_make_saturn',
-      make_jupiter: 'stardust_make_jupiter',
-      make_star: 'stardust_make_star',
+      merges_50: 'stardust_merges_50',
+      merges_250: 'stardust_merges_250',
       combo_3: 'stardust_combo_3',
       combo_5: 'stardust_combo_5',
       use_pulse: 'stardust_use_pulse',
       wild_merge: 'stardust_wild_merge',
-      codex_8: 'stardust_codex_8',
-      codex_all: 'stardust_codex_all',
+      twin_worlds: 'stardust_twin_worlds',
+      close_call: 'stardust_close_call',
+      star_overdrive: 'stardust_star_overdrive',
+      tide_3000: 'stardust_tide_3000',
+      rush_2500: 'stardust_rush_2500',
       score_2500: 'stardust_score_2500',
       score_10k: 'stardust_score_10k',
-      daily_win: 'stardust_daily_win'
+      daily_win: 'stardust_daily_win',
+      daily_streak_3: 'stardust_daily_streak_3'
     }
   }
 };

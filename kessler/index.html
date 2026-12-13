@@ -59,8 +59,14 @@ button:active{transform:scale(.96)}
 .kl-rule{width:146px;height:2.5px;margin:7px auto 0;border-radius:999px;background:linear-gradient(90deg,transparent,#38bdf8 28%,#7dd3fc 58%,#fb7185 80%,#fbbf24 90%,transparent)}
 .t-hero p{margin:7px 0 0;font-size:14px;color:#cbd5e1;letter-spacing:.6px;font-weight:600}
 .t-stats{margin-top:10px;font-size:12px;color:var(--gold);font-weight:700}
+.app.reduced-motion .kl-emblem,.app.reduced-motion .kl-emblem-sm,.app.reduced-motion .tut-hl{animation:none!important}
+@media (min-width:560px){.app{border-left:1px solid rgba(56,189,248,.22);border-right:1px solid rgba(56,189,248,.22);box-shadow:0 0 70px rgba(0,0,0,.65)}}
 .t-cta{position:relative;z-index:2;display:flex;flex-direction:column;gap:10px}
+.play-row{display:flex;gap:10px;width:100%}
+.play-row #b-continue{flex:1.45}
+.play-row #b-play{flex:1}
 .btn-pri{width:100%;min-height:50px;border-radius:14px;background:linear-gradient(135deg,#38bdf8 0%,#0284c7 55%,#0369a1 100%);border:1px solid rgba(186,230,253,.45);color:#fff;font-size:16px;font-weight:800;letter-spacing:.4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 24px rgba(14,165,233,.42)}
+.btn-missions-sec{width:100%;min-height:50px;border-radius:14px;background:linear-gradient(180deg,rgba(23,41,82,.94),rgba(12,22,48,.96));border:1px solid rgba(56,189,248,.38);color:#e0f2fe;font-size:15px;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 6px 18px rgba(0,0,0,.35)}
 .btn-sec{width:100%;min-height:50px;border-radius:14px;background:linear-gradient(180deg,rgba(23,41,82,.94),rgba(12,22,48,.96));border:1px solid rgba(56,189,248,.38);padding:6px 14px;flex-direction:column;gap:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 6px 18px rgba(0,0,0,.35)}
 .btn-sec .bs-main{font-size:15px;font-weight:800;color:#e0f2fe}
 .btn-sec .bs-sub{font-size:12px;color:var(--muted);font-weight:600}
@@ -302,7 +308,10 @@ button:active{transform:scale(.96)}
       <div id="t-chal" class="t-chal" style="display:none"></div>
     </div>
     <div class="t-cta">
-      <button id="b-play" class="btn-pri">▶ Play Missions</button>
+      <div class="play-row">
+        <button id="b-continue" class="btn-pri" style="display:none">▶ Mission #1</button>
+        <button id="b-play" class="btn-pri">▶ Play Missions</button>
+      </div>
       <button id="b-daily" class="btn-sec">
         <span id="b-daily-main" class="bs-main">Daily Puzzle</span>
         <span id="b-daily-sub" class="bs-sub"></span>
@@ -393,6 +402,14 @@ button:active{transform:scale(.96)}
         </div>
         <div class="xp-bar"><div id="rk-fill" class="xp-fill" style="width:0%"></div></div>
         <div id="rk-next" class="rank-sub"></div>
+      </div>
+      <div id="pgs-ach-bar" class="rank-card" style="display:none;gap:8px;padding:10px 12px">
+        <div id="pgs-ach-st" class="rank-sub">Play Games / Game Center</div>
+        <div class="row2">
+          <button id="b-ach-signin" class="btn-ghost">🎮 Sign In</button>
+          <button id="b-ach-lb" class="btn-ghost">🏆 Leaderboards</button>
+        </div>
+        <button id="b-ach-pgs" class="btn-ghost" style="display:none">🎖️ Play Trophies</button>
       </div>
       <div id="ach-list" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
@@ -507,6 +524,10 @@ button:active{transform:scale(.96)}
           <input id="sl-sfx" type="range" min="0" max="100" value="85" aria-label="SFX volume">
         </div>
         <button id="b-hap" class="tog-chip on">Haptics: ON</button>
+        <div class="row2">
+          <button id="b-rm" class="tog-chip">Reduced Motion: OFF</button>
+          <button id="b-cb" class="tog-chip">Color-Blind: OFF</button>
+        </div>
       </div>
 
       <div class="set-sec">
@@ -520,6 +541,10 @@ button:active{transform:scale(.96)}
       <div class="set-sec">
         <div id="lbl-set-cloud" class="set-lbl">SAVE &amp; CLOUD SYNC</div>
         <div id="set-provs" class="prov-row"></div>
+        <div id="pgs-set-row" class="row2" style="display:none">
+          <button id="b-pgs-signin" class="btn-ghost">🎮 Sign In</button>
+          <button id="b-pgs-sync" class="btn-ghost">☁️ Sync Cloud</button>
+        </div>
         <div id="set-save-stat" style="font-size:12px;color:#94a3b8;font-weight:600">Auto-save active</div>
         <textarea id="set-sync-ta" class="sync-ta" placeholder="Tap Copy Code for a KL2-... backup, or paste one here to load."></textarea>
         <div class="row2">
@@ -537,6 +562,7 @@ button:active{transform:scale(.96)}
         <input id="set-file" type="file" accept=".json,application/json" style="display:none">
       </div>
 
+      <a id="lnk-privacy" class="btn-ghost" href="./privacy.html" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center">🔒 Privacy Policy</a>
       <button id="b-set-done" class="btn-pri">Done</button>
     </div>
   </div>
@@ -1441,7 +1467,19 @@ var I18N = {
     board_copied: '🧩 Board code copied!',
     btn_challenge: '🏆 Challenge',
     chal_banner: '🏆 {name} cleared in {turns}t ({stars}★) — beat their run!',
-    chal_won: '🏆 Challenge beaten vs {name}!'
+    chal_won: '🏆 Challenge beaten vs {name}!',
+    continue_mission: '▶ Mission #{n}',
+    all_missions_short: 'Missions',
+    pgs_signin: '🎮 Sign In',
+    pgs_signed_as: 'Signed in: {name}',
+    pgs_leaderboards: '🏆 Leaderboards',
+    pgs_achievements: '🎖️ Play Trophies',
+    pgs_sync: '☁️ Sync Cloud',
+    pgs_synced: '☁️ Cloud save synced!',
+    pgs_local_note: 'Sign in to sync Google Play / Game Center saves',
+    set_rm: 'Reduced Motion: {v}',
+    set_cb: 'Color-Blind: {v}',
+    set_privacy: '🔒 Privacy Policy'
   },
 
   es: {
@@ -1711,7 +1749,19 @@ var I18N = {
     board_copied: '🧩 ¡Tablero copiado!',
     btn_challenge: '🏆 Retar',
     chal_banner: '🏆 {name} completó en {turns}t ({stars}★) — ¡supéralo!',
-    chal_won: '🏆 ¡Reto superado contra {name}!'
+    chal_won: '🏆 ¡Reto superado contra {name}!',
+    continue_mission: '▶ Misión #{n}',
+    all_missions_short: 'Misiones',
+    pgs_signin: '🎮 Iniciar sesión',
+    pgs_signed_as: 'Conectado: {name}',
+    pgs_leaderboards: '🏆 Clasificación',
+    pgs_achievements: '🎖️ Trofeos Play',
+    pgs_sync: '☁️ Sincronizar',
+    pgs_synced: '☁️ ¡Guardado sincronizado!',
+    pgs_local_note: 'Inicia sesión para sincronizar Play Games / Game Center',
+    set_rm: 'Menos movimiento: {v}',
+    set_cb: 'Daltonismo: {v}',
+    set_privacy: '🔒 Política de privacidad'
   },
 
   ja: {
@@ -1981,9 +2031,98 @@ var I18N = {
     board_copied: '🧩 盤面コードをコピー！',
     btn_challenge: '🏆 挑戦状',
     chal_banner: '🏆 {name}が{turns}T({stars}★)で達成 — 記録に挑もう！',
-    chal_won: '🏆 {name}の記録に勝利！'
+    chal_won: '🏆 {name}の記録に勝利！',
+    continue_mission: '▶ ミッション #{n}',
+    all_missions_short: '一覧',
+    pgs_signin: '🎮 サインイン',
+    pgs_signed_as: 'サインイン中: {name}',
+    pgs_leaderboards: '🏆 ランキング',
+    pgs_achievements: '🎖️ 実績一覧',
+    pgs_sync: '☁️ クラウド同期',
+    pgs_synced: '☁️ クラウド同期完了！',
+    pgs_local_note: 'サインインでPlay Games / Game Center同期',
+    set_rm: '動きを減らす: {v}',
+    set_cb: '色覚サポート: {v}',
+    set_privacy: '🔒 プライバシーポリシー'
   }
 };
+
+var LVL_L10N = {
+  es: [
+    { name: 'Primera Captura', short: 'PRIMERA CAPTURA', factTitle: 'Chatarra Espacial', factText: 'Unos 40.000 objetos en órbita son rastreables y la ESA estima más de un millón de fragmentos mayores de 1 cm. A 7–8 km/s, una sola esquirla puede inutilizar un satélite.', tut: ['Este es tu REMOLCADOR. Tócalo para seleccionarlo.', 'La basura está justo encima. Pulsa ▲ SUBIR para atraparla al instante.'] },
+    { name: 'Sincronía Orbital', short: 'SINCRONÍA', factTitle: 'Pista de Kepler', factText: 'Las órbitas bajas son más rápidas: la EEI (~400 km) da la vuelta en ~92 min, mientras que GEO (35.786 km) tarda un día entero. Para alcanzar un objetivo, baja de órbita y luego sube.', tut: ['Las órbitas bajas giran más RÁPIDO: tu remolcador avanza +3 casillas por turno; la basura solo +2.', 'Los fantasmas muestran dónde estará cada objeto en el próximo turno.', 'Aún no coincide — pulsa FIN TURNO para que giren las órbitas.', 'Alcánzala y pulsa ▲ SUBIR justo debajo de la basura para capturarla al instante.'] },
+    { name: 'Alerta de Conjunción', short: 'ESQUIVA', factTitle: 'Alertas de Conjunción', factText: 'Las redes de radar avisan cuando dos objetos pasarán cerca (“conjunción”). Los satélites encienden motores para esquivar; solo Starlink ejecuta miles de maniobras cada seis meses.', tut: ['La basura rosa es EXCÉNTRICA: salta entre dos órbitas cada turno.', '⚠ Alerta roja = ¡habrá choque si terminas el turno ahora!', 'Selecciona el satélite y pulsa ▼ BAJAR para esquivar (▲ chocaría arriba).', 'Ahora aparca el remolcador donde caerá la basura para atraparla.'] },
+    { name: 'Iridium–Cosmos 2009', short: 'IRIDIUM 33', factTitle: 'Iridium 33 × Cosmos 2251', factText: 'El 10 de febrero de 2009, el satélite activo Iridium 33 y el inactivo Cosmos 2251 chocaron a 11,7 km/s sobre Siberia, generando más de 2.000 fragmentos rastreables.', tut: ['Cuando la basura choca entre sí crea MÁS basura hacia las casillas vecinas.', 'En pocos turnos se cruzarán junto a tu satélite. ¡Vigila la previsión!', 'Un solo remolcador puede atrapar ambas piezas en el punto adecuado.'] },
+    { name: 'ClearSpace-1', short: 'CLEARSPACE-1', factTitle: 'ClearSpace-1', factText: 'La misión ClearSpace-1 de la ESA planea capturar un satélite inactivo con brazos robóticos y arrastrarlo hacia la atmósfera para desintegrarlo.', tut: ['Este remolcador solo lleva UNA pieza — mira los puntos de carga.', 'Cuando esté lleno, baja al anillo inferior y pulsa ▼ QUEMAR hacia la Tierra.'] },
+    { name: 'Relevo Envisat', short: 'ENVISAT', factTitle: 'Envisat', factText: 'El satélite Envisat (8 toneladas) quedó mudo en 2012 a 770 km de altura, demasiado alto para caer pronto por rozamiento atmosférico.', tut: ['¡Dos remolcadores! Sigues teniendo un solo impulso por turno — elige con calma.'] },
+    { name: 'Maniobra de la EEI', short: 'EEI EVASIÓN', factTitle: 'Evasiones de la EEI', factText: 'La Estación Espacial Internacional ha ejecutado decenas de maniobras para esquivar chatarra desde 1999; si el aviso llega tarde, la tripulación se refugia en sus cápsulas.', tut: ['La estación es pesada: cada impulso cuesta 2 de combustible.', 'Sin remolcador aquí. Sobrevive 5 turnos. ★★★ = mínimo combustible.'] },
+    { name: 'Órbita Cementerio', short: 'CEMENTERIO', factTitle: 'Órbita Cementerio', factText: 'Al retirarse, los satélites geoestacionarios usan su último combustible para subir unos 300 km a una “órbita cementerio”, liberando la valiosa banda GEO.', tut: ['El anillo exterior es GEOESTACIONARIO: los objetos allí no avanzan nada.'] },
+    { name: 'Escoba Láser', short: 'LÁSER', factTitle: 'Escoba Láser', factText: 'Los láseres pueden calentar la superficie de pequeños fragmentos para frenarlos ligeramente y hacer que reentren antes en la atmósfera.', tut: ['Nueva herramienta: LÁSER. Dispara a lo largo del radio del remolcador (línea roja).', 'Selecciona basura alineada y pulsa LÁSER para bajarla una órbita (en la baja se quema).'] },
+    { name: 'Vela de Arrastre', short: 'VELA SOLAR', factTitle: 'Velas de Arrastre', factText: 'Una vela fina desplegada desde un satélite retirado aumenta la resistencia del aire tenue, acortando su caída de décadas a pocos meses o años.', tut: ['Nueva herramienta: VELA. Colócala sobre basura alineada — caerá una órbita cada turno.'] },
+    { name: 'RemoveDEBRIS', short: 'REMOVEDEBRIS', factTitle: 'RemoveDEBRIS', factText: 'En 2018 la misión RemoveDEBRIS probó en órbita la captura con red, un arpón espacial y una vela de frenado para acelerar su propia reentrada.', tut: [] },
+    { name: 'Acoplamiento ELSA-d', short: 'ELSA-d', factTitle: 'ELSA-d', factText: 'En 2021 la nave ELSA-d de Astroscale demostró cómo capturar magnéticamente satélites equipados con placa de acoplamiento para retirarlos de órbita.', tut: ['Tres piezas excéntricas. No las persigas — espera donde van a aterrizar.'] },
+    { name: 'Nube Fengyun-1C', short: 'FENGYUN-1C', factTitle: 'Fengyun-1C', factText: 'En 2007 una prueba antisatélite destruyó el satélite meteorológico Fengyun-1C, creando más de 3.000 fragmentos rastreables que orbitarán durante décadas.', tut: [] },
+    { name: 'Tormenta Solar', short: 'TORMENTA SOLAR', factTitle: 'Aire Tenue', factText: 'El rozamiento atmosférico limpia órbitas bajas: en febrero de 2022 una tormenta geomagnética frenó y reingresó unos 38 satélites recientes.', tut: [] },
+    { name: 'Síndrome de Kessler', short: 'KESSLER 1978', factTitle: 'Síndrome de Kessler', factText: 'En 1978 Donald Kessler advirtió que las colisiones crearían basura que provocaría más choques en cascada. Retirar grandes restos evita el efecto dominó.', tut: ['Examen final: todas las herramientas y órbitas. Usa ↶ ATRÁS sin miedo.'] },
+    { name: 'Depósito Orbital', short: 'DEPÓSITO', factTitle: 'Repostaje Orbital', factText: 'Quedarse sin propelente termina casi todas las misiones. Los futuros depósitos en órbita permitirán recargar remolcadores para limpiar mucha más basura.', tut: ['¡Poco combustible! Lleva tu remolcador al DEPÓSITO verde para ganar +2 COMB.'] },
+    { name: 'Barrido de Llamarada', short: 'LLAMARADA', factTitle: 'Arrastre Geomagnético', factText: 'Las llamaradas solares intensas calientan la termosfera, expandiendo el aire tenue para frenar y desintegrar chatarra en órbitas bajas.', tut: ['¡LLAMARADA SOLAR al final del turno 2: la órbita baja se quema y la siguiente cae 1 anillo!'] },
+    { name: 'Repostaje GEO', short: 'GEO REPOSTAJE', factTitle: 'Servicio en Órbita', factText: 'Las misiones MEV-1 y MEV-2 de Northrop Grumman se acoplaron a satélites geoestacionarios envejecidos para prolongar años su vida útil.', tut: [] },
+    { name: 'Doble Tormenta Solar', short: '2× LLAMARADAS', factTitle: 'Ciclo Solar 25', factText: 'Durante el máximo solar (~cada 11 años), las erupciones solares aceleran la caída natural de etapas de cohetes en órbita baja.', tut: [] },
+    { name: 'Cascada Omega', short: 'OMEGA', factTitle: 'Limpieza Activa', factText: 'Combinar repostaje, velas, láseres y actividad solar permite retirar restos críticos antes de que un choque desencadene una cascada global.', tut: [] }
+  ],
+  ja: [
+    { name: '初回収', short: '初回収', factTitle: '宇宙ゴミ（デブリ）', factText: '軌道上には追跡可能な約4万個の物体があり、1cm超の破片は100万個以上と推定されます。秒速7〜8kmでは1cmの破片でも衛星を破壊します。', tut: ['これがタグ船です。タップして選択してください。', 'すぐ上にデブリがあります。▲上昇（重なると即回収！）で回収しよう。'] },
+    { name: '位相合わせ', short: '位相合わせ', factTitle: 'ケプラーの法則', factText: '低い軌道ほど速く回ります。ISS(約400km)は約92分で1周しますが静止軌道は1日かかります。追い越すには低い軌道に降りるのが鉄則です。', tut: ['低い軌道は高速！タグ船は1ターン+3マス、上のデブリは+2マス進みます。', '薄いゴーストと点線が「次のターンの位置」です。', 'まだ届かないので、まずターン終了を押して軌道を回しましょう。', '追いついたら真下から▲上昇してデブリを即回収しよう！'] },
+    { name: '接近警報', short: '緊急回避', factTitle: '接近警報（コンジャンクション）', factText: '監視網が危険な接近を予報すると、衛星はスラスターで軌道を避けます。近年は半年あたり数千回もの回避噴射が行われています。', tut: ['紫色のデブリは「長楕円軌道」で毎ターン2つの軌道を往復します。', '⚠赤い警告＝このままターン終了すると衝突発生！', '衛星を選んで▼下降で回避しよう（上に逃げると衝突します）。', '次にデブリの落下地点へタグ船を待機させて回収しよう。'] },
+    { name: 'イリジウム×コスモス', short: '衝突連鎖', factTitle: '2009年 衛星同士の初衝突', factText: '2009年2月10日、運用中のイリジウム33と機能停止中のコスモス2251が秒速11.7kmで衝突し、2,000個以上の追跡可能な破片が発生しました。', tut: ['デブリ同士が衝突すると、左右のマスへ新たな破片が飛び散ります。', '数ターン後に衛星の隣で衝突します。予報をよく見ておこう。', 'タイミングを合わせて待機すれば、1隻のタグ船で両方回収できます。'] },
+    { name: 'ClearSpace-1', short: 'CLEARSPACE-1', factTitle: 'ESAの能動的デブリ除去', factText: 'ESAのClearSpace-1計画は、ロボットアームで大型ロケット残骸を掴み、大気圏へ引きずり込んで燃やし切る世界初の除去ミッションです。', tut: ['このタグ船の積載上限は1個だけ（下の点に注目）。', '満杯になったら最下軌道へ降り、地球側の🔥廃棄ボタンで焼却しよう！'] },
+    { name: 'エンビサット連携', short: 'ENVISAT', factTitle: '巨大環境衛星エンビサット', factText: '8トンもの大型衛星エンビサットは2012年に通信途絶後、高度約770kmを回り続けています。空気抵抗が弱く自然落下に数十年以上かかります。', tut: ['タグ船が2隻！ただし噴射は1ターン1回まで。どちらを動かすか考えよう。'] },
+    { name: 'ISS緊急回避', short: 'ISS回避噴射', factTitle: '国際宇宙ステーションの回避', factText: 'ISSは1999年以降、デブリ回避噴射を何度も実施しています。警報が直前の場合、乗組員は帰還船（ソユーズ/ドラゴン）へ避難します。', tut: ['宇宙ステーションは重いため、1回の移動で燃料を2消費します。', '今回はタグ船なし。5ターン全員を守り切ろう！（★★★＝最小燃料）'] },
+    { name: '墓場軌道', short: '墓場軌道', factTitle: '静止衛星の墓場軌道', factText: '寿命を迎えた静止衛星は、最後の燃料で高度約300km上の「墓場軌道」へ上昇し、貴重な静止軌道(高度35,786km)を空けます。', tut: ['最外周は静止軌道(GEO)。ここの物体は1ターンに0マス＝全く動きません。'] },
+    { name: 'レーザーブルーム', short: 'レーザー掃討', factTitle: '地上・宇宙レーザー構想', factText: '小型デブリの表面をレーザーでわずかに気化させ、その反動で軌道を下げて大気圏へ落とす「レーザーのほうき」構想が研究されています。', tut: ['新装備：レーザー。タグ船の時計針ライン（赤い点線）上に発射できます。', '線上のデブリを選んでレーザーを押すと1段下へ落下（最下層なら即焼却！）。'] },
+    { name: 'ドラッグセイル', short: 'セイル展開', factTitle: '膜展開による減速', factText: '廃衛星から薄い巨大な帆（セイル）を広げ、かすかな大気抵抗を増やすことで、落下期間を数十年から数年へと大幅に短縮できます。', tut: ['新装備：ドラッグセイル。線上のデブリに装着すると毎ターン1段ずつ沈みます！'] },
+    { name: 'RemoveDEBRIS', short: 'REMOVEDEBRIS', factTitle: '軌道上捕獲実験', factText: '2018年に行われたRemoveDEBRIS実験では、ネット捕獲・銛（モリ）打ち・ドラッグセイル展開という3種の掃除技術が宇宙で実証されました。', tut: [] },
+    { name: 'ELSA-d ドッキング', short: 'ELSA-d', factTitle: '磁石ドッキング回収', factText: '2021年、アストロスケールのELSA-dは磁気捕獲プレートを使った宇宙デブリの捕獲・再捕獲の実証に成功しました。', tut: ['3つの長楕円デブリ。追いかけず、落下先で待ち伏せしよう。'] },
+    { name: 'FY-1C 破片雲', short: 'FY-1C雲', factTitle: '2007年衛星破壊実験', factText: '2007年の衛星破壊実験により3,000個以上の追跡可能な破片が飛び散り、記録上最大のデブリ発生事象となりました。', tut: [] },
+    { name: '磁気嵐の減速', short: '磁気嵐', factTitle: '大気抵抗と太陽嵐', factText: '高度400km付近は空気抵抗で数年で落ちます。2022年2月には磁気嵐で大気が膨張し、打ち上げ直後の38機の衛星が一気に大気圏突入しました。', tut: [] },
+    { name: 'ケスラーシンドローム', short: 'KESSLER 1978', factTitle: 'ケスラーシンドローム', factText: '1978年にドナルド・ケスラーが警告した「衝突が衝突を呼ぶ連鎖反応」。大型デブリの積極的除去こそが宇宙を守る鍵です。', tut: ['最終試験：全装備・全軌道が登場！↶戻すを活用して最適ルートを探そう。'] },
+    { name: '軌道給油デポ', short: '軌道給油', factTitle: '軌道上給油', factText: '多くの衛星は燃料切れで寿命を終えます。将来の軌道上給油ステーションにより、掃除船は何度も往復して作業できるようになります。', tut: ['燃料不足！緑の「給油ポッド」にタグ船を重ならせて燃料+2を補給しよう。'] },
+    { name: '太陽フレア一掃', short: 'フレア掃除', factTitle: '太陽フレアと熱圏膨張', factText: '強い太陽フレアは地球の熱圏を温めて大気を広げ、低軌道のデブリを急速に減速させて大気圏で燃やし尽くします。', tut: ['ターン2終了時に太陽フレア！最下層のデブリは焼却、2層目も1段落下します！'] },
+    { name: 'GEO給油ミッション', short: 'GEO給油', factTitle: '静止軌道の延命作業', factText: 'MEV-1やMEV-2といった軌道上サービス機は、燃料切れが近い静止衛星にドッキングして運用寿命を何年も延長させました。', tut: [] },
+    { name: '連続フレア嵐', short: '2連フレア嵐', factTitle: '太陽活動周期（第25周期）', factText: '約11年周期の太陽極大期には大規模フレアが増え、低軌道のロケット残骸の自然落下が加速します。', tut: [] },
+    { name: 'オメガ・カスケード', short: 'OMEGA最終', factTitle: '統合デブリ対策', factText: '軌道上給油・ドラッグセイル・レーザー・太陽フレア予報を組み合わせることで、世界的な衝突連鎖を未然に防ぐことができます。', tut: [] }
+  ]
+};
+
+function lvlLangPack() {
+  var lang = (typeof SV !== 'undefined' && SV && SV.d) ? SV.d.lang : 'en';
+  return (lang !== 'en' && LVL_L10N[lang]) ? LVL_L10N[lang] : null;
+}
+function lvlName(idx) {
+  var pk = lvlLangPack();
+  if (pk && pk[idx] && pk[idx].name) return pk[idx].name;
+  var l = (typeof KL !== 'undefined' && KL.LEVELS) ? KL.LEVELS[idx] : null;
+  return l ? l.name : '';
+}
+function lvlShort(idx) {
+  var pk = lvlLangPack();
+  if (pk && pk[idx] && pk[idx].short) return pk[idx].short;
+  var l = (typeof KL !== 'undefined' && KL.LEVELS) ? KL.LEVELS[idx] : null;
+  return l ? (l.short || l.name) : '';
+}
+function lvlFact(idx) {
+  var pk = lvlLangPack();
+  var l = (typeof KL !== 'undefined' && KL.LEVELS) ? KL.LEVELS[idx] : null;
+  if (pk && pk[idx] && pk[idx].factTitle) {
+    return { title: pk[idx].factTitle, text: pk[idx].factText };
+  }
+  return (l && l.fact) ? l.fact : { title: lvlName(idx), text: '' };
+}
+function lvlTutText(idx, tutIdx, fallback) {
+  var pk = lvlLangPack();
+  if (pk && pk[idx] && pk[idx].tut && pk[idx].tut[tutIdx]) return pk[idx].tut[tutIdx];
+  return fallback || '';
+}
 
 function t(key, vars) {
   var lang = (typeof SV !== 'undefined' && SV && SV.d && I18N[SV.d.lang]) ? SV.d.lang : 'en';
@@ -2015,6 +2154,10 @@ function clamp01(v, def) {
 }
 
 function freshSave() {
+  var prefRM = false;
+  try {
+    prefRM = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch (e) {}
   return {
     ver: 2,
     name: '',
@@ -2026,6 +2169,9 @@ function freshSave() {
     sfxVol: 0.85,
     hapticsOn: true,
     muted: false,
+    reducedMotion: prefRM,
+    cbMode: false,
+    reviewAsked: false,
     stars: {},
     best: {},
     facts: {},
@@ -2106,6 +2252,9 @@ function sanitizeSave(raw) {
   d.sfxVol = clamp01(raw.sfxVol, 0.85);
   d.hapticsOn = (typeof raw.hapticsOn === 'boolean') ? raw.hapticsOn : true;
   d.muted = (!d.musicOn && !d.sfxOn);
+  if (typeof raw.reducedMotion === 'boolean') d.reducedMotion = raw.reducedMotion;
+  d.cbMode = !!raw.cbMode;
+  d.reviewAsked = !!raw.reviewAsked;
 
   // Returning players skip forced first-boot story intro
   if (typeof raw.introSeen === 'boolean') d.introSeen = raw.introSeen;
@@ -2322,6 +2471,29 @@ var KL_CLOUD = (function () {
     { id: 'play', statusKey: 'prov_play', available: false },
     { id: 'icloud', statusKey: 'prov_icloud', available: false }
   ];
+  var authListeners = [];
+
+  function onAuthChange(fn) {
+    if (typeof fn === 'function' && authListeners.indexOf(fn) < 0) authListeners.push(fn);
+  }
+
+  function notifyAuthChange() {
+    for (var i = 0; i < authListeners.length; i++) {
+      try { authListeners[i](); } catch (e) {}
+    }
+  }
+
+  function getPrimaryNative() {
+    var order = ['play', 'icloud'];
+    for (var i = 0; i < order.length; i++) {
+      var id = order[i];
+      if (nativeAdapters[id]) return { id: id, adapter: nativeAdapters[id] };
+    }
+    for (var k in nativeAdapters) if (Object.prototype.hasOwnProperty.call(nativeAdapters, k)) {
+      return { id: k, adapter: nativeAdapters[k] };
+    }
+    return null;
+  }
 
   function registerNativeProvider(id, adapter) {
     if (!id || !adapter || typeof adapter !== 'object') return false;
@@ -2329,7 +2501,82 @@ var KL_CLOUD = (function () {
     for (var i = 0; i < providers.length; i++) {
       if (providers[i].id === id) providers[i].available = true;
     }
+    notifyAuthChange();
     return true;
+  }
+
+  function isNativeSignedIn() {
+    var p = getPrimaryNative();
+    if (!p) return false;
+    try {
+      if (typeof p.adapter.isSignedInSync === 'function') return !!p.adapter.isSignedInSync();
+    } catch (e) {}
+    return false;
+  }
+
+  function getNativePlayerName() {
+    var p = getPrimaryNative();
+    if (!p) return '';
+    try {
+      if (typeof p.adapter.getPlayerName === 'function') return p.adapter.getPlayerName() || '';
+    } catch (e) {}
+    return '';
+  }
+
+  function signInNative(silent) {
+    var p = getPrimaryNative();
+    if (!p || typeof p.adapter.signIn !== 'function') return Promise.resolve({ signedIn: false });
+    try {
+      return Promise.resolve(p.adapter.signIn(!!silent)).then(function (res) {
+        notifyAuthChange();
+        return res || { signedIn: false };
+      }, function () {
+        notifyAuthChange();
+        return { signedIn: false };
+      });
+    } catch (e) {
+      return Promise.resolve({ signedIn: false });
+    }
+  }
+
+  function showNativeLeaderboards(mode) {
+    var p = getPrimaryNative();
+    if (!p) return false;
+    try {
+      if (mode && typeof p.adapter.showLeaderboard === 'function') {
+        p.adapter.showLeaderboard({ mode: mode });
+        return true;
+      }
+      if (typeof p.adapter.showAllLeaderboards === 'function') {
+        p.adapter.showAllLeaderboards();
+        return true;
+      }
+      if (typeof p.adapter.showLeaderboard === 'function') {
+        p.adapter.showLeaderboard({ mode: 'stars' });
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function showNativeAchievements() {
+    var p = getPrimaryNative();
+    if (!p || typeof p.adapter.showAchievements !== 'function') return false;
+    try {
+      p.adapter.showAchievements();
+      return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function requestNativeReview() {
+    var p = getPrimaryNative();
+    if (!p || typeof p.adapter.requestReview !== 'function') return false;
+    try {
+      p.adapter.requestReview();
+      return true;
+    } catch (e) {}
+    return false;
   }
 
   function syncNativePush(d) {
@@ -2433,6 +2680,15 @@ var KL_CLOUD = (function () {
     decodePuzzle: decodePuzzle,
     providers: providers,
     registerNativeProvider: registerNativeProvider,
+    getPrimaryNative: getPrimaryNative,
+    isNativeSignedIn: isNativeSignedIn,
+    getNativePlayerName: getNativePlayerName,
+    signInNative: signInNative,
+    showNativeLeaderboards: showNativeLeaderboards,
+    showNativeAchievements: showNativeAchievements,
+    requestNativeReview: requestNativeReview,
+    onAuthChange: onAuthChange,
+    notifyAuthChange: notifyAuthChange,
     syncNativePush: syncNativePush,
     notifyAchievement: notifyAchievement,
     notifyScore: notifyScore,
@@ -2705,9 +2961,13 @@ var AU = (function () {
   };
 })();
 
-function buzz(ms) {
+function buzz(ms, style) {
   try {
     if (typeof SV !== 'undefined' && SV.d && !SV.d.hapticsOn) return;
+    if (typeof window !== 'undefined' && typeof window.KL_NATIVE_HAPTIC === 'function') {
+      window.KL_NATIVE_HAPTIC(style || (ms >= 35 ? 'heavy' : ms >= 18 ? 'medium' : 'light'), ms || 12);
+      return;
+    }
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       navigator.vibrate(ms || 12);
     }
@@ -2794,6 +3054,10 @@ var STARS = [];
 var roInst = null;
 
 var RING_COL = ['#38bdf8', '#60a5fa', '#818cf8', '#a78bfa'];
+var CB_RING_COL = ['#38bdf8', '#f59e0b', '#e879f9', '#e0f2fe'];
+function isRM() { return typeof SV !== 'undefined' && SV.d && !!SV.d.reducedMotion; }
+function isCB() { return typeof SV !== 'undefined' && SV.d && !!SV.d.cbMode; }
+function ringCol(r) { var p = isCB() ? CB_RING_COL : RING_COL; return p[r % p.length]; }
 
 function rRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -3469,37 +3733,49 @@ function drawSta(ctx, x, y, k, tm, worried, sel, ghost) {
 }
 
 function drawDeb(ctx, x, y, k, tm, o, sel, ghost) {
+  var cb = isCB(), rm = isRM(), etm = rm ? 0 : tm;
   ctx.save();
   ctx.translate(x, y);
   if (ghost) ctx.globalAlpha = 0.32;
   var ecc = (o.e >= 0);
 
-  // Eccentric dual counter-rotating oscillation halo
+  // Eccentric dual counter-rotating oscillation halo (plus high-contrast diamond in CB mode)
   if (ecc && !ghost) {
     ctx.save();
-    ctx.rotate(tm * 0.9);
-    ctx.strokeStyle = 'rgba(192, 132, 252, ' + (0.48 + 0.34 * Math.sin(tm * 4)) + ')';
-    ctx.lineWidth = 1.6;
+    ctx.rotate(etm * 0.9);
+    ctx.strokeStyle = cb ? 'rgba(232, 121, 249, 0.85)' : ('rgba(192, 132, 252, ' + (0.48 + 0.34 * Math.sin(etm * 4)) + ')');
+    ctx.lineWidth = cb ? 2.1 : 1.6;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
     ctx.arc(0, 0, k * 0.98, 0, 6.283);
     ctx.stroke();
-    ctx.rotate(-tm * 1.8);
+    ctx.rotate(-etm * 1.8);
     ctx.strokeStyle = 'rgba(244, 114, 182, 0.38)';
     ctx.setLineDash([2, 4]);
     ctx.beginPath();
     ctx.arc(0, 0, k * 1.15, 0, 6.283);
     ctx.stroke();
     ctx.restore();
+    if (cb) {
+      ctx.save();
+      ctx.strokeStyle = '#f0abfc';
+      ctx.lineWidth = 1.8;
+      var dr = k * 1.12;
+      ctx.beginPath();
+      ctx.moveTo(0, -dr); ctx.lineTo(dr, 0); ctx.lineTo(0, dr); ctx.lineTo(-dr, 0);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
   }
   if (sel) {
     ctx.save();
-    ctx.rotate(tm * 1.5);
+    ctx.rotate(etm * 1.5);
     ctx.strokeStyle = '#fb7185';
     ctx.lineWidth = 2.2;
     ctx.setLineDash([5, 3]);
     ctx.beginPath();
-    ctx.arc(0, 0, k * 1.14 + Math.sin(tm * 5) * 1.4, 0, 6.283);
+    ctx.arc(0, 0, k * 1.14 + (rm ? 0 : Math.sin(etm * 5) * 1.4), 0, 6.283);
     ctx.stroke();
     ctx.restore();
   }
@@ -3531,21 +3807,21 @@ function drawDeb(ctx, x, y, k, tm, o, sel, ghost) {
 
   // Deterministic wreckage variant (sheared fairing, bent panel, twisted booster)
   var shape = Math.abs((o.id | 0)) % 3;
-  var angT = (o.id * 1.3) + (ghost ? 0 : tm * 0.88);
+  var angT = (o.id * 1.3) + (ghost ? 0 : etm * 0.88);
   ctx.rotate(angT);
 
   var dGrad = ctx.createLinearGradient(-k * 0.6, -k * 0.6, k * 0.6, k * 0.6);
   if (ecc) {
-    dGrad.addColorStop(0, '#f3e8ff');
-    dGrad.addColorStop(0.35, '#c084fc');
+    dGrad.addColorStop(0, cb ? '#fdf4ff' : '#f3e8ff');
+    dGrad.addColorStop(0.35, cb ? '#e879f9' : '#c084fc');
     dGrad.addColorStop(1, '#581c87');
   } else {
-    dGrad.addColorStop(0, '#ffe4e6');
-    dGrad.addColorStop(0.32, '#fb7185');
-    dGrad.addColorStop(1, '#881337');
+    dGrad.addColorStop(0, cb ? '#fffbeb' : '#ffe4e6');
+    dGrad.addColorStop(0.32, cb ? '#fb923c' : '#fb7185');
+    dGrad.addColorStop(1, cb ? '#9a3412' : '#881337');
   }
   ctx.fillStyle = dGrad;
-  ctx.strokeStyle = ecc ? '#f5d0fe' : '#fecdd3';
+  ctx.strokeStyle = ecc ? '#f5d0fe' : (cb ? '#fed7aa' : '#fecdd3');
   ctx.lineWidth = 1.25;
   ctx.beginPath();
   if (shape === 0) {
@@ -3581,7 +3857,7 @@ function drawDeb(ctx, x, y, k, tm, o, sel, ghost) {
   ctx.stroke();
 
   if (!ghost) {
-    ctx.fillStyle = ecc ? '#e9d5ff' : '#fda4af';
+    ctx.fillStyle = ecc ? '#e9d5ff' : (cb ? '#fde68a' : '#fda4af');
     ctx.beginPath();
     ctx.arc(k * 0.72, -k * 0.48, Math.max(1.2, k * 0.09), 0, 6.283);
     ctx.arc(-k * 0.68, k * 0.52, Math.max(1, k * 0.075), 0, 6.283);
@@ -3708,10 +3984,11 @@ function drawTug(ctx, x, y, k, tm, o, sel, ghost, capSoon) {
 }
 
 function drawOnOrbitMedallion(ctx, x, y, kind, tm, capHighlight, pulseTut, crashHighlight) {
+  var rm = isRM(), cb = isCB(), etm = rm ? 0 : tm;
   var r = 16.5;
   ctx.save();
   ctx.translate(x, y);
-  var pulse = pulseTut ? (1 + 0.12 * Math.sin(tm * 7)) : (1 + 0.045 * Math.sin(tm * 4));
+  var pulse = rm ? 1 : (pulseTut ? (1 + 0.12 * Math.sin(etm * 7)) : (1 + 0.045 * Math.sin(etm * 4)));
   ctx.scale(pulse, pulse);
 
   var fillTop = '#1e3a5f';
@@ -3726,13 +4003,13 @@ function drawOnOrbitMedallion(ctx, x, y, kind, tm, capHighlight, pulseTut, crash
   } else if (crashHighlight) {
     fillTop = '#881337';
     fillBot = '#2a0812';
-    rimCol = '#fb7185';
+    rimCol = cb ? '#f43f5e' : '#fb7185';
     glowCol = 'rgba(251, 113, 133, 0.58)';
   } else if (capHighlight) {
-    fillTop = '#065f46';
-    fillBot = '#022c22';
-    rimCol = '#34d399';
-    glowCol = 'rgba(52, 211, 153, 0.55)';
+    fillTop = cb ? '#0369a1' : '#065f46';
+    fillBot = cb ? '#082f49' : '#022c22';
+    rimCol = cb ? '#38bdf8' : '#34d399';
+    glowCol = cb ? 'rgba(56, 189, 248, 0.55)' : 'rgba(52, 211, 153, 0.55)';
   }
 
   // Outer radial glow
@@ -3748,7 +4025,7 @@ function drawOnOrbitMedallion(ctx, x, y, kind, tm, capHighlight, pulseTut, crash
     ctx.strokeStyle = '#fde047';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.arc(0, 0, r + 6 + Math.sin(tm * 7) * 2, 0, 6.283);
+    ctx.arc(0, 0, r + 6 + (rm ? 0 : Math.sin(etm * 7) * 2), 0, 6.283);
     ctx.stroke();
   }
 
@@ -3804,6 +4081,20 @@ function drawOnOrbitMedallion(ctx, x, y, kind, tm, capHighlight, pulseTut, crash
     ctx.lineTo(-7.5, -5.2);
     ctx.closePath();
     ctx.fill();
+  }
+  if (cb && (capHighlight || crashHighlight)) {
+    ctx.fillStyle = crashHighlight ? '#4c0519' : '#082f49';
+    ctx.strokeStyle = rimCol;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(r * 0.72, -r * 0.72, 6.2, 0, 6.283);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 9px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(crashHighlight ? '✕' : '✓', r * 0.72, -r * 0.70);
   }
   ctx.restore();
 }
@@ -3883,9 +4174,10 @@ function drawRings(ctx, st, tm) {
   }
 
   // Dual-pass glowing orbit rings, discrete slot pips & tiered velocity slipstreams
+  var etm = isRM() ? 0 : tm;
   for (var r = 0; r < V.rings.length; r++) {
     var rad = V.rings[r];
-    var col = RING_COL[r % RING_COL.length];
+    var col = ringCol(r);
     ctx.save();
     ctx.strokeStyle = col;
     ctx.globalAlpha = 0.11;
@@ -3922,7 +4214,7 @@ function drawRings(ctx, st, tm) {
         ctx.save();
         ctx.translate(gx, gy);
         ctx.rotate(0.785);
-        ctx.fillStyle = '#a78bfa';
+        ctx.fillStyle = isCB() ? '#e0f2fe' : '#a78bfa';
         ctx.fillRect(-2.5, -2.5, 5, 5);
         ctx.restore();
       }
@@ -3932,7 +4224,7 @@ function drawRings(ctx, st, tm) {
     if (spd > 0) {
       var nChev = spd + 1;
       for (var c = 0; c < nChev; c++) {
-        var ca = -tm * (0.35 * spd) + (c / nChev) * 6.283;
+        var ca = -etm * (0.35 * spd) + (c / nChev) * 6.283;
         // Curved slipstream wake trailing the chevron
         ctx.strokeStyle = col;
         ctx.globalAlpha = 0.24;
@@ -3990,7 +4282,7 @@ function drawLegend(ctx, nRings) {
   ctx.fillText(lbl, 12, V.h - 24);
   var x = 12;
   for (var r = 0; r < nRings; r++) {
-    var col = RING_COL[r % RING_COL.length];
+    var col = ringCol(r);
     ctx.fillStyle = col;
     ctx.beginPath();
     ctx.arc(x + 4, V.h - 12, 3.8, 0, 6.283);
@@ -4205,6 +4497,7 @@ function drawBoard(tm) {
   if (!ctx) return;
   var st = (typeof G !== 'undefined') ? G.st : null;
   if (!st) return;
+  if (isRM()) tm = 0;
 
   V.rings = computeRings(st.rings);
   ctx.save();
@@ -4604,6 +4897,7 @@ function drawTitle(tm) {
   var w = cv.width / dpr;
   var h = cv.height / dpr;
   if (w < 10 || h < 10) return;
+  if (isRM()) tm = 0;
 
   ctx.save();
   ctx.scale(dpr, dpr);
@@ -4625,7 +4919,7 @@ function drawTitle(tm) {
   ctx.fill();
 
   for (var r = 0; r < rings.length; r++) {
-    ctx.strokeStyle = RING_COL[r];
+    ctx.strokeStyle = ringCol(r);
     ctx.globalAlpha = 0.24;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
@@ -4686,6 +4980,7 @@ function paintIntro(cv, step, tm) {
   }
   var ctx = cv.getContext('2d');
   if (!ctx) return;
+  if (isRM()) tm = step === 1 ? 0.65 : 0;
   ctx.save();
   ctx.scale(dpr, dpr);
   drawStars(ctx, w, h, tm);
@@ -4698,7 +4993,7 @@ function paintIntro(cv, step, tm) {
     // Chapter 1: Kepler's Racetrack (+3, +2, +1, 0)
     var rds = [mR * 0.46, mR * 0.72, mR * 0.96];
     for (var i = 0; i < rds.length; i++) {
-      ctx.strokeStyle = RING_COL[i];
+      ctx.strokeStyle = ringCol(i);
       ctx.globalAlpha = 0.45;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -4712,14 +5007,14 @@ function paintIntro(cv, step, tm) {
       var a = -tm * spds[j] * 0.48 - j * 1.1;
       var px = cx + Math.cos(a) * rds[j];
       var py = cy + Math.sin(a) * rds[j];
-      ctx.strokeStyle = RING_COL[j];
+      ctx.strokeStyle = ringCol(j);
       ctx.lineWidth = 2.8;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.arc(cx, cy, rds[j], a, a + 0.54);
       ctx.stroke();
       drawSat(ctx, px, py, 11, tm, false, j === 0, false);
-      ctx.fillStyle = RING_COL[j];
+      ctx.fillStyle = ringCol(j);
       ctx.font = '800 11px system-ui, sans-serif';
       ctx.fillText('+' + spds[j], px + 11, py - 9);
     }
@@ -5044,7 +5339,8 @@ function showTip(txt, mode, subTxt, at) {
 function showCurrentTut() {
   if (!G.tutList || G.tutIdx < 0 || G.tutIdx >= G.tutList.length) return;
   var item = G.tutList[G.tutIdx];
-  var txt = typeof item === 'string' ? item : (item && item.t ? item.t : '');
+  var rawTxt = typeof item === 'string' ? item : (item && item.t ? item.t : '');
+  var txt = (G.lvl >= 0 && typeof lvlTutText === 'function') ? lvlTutText(G.lvl, G.tutIdx, rawTxt) : rawTxt;
   if (!txt) return;
   var curTurn = G.st ? G.st.turn : 1;
   if (item && typeof item === 'object' && item.turn && item.turn > curTurn) return;
@@ -5139,6 +5435,13 @@ function spdText(r) {
   return sp === 1 ? t('slot_unit_1') : t('slot_unit_n', { n: sp });
 }
 
+function nextFrontierLevel() {
+  for (var i = 0; i < KL.LEVELS.length; i++) {
+    if (!(SV.d.stars[i] > 0)) return i;
+  }
+  return -1;
+}
+
 function go(scr) {
   G.scr = scr;
   var scrs = document.querySelectorAll('.scr');
@@ -5165,7 +5468,26 @@ function refreshTitle() {
     t('missions_cleared_line', { done: clr, total: KL.LEVELS.length });
   $('t-stats').textContent = stLine;
 
-  $('b-play').textContent = t('play_missions');
+  var nextIdx = clr > 0 ? nextFrontierLevel() : -1;
+  var contBtn = $('b-continue'), playBtn = $('b-play');
+  if (contBtn) {
+    if (nextIdx >= 0) {
+      contBtn.style.display = 'inline-flex';
+      contBtn.textContent = t('continue_mission', { n: nextIdx + 1 });
+      if (playBtn) {
+        playBtn.className = 'btn-missions-sec';
+        playBtn.textContent = t('all_missions_short');
+      }
+    } else {
+      contBtn.style.display = 'none';
+      if (playBtn) {
+        playBtn.className = 'btn-pri';
+        playBtn.textContent = t('play_missions');
+      }
+    }
+  } else if (playBtn) {
+    playBtn.textContent = t('play_missions');
+  }
   $('b-album').textContent = '🎖️ ' + t('patches_btn');
   var achCnt = Object.keys(SV.d.ach || {}).length;
   $('b-ach').textContent = '🏆 ' + t('trophies_btn') + ' (' + achCnt + '/' + ACH.length + ')';
@@ -5236,10 +5558,11 @@ function renderLevels() {
       var btn = document.createElement('button');
       btn.className = 'lvl-card' + (stars > 0 ? ' done' : '') + (open ? '' : ' locked');
       var stStr = stars > 0 ? ('★'.repeat(stars) + '☆'.repeat(3 - stars)) : (open ? '☆☆☆' : '🔒');
+      var nmTxt = (typeof lvlShort === 'function') ? lvlShort(idx) : (lvl.short || lvl.name);
       btn.innerHTML =
         '<span class="lvl-num">#' + (idx + 1) + '</span>' +
         iconSvg(lvl.icon, 26) +
-        '<span class="lvl-nm">' + (lvl.short || lvl.name) + '</span>' +
+        '<span class="lvl-nm">' + nmTxt + '</span>' +
         '<span class="lvl-st">' + stStr + '</span>';
       btn.onclick = function () {
         if (!open) { SFX.warn(); showToast(t('unlock_mission_toast')); return; }
@@ -5266,9 +5589,10 @@ function renderAlbum() {
       var stars = SV.d.stars[idx] || 0;
       var btn = document.createElement('button');
       btn.className = 'alb-item' + (has ? '' : ' locked');
+      var pNm = has ? ((typeof lvlShort === 'function') ? lvlShort(idx) : (lvl.short || lvl.name)) : t('locked_lbl');
       btn.innerHTML =
         patchSVG(idx, lvl.hue, lvl.icon, has, stars) +
-        '<span class="alb-nm">' + (has ? (lvl.short || lvl.name) : t('locked_lbl')) + '</span>';
+        '<span class="alb-nm">' + pNm + '</span>';
       btn.onclick = function () {
         if (!has) {
           SFX.warn();
@@ -5295,6 +5619,8 @@ function renderAchs() {
   $('rk-sub').textContent = rk.stars + ' ★  ·  ' + cnt + '/' + ACH.length + ' 🏆';
   $('rk-fill').style.width = rk.pct + '%';
   $('rk-next').textContent = rk.next ? t('rank_next', { next: t(rk.next.key) }) : t('rank_max');
+
+  if (typeof refreshNativeUI === 'function') refreshNativeUI();
 
   var list = $('ach-list');
   list.innerHTML = '';
@@ -5471,7 +5797,7 @@ function refreshGameUI() {
     ? t('daily_n', { n: puzzleNum(G.dailyYmd) })
     : (G.lvl === -2) ? t('practice_mode_lbl')
     : (G.lvl === -3) ? t('custom_mode_lbl')
-    : (t('mission_n', { n: G.lvl + 1 }) + ' · ' + (G.curDef.short || G.curDef.name));
+    : (t('mission_n', { n: G.lvl + 1 }) + ' · ' + ((typeof lvlShort === 'function') ? lvlShort(G.lvl) : (G.curDef.short || G.curDef.name)));
   $('g-lvl').textContent = title;
   $('g-turn').textContent = t('turn_lbl', { cur: st.turn, max: st.maxTurns });
 
@@ -5944,10 +6270,11 @@ function giveHint() {
 function openFactModal(idx, onCloseToGame) {
   var lvl = KL.LEVELS[idx];
   if (!lvl) return;
+  var lf = (typeof lvlFact === 'function') ? lvlFact(idx) : (lvl.fact || {});
   $('m-kicker').textContent = t('mission_n', { n: idx + 1 });
-  $('m-title').textContent = (lvl.fact && lvl.fact.title) ? lvl.fact.title : lvl.name;
+  $('m-title').textContent = lf.title || ((typeof lvlName === 'function') ? lvlName(idx) : lvl.name);
   $('m-stars').innerHTML = patchSVG(idx, lvl.hue, lvl.icon, true, SV.d.stars[idx] || 0);
-  $('m-body').textContent = (lvl.fact && lvl.fact.text) ? lvl.fact.text : '';
+  $('m-body').textContent = lf.text || '';
   $('m-extra').style.display = 'none';
   var acts = $('m-acts');
   acts.innerHTML = '';
@@ -6112,6 +6439,11 @@ function onWin() {
     trkMeta('kl_highest_lvl', idx + 1, 'max');
     trkMap('kl_win', 'm' + (idx + 1));
     checkAchs({ isDaily: false, lvl: idx, stars: stars });
+    if ((idx === 4 || idx === 6) && !SV.d.reviewAsked) {
+      SV.d.reviewAsked = true;
+      SV.save();
+      if (typeof KL_CLOUD !== 'undefined' && KL_CLOUD.requestNativeReview) KL_CLOUD.requestNativeReview();
+    }
 
     $('m-kicker').textContent = t('mission_n', { n: idx + 1 }) + (newFact ? ' · ' + t('patch_new') : '');
     $('m-title').textContent = st.goal === 'survive' ? t('win_survive') : t('win_clear');
@@ -6245,6 +6577,44 @@ function openHelp() {
   $('md-help').classList.add('on');
 }
 
+function syncReducedMotionClass() {
+  var appEl = $('app');
+  if (appEl) appEl.classList.toggle('reduced-motion', !!(SV.d && SV.d.reducedMotion));
+}
+
+function refreshNativeUI() {
+  var nat = (typeof KL_CLOUD !== 'undefined' && typeof KL_CLOUD.getPrimaryNative === 'function') ? KL_CLOUD.getPrimaryNative() : null;
+  var signed = !!(nat && typeof KL_CLOUD.isNativeSignedIn === 'function' && KL_CLOUD.isNativeSignedIn());
+  var pName = (signed && typeof KL_CLOUD.getNativePlayerName === 'function') ? KL_CLOUD.getNativePlayerName() : '';
+  var achBar = $('pgs-ach-bar');
+  if (achBar) {
+    achBar.style.display = nat ? 'flex' : 'none';
+    if (nat) {
+      if ($('pgs-ach-st')) $('pgs-ach-st').textContent = signed ? t('pgs_signed_as', { name: pName || nat.adapter.name }) : t('pgs_local_note');
+      if ($('b-ach-signin')) {
+        $('b-ach-signin').style.display = signed ? 'none' : 'inline-flex';
+        $('b-ach-signin').textContent = t('pgs_signin');
+      }
+      if ($('b-ach-lb')) $('b-ach-lb').textContent = t('pgs_leaderboards');
+      if ($('b-ach-pgs')) {
+        $('b-ach-pgs').style.display = signed ? 'inline-flex' : 'none';
+        $('b-ach-pgs').textContent = t('pgs_achievements');
+      }
+    }
+  }
+  var setRow = $('pgs-set-row');
+  if (setRow) {
+    setRow.style.display = nat ? 'grid' : 'none';
+    if (nat) {
+      if ($('b-pgs-signin')) {
+        $('b-pgs-signin').textContent = signed ? ('✓ ' + (pName || nat.adapter.name)) : t('pgs_signin');
+        $('b-pgs-signin').disabled = signed;
+      }
+      if ($('b-pgs-sync')) $('b-pgs-sync').textContent = t('pgs_sync');
+    }
+  }
+}
+
 function renderSettings() {
   $('set-t').textContent = t('set_title');
   $('lbl-set-name').textContent = t('set_name_lbl');
@@ -6268,6 +6638,14 @@ function renderSettings() {
 
   $('b-hap').textContent = t('set_hap', { v: SV.d.hapticsOn ? t('set_on') : t('set_off') });
   $('b-hap').classList.toggle('on', !!SV.d.hapticsOn);
+  if ($('b-rm')) {
+    $('b-rm').textContent = t('set_rm', { v: SV.d.reducedMotion ? t('set_on') : t('set_off') });
+    $('b-rm').classList.toggle('on', !!SV.d.reducedMotion);
+  }
+  if ($('b-cb')) {
+    $('b-cb').textContent = t('set_cb', { v: SV.d.cbMode ? t('set_on') : t('set_off') });
+    $('b-cb').classList.toggle('on', !!SV.d.cbMode);
+  }
 
   $('lbl-set-help').textContent = t('set_help_lbl');
   $('b-set-intro').textContent = t('set_replay_intro');
@@ -6283,6 +6661,7 @@ function renderSettings() {
     sp.textContent = t(pr.statusKey);
     provEl.appendChild(sp);
   }
+  refreshNativeUI();
   updateSaveStatus();
   $('set-sync-ta').placeholder = t('set_sync_ph');
   $('b-save-now').textContent = t('set_save_now');
@@ -6291,6 +6670,7 @@ function renderSettings() {
   $('b-backup').textContent = t('set_backup');
   $('b-restore').textContent = t('set_restore');
   $('b-reset').textContent = G.resetArm ? t('set_reset_arm') : t('set_reset');
+  if ($('lnk-privacy')) $('lnk-privacy').textContent = t('set_privacy');
   $('b-set-done').textContent = t('set_done');
 }
 
@@ -6321,6 +6701,7 @@ function openSettings() {
 function applyLang() {
   try { document.documentElement.lang = SV.d.lang; } catch (e) {}
   refreshTitle();
+  refreshNativeUI();
   if (G.scr === 'levels') renderLevels();
   if (G.scr === 'album') renderAlbum();
   if (G.scr === 'ach') renderAchs();
@@ -6357,10 +6738,26 @@ function wireEvents() {
   $('b-help-t').onclick = function () { SFX.click(); openHelp(); };
   $('b-set-t').onclick = function () { SFX.click(); openSettings(); };
   $('b-mute').onclick = toggleGlobalMute;
+  if ($('b-continue')) $('b-continue').onclick = function () {
+    var nf = nextFrontierLevel();
+    if (nf >= 0) { SFX.click(); trk('continue_tap', nf + 1); startLevel(nf); }
+  };
   $('b-play').onclick = function () { SFX.click(); go('levels'); };
   $('b-daily').onclick = startDaily;
   $('b-album').onclick = function () { SFX.click(); trk('patches_open'); go('album'); };
   $('b-ach').onclick = function () { SFX.click(); trk('trophies_open'); go('ach'); };
+  if ($('b-ach-signin')) $('b-ach-signin').onclick = function () {
+    SFX.click();
+    if (typeof KL_CLOUD !== 'undefined' && KL_CLOUD.signInNative) KL_CLOUD.signInNative(false).then(refreshNativeUI);
+  };
+  if ($('b-ach-lb')) $('b-ach-lb').onclick = function () {
+    SFX.click();
+    if (typeof KL_CLOUD !== 'undefined' && KL_CLOUD.showNativeLeaderboards) KL_CLOUD.showNativeLeaderboards();
+  };
+  if ($('b-ach-pgs')) $('b-ach-pgs').onclick = function () {
+    SFX.click();
+    if (typeof KL_CLOUD !== 'undefined' && KL_CLOUD.showNativeAchievements) KL_CLOUD.showNativeAchievements();
+  };
 
   // Intro controls
   $('b-intro-skip').onclick = function () { SFX.click(); finishIntro(false); };
@@ -6552,6 +6949,44 @@ function wireEvents() {
     SFX.click();
     renderSettings();
   };
+  if ($('b-rm')) $('b-rm').onclick = function () {
+    SV.d.reducedMotion = !SV.d.reducedMotion;
+    syncReducedMotionClass();
+    SV.save();
+    SFX.click();
+    renderSettings();
+  };
+  if ($('b-cb')) $('b-cb').onclick = function () {
+    SV.d.cbMode = !SV.d.cbMode;
+    SV.save();
+    SFX.click();
+    renderSettings();
+  };
+  if ($('b-pgs-signin')) $('b-pgs-signin').onclick = function () {
+    SFX.click();
+    if (typeof KL_CLOUD !== 'undefined' && KL_CLOUD.signInNative) KL_CLOUD.signInNative(false).then(refreshNativeUI);
+  };
+  if ($('b-pgs-sync')) $('b-pgs-sync').onclick = function () {
+    SFX.click();
+    if (typeof KL_CLOUD === 'undefined') return;
+    if (KL_CLOUD.pullNative) {
+      KL_CLOUD.pullNative(function (cloudData) {
+        if (!cloudData) return;
+        var cloudStars = totalStars(cloudData), localStars = totalStars(SV.d);
+        if (cloudStars >= localStars) {
+          SV.d = cloudData;
+          SV.save();
+          syncReducedMotionClass();
+          AU.applyAudioSettings();
+          applyLang();
+          renderSettings();
+          checkAchs();
+        }
+      });
+    }
+    if (KL_CLOUD.syncNativePush) KL_CLOUD.syncNativePush(SV.d);
+    showToast(t('pgs_synced'));
+  };
   $('b-set-intro').onclick = function () {
     SFX.click();
     $('md-settings').classList.remove('on');
@@ -6585,6 +7020,7 @@ function wireEvents() {
     }
     SV.d = res.data;
     SV.save();
+    syncReducedMotionClass();
     AU.applyAudioSettings();
     applyLang();
     renderSettings();
@@ -6624,6 +7060,7 @@ function wireEvents() {
       }
       SV.d = res.data;
       SV.save();
+      syncReducedMotionClass();
       AU.applyAudioSettings();
       applyLang();
       renderSettings();
@@ -6651,6 +7088,7 @@ function wireEvents() {
     SV.d = freshSave();
     SV.d.introSeen = true;
     SV.save();
+    syncReducedMotionClass();
     AU.applyAudioSettings();
     applyLang();
     renderSettings();
@@ -6717,9 +7155,11 @@ function initMobileViewport() {
 
 function boot() {
   SV.load();
+  syncReducedMotionClass();
   initMobileViewport();
   layout();
   wireEvents();
+  if (typeof KL_CLOUD !== 'undefined' && KL_CLOUD.onAuthChange) KL_CLOUD.onAuthChange(refreshNativeUI);
   var launchedCustom = null;
   try {
     var qs = new URLSearchParams(location.search || '');
