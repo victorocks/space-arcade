@@ -460,7 +460,19 @@ var PF = (function () {
     if (nt > MAXT) { ev.push({ type: 'star', x: x, y: y, wild: wild }); return; }
     var nb = addBody(w, x, Math.min(y, w.H - r0), nt, false);
     nb.r = r0; nb.m = r0 * r0; nb.gr = (nb.tr - r0) / 0.12; // grow smoothly over 0.12s
-    nb.vx = vx * 0.5; nb.vy = vy * 0.5; nb.born = 1;
+    nb.vx = vx * 0.65; nb.vy = Math.min(vy * 0.55, -75); nb.born = 1;
+    var rad = nb.tr * 2.5;
+    for (var ri = 0; ri < w.bodies.length; ri++) {
+      var ob = w.bodies[ri];
+      if (ob === nb || ob.dead) continue;
+      var rdx = ob.x - nb.x, rdy = ob.y - nb.y, rd2 = rdx * rdx + rdy * rdy;
+      if (rd2 > 1 && rd2 < rad * rad) {
+        var rd = Math.sqrt(rd2), fall = 1 - rd / rad, imp = (65 + nb.tr * 0.55) * fall * (0.45 + 0.55 * (1 - ob.r / 95));
+        ob.vx += (rdx / rd) * imp;
+        ob.vy += (rdy / rd) * imp - 28 * fall;
+        ob.sleep = false; ob.slow = 0;
+      }
+    }
     ev.push({ type: 'merge', tier: nt, x: nb.x, y: nb.y, wild: wild, id: nb.id });
   }
   function step(w, dt) {
@@ -523,14 +535,19 @@ var PF = (function () {
         if (Math.abs(b.x - b.px) + Math.abs(b.y - b.py) > 0.2) { b.sleep = false; b.slow = 0; }
         else { b.vx = b.vy = 0; continue; }
       }
-      if (b.floor) { if (b.ivy > 260) b.vy = -b.ivy * 0.16; b.vx *= 0.97; }
-      if (b.wall && b.ivx * b.wall > 220) b.vx = -b.ivx * 0.2;
+      if (b.floor) {
+        if (b.ivy > 95) { b.vy = -b.ivy * 0.33; b.sleep = false; b.slow = 0; }
+        b.vx *= 0.985;
+      }
+      if (b.wall && b.ivx * b.wall > 85) {
+        b.vx = -b.ivx * 0.38; b.sleep = false; b.slow = 0;
+      }
       // cap speed GAINED from positional correction: deep overlaps (spawn into a
       // crowded stack, growth after merge) must push, never launch.
       sp0 = Math.sqrt(b.ivx * b.ivx + b.ivy * b.ivy); sp1 = Math.sqrt(b.vx * b.vx + b.vy * b.vy); lim = sp0 + 320;
       if (sp1 > lim) { f = lim / sp1; b.vx *= f; b.vy *= f; }
     }
-    // 4) contact friction (tangential damping, mass weighted) + wake sleepers hit by movers
+    // 4) contact restitution + friction (tangential damping, mass weighted) + wake sleepers hit by movers
     var wakeV2 = 4 * w.restV * w.restV;
     for (k = 0; k < cA.length; k++) {
       a = cA[k]; b = cB[k];
@@ -538,11 +555,22 @@ var PF = (function () {
         var mover = a.sleep ? b : a;
         if (mover.vx * mover.vx + mover.vy * mover.vy > wakeV2) { a.sleep = b.sleep = false; a.slow = b.slow = 0; }
       }
-      if (a.sleep && b.sleep) continue;
       var nx2 = cN[2 * k], ny2 = cN[2 * k + 1];
+      var ivn = (b.ivx - a.ivx) * nx2 + (b.ivy - a.ivy) * ny2;
+      if (ivn < -85) {
+        a.sleep = b.sleep = false; a.slow = b.slow = 0;
+        var vn0 = (b.vx - a.vx) * nx2 + (b.vy - a.vy) * ny2, want = -ivn * 0.31;
+        if (vn0 < want) {
+          var dv = Math.min(420, want - vn0);
+          var iaN = 1 / a.m, ibN = 1 / b.m, jn = dv / (iaN + ibN);
+          a.vx -= nx2 * jn * iaN; a.vy -= ny2 * jn * iaN;
+          b.vx += nx2 * jn * ibN; b.vy += ny2 * jn * ibN;
+        }
+      }
+      if (a.sleep && b.sleep) continue;
       var rvx = b.vx - a.vx, rvy = b.vy - a.vy, vn = rvx * nx2 + rvy * ny2;
       var tx = rvx - vn * nx2, ty = rvy - vn * ny2;
-      var ia2 = a.sleep ? 0 : 1 / a.m, ib2 = b.sleep ? 0 : 1 / b.m, fj = 0.15 / (ia2 + ib2);
+      var ia2 = a.sleep ? 0 : 1 / a.m, ib2 = b.sleep ? 0 : 1 / b.m, fj = 0.085 / (ia2 + ib2);
       a.vx += tx * fj * ia2; a.vy += ty * fj * ia2;
       b.vx -= tx * fj * ib2; b.vy -= ty * fj * ib2;
     }
@@ -1537,7 +1565,15 @@ function render() {
           if (d2 > 1 && d2 < bestD2) { bestD2 = d2; var d = Math.sqrt(d2); lx = dx / d; ly = dy / d; }
         }
       }
-      drawBody(c, b.wild ? 12 : b.tier, b.x, b.y, b.r, b.ang, b.born, false, { blink: blink, mood: mood, lx: lx, ly: ly });
+      var sq = G.sq && G.sq[b.id];
+      if (sq && Math.abs(sq.s) > 0.003) {
+        var sy = Math.max(0.78, Math.min(1.24, 1 - sq.s)), sx = 1 / sy;
+        c.save(); c.translate(b.x, b.y); c.rotate(sq.ang || 0); c.scale(sx, sy); c.rotate(-(sq.ang || 0)); c.translate(-b.x, -b.y);
+        drawBody(c, b.wild ? 12 : b.tier, b.x, b.y, b.r, b.ang, b.born, false, { blink: blink, mood: mood, lx: lx, ly: ly });
+        c.restore();
+      } else {
+        drawBody(c, b.wild ? 12 : b.tier, b.x, b.y, b.r, b.ang, b.born, false, { blink: blink, mood: mood, lx: lx, ly: ly });
+      }
       if ((warn || G.state === 'over') && b.age >= 1 && b.y - b.r < DANGER_Y) {
         c.strokeStyle = 'rgba(255,59,92,' + (0.5 + 0.5 * Math.sin(T * 20)) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(b.x, b.y, b.r + 3, 0, TAU); c.stroke();
       }
@@ -1647,7 +1683,7 @@ function paintNext() {
 var G = { mode: 'classic', state: 'title', world: null, score: 0, shown: 0, rng: Math.random, qn: 0, cur: null, next: null, curT: 0, dropX: W / 2,
   cooldown: 0, combo: 0, comboT: 0, comboShow: 0, pulses: 0, maxTier: 0, merges: 0, danger: 0, near: false, warnT: 0, shake: 0, flash: 0,
   factQueue: [], factDelay: 0, goal: null, goalDone: false, dayKey: 0, dayNum: 0, stars: 0, bestCombo: 0, aiming: false, newBest: false,
-  drops: 0, blocked: false, prevVy: {}, scoreRank: 0 };
+  drops: 0, blocked: false, prevVy: {}, sq: {}, scoreRank: 0 };
 var P = [], RINGS = [], POPS = [];
 var factFromGame = false, factTier = 0, codexFrom = 'title', achFrom = 'title', scoresFrom = 'title', settingsFrom = 'title';
 var introStep = 0, introReturn = 'title', pendingMode = null, resetArmed = false;
@@ -1666,7 +1702,7 @@ function newGame(mode) {
   G.mode = mode; G.world = PF.createWorld({ W: W, H: H });
   G.score = 0; G.shown = 0; G.combo = 0; G.comboT = 0; G.comboShow = 0; G.pulses = 0; G.maxTier = 0; G.merges = 0; G.danger = 0; G.near = false;
   G.shake = 0; G.flash = 0; G.factQueue = []; G.factDelay = 0; G.goalDone = false; G.stars = 0; G.bestCombo = 0; G.cooldown = 0.35; G.dropX = W / 2;
-  G.newBest = false; G.drops = 0; G.blocked = false; G.prevVy = {}; G.scoreRank = 0;
+  G.newBest = false; G.drops = 0; G.blocked = false; G.prevVy = {}; G.sq = {}; G.scoreRank = 0;
   P.length = 0; RINGS.length = 0; POPS.length = 0;
   if (mode === 'daily') {
     var d = dayInfo();
@@ -1696,7 +1732,7 @@ function drop() {
   if (G.state !== 'play' || !G.cur) return;
   var it = G.cur, r = itemR(it), x = Math.max(r, Math.min(W - r, G.dropX));
   var b = PF.addBody(G.world, x, DROP_Y, it.tier, it.wild); b.vy = 80;
-  G.prevVy[b.id] = b.vy;
+  G.prevVy[b.id] = { vx: b.vx, vy: b.vy };
   G.cur = null; G.cooldown = 0.45; G.drops++;
   store.stats.drops = (store.stats.drops || 0) + 1;
   if (it.wild) sfx.wild(); else sfx.drop(it.tier);
@@ -1812,6 +1848,7 @@ function handleEvents(ev) {
       addScore(pts);
       pushPop(e.x, e.y - R[e.tier] * 0.4, '+' + pts, COL[e.tier], e.tier >= 7, false);
       burst(e.x, e.y, e.tier, e.wild);
+      if (e.id) G.sq[e.id] = { s: -0.18, v: 1.8, ang: 0 };
       G.shake = Math.max(G.shake, 1.5 + e.tier * 0.55);
       sfx.merge(e.tier, G.combo);
       if (e.tier >= 7) buzz(15);
@@ -1917,16 +1954,38 @@ function copyText(txt, okMsg) {
 /* ===================================================================== UPDATE */
 function updateGame(dt) {
   var w = G.world, B = w.bodies, i;
-  // Detect body impact bonks cleanly without editing physics.js
-  var nv = {};
+  // Detect body impact bonks + kick elastic squash springs
+  var nv = {}, alive = {};
   for (i = 0; i < B.length; i++) {
     var bd = B[i], pv = G.prevVy[bd.id];
-    if (pv !== undefined && pv > 160 && (bd.floor || bd.contact > 0) && bd.vy < pv * 0.45 && bd.age < 1.2) {
-      sfx.bonk(bd.wild ? 2 : bd.tier, pv - bd.vy);
+    alive[bd.id] = true;
+    if (pv && (bd.floor || bd.wall || bd.contact > 0)) {
+      var dvx = bd.vx - pv.vx, dvy = bd.vy - pv.vy, imp = Math.hypot(dvx, dvy);
+      if (imp > 115) {
+        if (bd.age < 2.2) sfx.bonk(bd.wild ? 2 : bd.tier, imp);
+        var prevS = G.sq[bd.id] ? G.sq[bd.id].s : 0;
+        G.sq[bd.id] = { s: Math.min(0.22, prevS + imp / 1500), v: 0, ang: Math.atan2(dvy, dvx) - Math.PI / 2 };
+        if (imp > 230 && P.length < 650) {
+          var cx = bd.x - (dvx / imp) * bd.r, cy = bd.y - (dvy / imp) * bd.r;
+          var col = bd.wild ? '#ff8cf0' : COL[bd.tier];
+          for (var sp = 0; sp < 4; sp++) {
+            var a = Math.random() * TAU, s0 = 40 + Math.random() * 85;
+            P.push({ x: cx, y: cy, vx: Math.cos(a) * s0, vy: Math.sin(a) * s0 - 20, life: 0, max: 0.3 + Math.random() * 0.25, c: sp === 0 ? '#ffffff' : col, sz: 1.2 + Math.random() * 1.4 });
+          }
+        }
+      }
     }
-    nv[bd.id] = bd.vy;
+    nv[bd.id] = { vx: bd.vx, vy: bd.vy };
   }
   G.prevVy = nv;
+  for (var sid in G.sq) if (Object.prototype.hasOwnProperty.call(G.sq, sid)) {
+    if (!alive[sid]) { delete G.sq[sid]; continue; }
+    var q = G.sq[sid];
+    var acc = -260 * q.s - 13 * q.v;
+    q.v += acc * dt;
+    q.s = Math.max(-0.22, Math.min(0.22, q.s + q.v * dt));
+    if (Math.abs(q.s) < 0.002 && Math.abs(q.v) < 0.04) delete G.sq[sid];
+  }
 
   if (G.cooldown > 0) G.cooldown -= dt;
   if (!G.cur && G.cooldown <= 0) {
