@@ -19,12 +19,31 @@
       if (P.App.exitApp) P.App.exitApp();
     });
   }
-  var GS = P.GameServices || P.PlayGames;
-  if (GS && window.SD_CLOUD && window.SD_CLOUD.registerNativeProvider) {
+  var GS = P.GameServices || P.PlayGames || P.GameCenter;
+  var RV = P.InAppReview || P.AppReview || P.StoreReview || P.RateApp;
+  var signedIn = false;
+  if ((GS || RV) && window.SD_CLOUD && window.SD_CLOUD.registerNativeProvider) {
     window.SD_CLOUD.registerNativeProvider({
-      submitScore: function (o) { try { GS.submitScore && GS.submitScore({ leaderboardId: o.leaderboardId, score: o.score }); } catch (e) {} },
-      unlockAchievement: function (o) { try { GS.unlockAchievement && GS.unlockAchievement({ achievementId: o.achievementId }); } catch (e) {} },
-      showLeaderboard: function (o) { try { GS.showLeaderboard && GS.showLeaderboard({ leaderboardId: o.leaderboardId }); } catch (e) {} }
+      signIn: function () {
+        if (!GS || !GS.signIn) return false;
+        try {
+          var res = GS.signIn();
+          if (res && typeof res.then === 'function') res.then(function () { signedIn = true; }, function () {});
+          else signedIn = true;
+          return true;
+        } catch (e) { return false; }
+      },
+      isSignedIn: function () { return signedIn; },
+      submitScore: function (o) { try { GS && GS.submitScore && GS.submitScore({ leaderboardId: o.leaderboardId, score: o.score }); } catch (e) {} },
+      unlockAchievement: function (o) { try { GS && GS.unlockAchievement && GS.unlockAchievement({ achievementId: o.achievementId }); } catch (e) {} },
+      showLeaderboard: function (o) { try { GS && GS.showLeaderboard && GS.showLeaderboard({ leaderboardId: o.leaderboardId }); } catch (e) {} },
+      requestReview: function () {
+        try {
+          if (RV && RV.requestReview) { RV.requestReview(); return true; }
+          if (RV && RV.requestStoreReview) { RV.requestStoreReview(); return true; }
+        } catch (e) {}
+        return false;
+      }
     });
   }
 })();
