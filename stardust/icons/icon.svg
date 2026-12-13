@@ -1,103 +1,139 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="34%" r="76%">
-      <stop offset="0%" stop-color="#2b146b"/>
-      <stop offset="54%" stop-color="#0d0a32"/>
-      <stop offset="100%" stop-color="#030416"/>
+    <radialGradient id="bg" cx="50%" cy="38%" r="76%">
+      <stop offset="0%" stop-color="#191b5c"/>
+      <stop offset="56%" stop-color="#0b0b34"/>
+      <stop offset="100%" stop-color="#040418"/>
     </radialGradient>
-    <radialGradient id="nebCyan" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#46f0ff" stop-opacity=".18"/>
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#46f0ff" stop-opacity=".75"/>
+      <stop offset="50%" stop-color="#8a5cff" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#ff4fd8" stop-opacity=".75"/>
+    </linearGradient>
+    <linearGradient id="jarGlass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#224388" stop-opacity=".52"/>
+      <stop offset="48%" stop-color="#10184a" stop-opacity=".74"/>
+      <stop offset="100%" stop-color="#090a2a" stop-opacity=".9"/>
+    </linearGradient>
+    <linearGradient id="jarStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86fbff"/>
+      <stop offset="52%" stop-color="#3ad8ff"/>
+      <stop offset="100%" stop-color="#a876ff"/>
+    </linearGradient>
+    <radialGradient id="jarCoreGlow" cx="50%" cy="52%" r="50%">
+      <stop offset="0%" stop-color="#ffd84a" stop-opacity=".55"/>
+      <stop offset="45%" stop-color="#ff6ce0" stop-opacity=".18"/>
       <stop offset="100%" stop-color="#46f0ff" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="nebMag" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ff4fd8" stop-opacity=".16"/>
-      <stop offset="100%" stop-color="#ff4fd8" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="planetAura" cx="50%" cy="50%" r="50%">
-      <stop offset="65%" stop-color="#ffd84a" stop-opacity=".22"/>
-      <stop offset="100%" stop-color="#ffd84a" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="sat" cx="36%" cy="28%" r="74%">
-      <stop offset="0%" stop-color="#fff6cf"/>
-      <stop offset="46%" stop-color="#f2c46d"/>
-      <stop offset="82%" stop-color="#c97b32"/>
-      <stop offset="100%" stop-color="#7c3c16"/>
-    </radialGradient>
-    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#3ae8ff"/>
-      <stop offset="48%" stop-color="#ffe794"/>
-      <stop offset="100%" stop-color="#ff53da"/>
-    </linearGradient>
-    <linearGradient id="trailGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#ff53da" stop-opacity=".1"/>
-      <stop offset="55%" stop-color="#ffd84a" stop-opacity=".75"/>
-      <stop offset="100%" stop-color="#fffbe6" stop-opacity=".95"/>
-    </linearGradient>
-    <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
-      <stop offset="32%" stop-color="#ffe47a" stop-opacity=".68"/>
+    <radialGradient id="topStarGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".98"/>
+      <stop offset="30%" stop-color="#ffe478" stop-opacity=".72"/>
       <stop offset="68%" stop-color="#ff8a24" stop-opacity=".22"/>
       <stop offset="100%" stop-color="#ff6a18" stop-opacity="0"/>
     </radialGradient>
-    <clipPath id="ringBack"><rect x="-240" y="-120" width="480" height="122"/></clipPath>
-    <clipPath id="ringFront"><rect x="-240" y="-2" width="480" height="126"/></clipPath>
-    <clipPath id="sdPlanetClip"><circle cx="256" cy="274" r="112"/></clipPath>
+    <radialGradient id="gMoon" cx="34%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </radialGradient>
+    <radialGradient id="gMars" cx="34%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#ffbfa3"/>
+      <stop offset="48%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </radialGradient>
+    <radialGradient id="gEarth" cx="34%" cy="30%" r="74%">
+      <stop offset="0%" stop-color="#9be7ff"/>
+      <stop offset="50%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0a244f"/>
+    </radialGradient>
+    <radialGradient id="gSat" cx="35%" cy="30%" r="74%">
+      <stop offset="0%" stop-color="#fff4c4"/>
+      <stop offset="52%" stop-color="#f2c46d"/>
+      <stop offset="100%" stop-color="#a15822"/>
+    </radialGradient>
+    <linearGradient id="satRing" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7ef9ff"/>
+      <stop offset="50%" stop-color="#ffe794"/>
+      <stop offset="100%" stop-color="#ff85e6"/>
+    </linearGradient>
+    <clipPath id="jarInside">
+      <path d="M180 138 L332 138 Q340 168 372 192 Q388 206 388 236 L388 396 Q388 440 342 440 L170 440 Q124 440 124 396 L124 236 Q124 206 140 192 Q172 168 180 138 Z"/>
+    </clipPath>
+    <clipPath id="earthClip"><circle cx="194" cy="368" r="56"/></clipPath>
+    <clipPath id="ringBack"><rect x="-90" y="-50" width="180" height="51"/></clipPath>
+    <clipPath id="ringFront"><rect x="-90" y="-1" width="180" height="52"/></clipPath>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <circle cx="122" cy="142" r="190" fill="url(#nebCyan)"/>
-  <circle cx="394" cy="382" r="196" fill="url(#nebMag)"/>
-  <circle cx="84" cy="112" r="3.2" fill="#ffffff" opacity=".82"/>
-  <circle cx="152" cy="78" r="2.2" fill="#8eeaff" opacity=".75"/>
-  <circle cx="436" cy="94" r="3.6" fill="#8eeaff" opacity=".88"/>
-  <circle cx="96" cy="406" r="3.2" fill="#ff9ee9" opacity=".76"/>
-  <circle cx="412" cy="414" r="3.4" fill="#fff2c4" opacity=".84"/>
-  <circle cx="310" cy="76" r="2.4" fill="#fff2c4" opacity=".72"/>
-  <path d="M126 116 L128 122 L134 124 L128 126 L126 132 L124 126 L118 124 L124 122 Z" fill="#8eeaff" opacity=".7"/>
-  <path d="M168 424 L170 429 L175 431 L170 433 L168 438 L166 433 L161 431 L166 429 Z" fill="#fff5b8" opacity=".65"/>
+  <rect x="6" y="6" width="500" height="500" rx="108" fill="none" stroke="url(#rimGrad)" stroke-width="8"/>
+  <circle cx="82" cy="118" r="3" fill="#ffffff" opacity=".82"/>
+  <circle cx="430" cy="108" r="3.4" fill="#8eeaff" opacity=".85"/>
+  <circle cx="76" cy="378" r="2.8" fill="#ff9ee9" opacity=".72"/>
+  <circle cx="432" cy="396" r="3" fill="#fff2c4" opacity=".8"/>
+  <path d="M98 192 L100 198 L106 200 L100 202 L98 208 L96 202 L90 200 L96 198 Z" fill="#8eeaff" opacity=".85"/>
+  <path d="M416 184 L418 190 L424 192 L418 194 L416 200 L414 194 L408 192 L414 190 Z" fill="#ff9ee9" opacity=".8"/>
 
-  <g transform="translate(256 274) rotate(-20)">
-    <g clip-path="url(#ringBack)">
-      <ellipse cx="0" cy="0" rx="202" ry="58" fill="none" stroke="url(#ringGrad)" stroke-width="34" opacity=".26"/>
-      <ellipse cx="0" cy="0" rx="202" ry="58" fill="none" stroke="url(#ringGrad)" stroke-width="20" opacity=".74"/>
-      <ellipse cx="0" cy="0" rx="170" ry="46" fill="none" stroke="#9eeaff" stroke-width="3" opacity=".32"/>
+  <!-- Glass jar interior backdrop -->
+  <path d="M180 138 L332 138 Q340 168 372 192 Q388 206 388 236 L388 396 Q388 440 342 440 L170 440 Q124 440 124 396 L124 236 Q124 206 140 192 Q172 168 180 138 Z" fill="url(#jarGlass)"/>
+  <ellipse cx="256" cy="422" rx="116" ry="20" fill="#46f0ff" opacity=".16"/>
+
+  <!-- Stacked worlds clipped inside the jar -->
+  <g clip-path="url(#jarInside)">
+    <circle cx="256" cy="296" r="96" fill="url(#jarCoreGlow)"/>
+    <!-- Moon mid-left -->
+    <circle cx="192" cy="240" r="44" fill="url(#gMoon)"/>
+    <circle cx="178" cy="230" r="8" fill="#94a3b8" opacity=".45"/>
+    <circle cx="206" cy="248" r="11" fill="#94a3b8" opacity=".36"/>
+    <circle cx="184" cy="256" r="5.5" fill="#94a3b8" opacity=".4"/>
+    <path d="M164 218 A38 38 0 0 1 198 206" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+
+    <!-- Mars mid-right -->
+    <circle cx="318" cy="252" r="46" fill="url(#gMars)"/>
+    <path d="M278 244 Q318 258 358 242" fill="none" stroke="#c2410c" stroke-width="8" opacity=".42"/>
+    <path d="M286 268 Q318 280 350 264" fill="none" stroke="#9a3412" stroke-width="7" opacity=".38"/>
+    <path d="M292 226 A36 36 0 0 1 324 214" fill="none" stroke="#fff7ed" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+
+    <!-- Earth bottom-left -->
+    <circle cx="194" cy="368" r="56" fill="url(#gEarth)"/>
+    <g clip-path="url(#earthClip)">
+      <path d="M154 344 Q188 326 212 350 Q198 378 164 370 Q146 360 154 344 Z" fill="#34d399" opacity=".82"/>
+      <path d="M202 384 Q230 374 238 400 Q218 416 198 398 Z" fill="#10b981" opacity=".76"/>
+      <path d="M148 356 Q194 344 242 362" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".36"/>
     </g>
+    <path d="M156 336 A46 46 0 0 1 200 320" fill="none" stroke="#e0f2fe" stroke-width="6" stroke-linecap="round" opacity=".52"/>
+
+    <!-- Ringed Saturn bottom-right -->
+    <g transform="translate(320 358) rotate(-18)">
+      <ellipse cx="0" cy="0" rx="74" ry="22" fill="none" stroke="url(#satRing)" stroke-width="11" opacity=".74" clip-path="url(#ringBack)"/>
+    </g>
+    <circle cx="320" cy="358" r="44" fill="url(#gSat)"/>
+    <path d="M280 352 Q320 364 360 350" fill="none" stroke="#b45309" stroke-width="6" opacity=".42"/>
+    <g transform="translate(320 358) rotate(-18)">
+      <ellipse cx="0" cy="0" rx="74" ry="22" fill="none" stroke="url(#satRing)" stroke-width="11" clip-path="url(#ringFront)"/>
+      <ellipse cx="0" cy="0" rx="74" ry="22" fill="none" stroke="#ffffff" stroke-width="2" opacity=".45" clip-path="url(#ringFront)"/>
+    </g>
+
+    <!-- Glowing mini star core & inner stardust -->
+    <circle cx="256" cy="304" r="24" fill="url(#topStarGlow)"/>
+    <circle cx="256" cy="304" r="10" fill="#fff9d6"/>
+    <circle cx="254" cy="212" r="4" fill="#86fbff" opacity=".9"/>
+    <circle cx="242" cy="182" r="3" fill="#ffe478" opacity=".85"/>
+    <circle cx="274" cy="196" r="3.2" fill="#ff9ee9" opacity=".85"/>
+    <circle cx="256" cy="382" r="3.6" fill="#fff7cc" opacity=".8"/>
   </g>
 
-  <circle cx="256" cy="274" r="126" fill="url(#planetAura)"/>
-  <circle cx="256" cy="274" r="112" fill="url(#sat)"/>
-  <g clip-path="url(#sdPlanetClip)">
-    <path d="M132 246 Q256 270 380 246" fill="none" stroke="#c88948" stroke-width="14" opacity=".52"/>
-    <path d="M132 286 Q256 312 380 286" fill="none" stroke="#965622" stroke-width="12" opacity=".46"/>
-    <circle cx="238" cy="242" r="108" fill="none" stroke="#fff9de" stroke-width="12" opacity=".18"/>
-    <g transform="translate(256 274) rotate(-20)">
-      <ellipse cx="0" cy="14" rx="198" ry="58" fill="none" stroke="#1e0b36" stroke-width="18" opacity=".24" clip-path="url(#ringFront)"/>
-    </g>
-  </g>
+  <!-- Jar glass specular highlights + neon cyan outer rim -->
+  <path d="M144 226 L144 392 Q144 418 168 422" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity=".28"/>
+  <path d="M368 232 L368 386" fill="none" stroke="#86fbff" stroke-width="5" stroke-linecap="round" opacity=".22"/>
+  <path d="M180 138 L332 138 Q340 168 372 192 Q388 206 388 236 L388 396 Q388 440 342 440 L170 440 Q124 440 124 396 L124 236 Q124 206 140 192 Q172 168 180 138 Z" fill="none" stroke="#46f0ff" stroke-width="18" stroke-linejoin="round" opacity=".22"/>
+  <path d="M180 138 L332 138 Q340 168 372 192 Q388 206 388 236 L388 396 Q388 440 342 440 L170 440 Q124 440 124 396 L124 236 Q124 206 140 192 Q172 168 180 138 Z" fill="none" stroke="url(#jarStroke)" stroke-width="7" stroke-linejoin="round"/>
+  <ellipse cx="256" cy="134" rx="84" ry="16" fill="#0d1444" fill-opacity=".55" stroke="#86fbff" stroke-width="6.5"/>
+  <ellipse cx="256" cy="134" rx="70" ry="9" fill="none" stroke="#ffffff" stroke-width="2" opacity=".48"/>
 
-  <circle cx="216" cy="252" r="10.5" fill="#180e33"/>
-  <circle cx="296" cy="252" r="10.5" fill="#180e33"/>
-  <circle cx="212" cy="248" r="4" fill="#ffffff"/>
-  <circle cx="292" cy="248" r="4" fill="#ffffff"/>
-  <circle cx="220" cy="255" r="1.8" fill="#ffffff" opacity=".85"/>
-  <circle cx="300" cy="255" r="1.8" fill="#ffffff" opacity=".85"/>
-  <ellipse cx="198" cy="268" rx="11" ry="6" fill="#ff78b4" opacity=".32"/>
-  <ellipse cx="314" cy="268" rx="11" ry="6" fill="#ff78b4" opacity=".32"/>
-  <path d="M242 268 Q256 282 270 268" fill="none" stroke="#180e33" stroke-width="7" stroke-linecap="round"/>
-
-  <g transform="translate(256 274) rotate(-20)">
-    <g clip-path="url(#ringFront)">
-      <ellipse cx="0" cy="0" rx="202" ry="58" fill="none" stroke="url(#ringGrad)" stroke-width="34" opacity=".3"/>
-      <ellipse cx="0" cy="0" rx="202" ry="58" fill="none" stroke="url(#ringGrad)" stroke-width="21"/>
-      <ellipse cx="0" cy="0" rx="202" ry="58" fill="none" stroke="#ffffff" stroke-width="3.6" opacity=".42"/>
-      <ellipse cx="0" cy="0" rx="170" ry="46" fill="none" stroke="#b9f5ff" stroke-width="3" opacity=".38"/>
-    </g>
-  </g>
-
-  <path d="M430 202 Q418 164 382 138" fill="none" stroke="url(#trailGrad)" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 8"/>
-  <circle cx="424" cy="192" r="5" fill="#46f0ff"/>
-  <circle cx="408" cy="168" r="4" fill="#ffe47a"/>
-  <circle cx="378" cy="134" r="68" fill="url(#starGlow)"/>
-  <path d="M378 84 L388 124 L428 134 L388 144 L378 184 L368 144 L328 134 L368 124 Z" fill="#fffce0"/>
-  <path d="M358 114 L381 131 L398 154 L375 137 Z M398 114 L381 137 L358 154 L375 131 Z" fill="#ffe680" opacity=".88"/>
-  <circle cx="378" cy="134" r="9.5" fill="#ffffff"/>
+  <!-- Starburst emerging from jar mouth -->
+  <path d="M222 132 Q226 102 240 88" fill="none" stroke="#86fbff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 7" opacity=".85"/>
+  <path d="M290 132 Q286 102 272 88" fill="none" stroke="#ffe478" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 7" opacity=".85"/>
+  <circle cx="256" cy="84" r="56" fill="url(#topStarGlow)"/>
+  <path d="M256 42 L264 76 L298 84 L264 92 L256 126 L248 92 L214 84 L248 76 Z" fill="#fffce0"/>
+  <path d="M238 66 L259 81 L274 102 L253 87 Z M274 66 L259 87 L238 102 L253 81 Z" fill="#ffe478" opacity=".88"/>
+  <circle cx="256" cy="84" r="8" fill="#ffffff"/>
 </svg>
