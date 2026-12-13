@@ -1,8 +1,9 @@
-const CACHE = 'stardust-pwa-v9';
+const CACHE = 'stardust-pwa-v10';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './store-ids.js',
   './native-bridge.js',
   './privacy.html',
   './icons/icon.svg',

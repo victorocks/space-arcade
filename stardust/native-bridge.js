@@ -1,16 +1,19 @@
-/* Capacitor Native Bridge for STARDUST (iOS App Store & Google Play) */
+/* Capacitor 8 Native Bridge for STARDUST (Play Games Services v2 & Apple Game Center) */
 (function () {
   var C = window.Capacitor;
   if (!C || !C.Plugins) return;
   var P = C.Plugins;
-  if (P.StatusBar && P.StatusBar.setStyle) {
+  var isNative = !!(C.isNativePlatform && C.isNativePlatform());
+  var plat = (C.getPlatform && C.getPlatform()) || 'web';
+
+  if (isNative && P.StatusBar && P.StatusBar.setStyle) {
     try { P.StatusBar.setStyle({ style: 'DARK' }); } catch (e) {}
     try { if (P.StatusBar.setBackgroundColor) P.StatusBar.setBackgroundColor({ color: '#03041a' }); } catch (e) {}
   }
-  if (P.SplashScreen && P.SplashScreen.hide) {
+  if (isNative && P.SplashScreen && P.SplashScreen.hide) {
     setTimeout(function () { try { P.SplashScreen.hide(); } catch (e) {} }, 250);
   }
-  if (P.App && P.App.addListener) {
+  if (isNative && P.App && P.App.addListener) {
     P.App.addListener('appStateChange', function (st) {
       if (st && !st.isActive && window.SD_CLOUD && window.SD_CLOUD.syncCloud) window.SD_CLOUD.syncCloud();
     });
@@ -19,31 +22,168 @@
       if (P.App.exitApp) P.App.exitApp();
     });
   }
-  var GS = P.GameServices || P.PlayGames || P.GameCenter;
+
+  var GS = P.PlayGames || P.GameServices || P.GameCenter;
   var RV = P.InAppReview || P.AppReview || P.StoreReview || P.RateApp;
-  var signedIn = false;
-  if ((GS || RV) && window.SD_CLOUD && window.SD_CLOUD.registerNativeProvider) {
-    window.SD_CLOUD.registerNativeProvider({
-      signIn: function () {
-        if (!GS || !GS.signIn) return false;
-        try {
-          var res = GS.signIn();
-          if (res && typeof res.then === 'function') res.then(function () { signedIn = true; }, function () {});
-          else signedIn = true;
-          return true;
-        } catch (e) { return false; }
-      },
-      isSignedIn: function () { return signedIn; },
-      submitScore: function (o) { try { GS && GS.submitScore && GS.submitScore({ leaderboardId: o.leaderboardId, score: o.score }); } catch (e) {} },
-      unlockAchievement: function (o) { try { GS && GS.unlockAchievement && GS.unlockAchievement({ achievementId: o.achievementId }); } catch (e) {} },
-      showLeaderboard: function (o) { try { GS && GS.showLeaderboard && GS.showLeaderboard({ leaderboardId: o.leaderboardId }); } catch (e) {} },
-      requestReview: function () {
-        try {
-          if (RV && RV.requestReview) { RV.requestReview(); return true; }
-          if (RV && RV.requestStoreReview) { RV.requestStoreReview(); return true; }
-        } catch (e) {}
-        return false;
+  if (!isNative || (!GS && !RV) || !window.SD_CLOUD || !window.SD_CLOUD.registerNativeProvider) return;
+
+  var IDS = (window.SD_STORE_IDS && window.SD_STORE_IDS[plat]) || { leaderboards: {}, achievements: {} };
+  function mapLb(mode) {
+    var m = IDS.leaderboards || {};
+    return m[mode || 'classic'] || m.classic || '';
+  }
+  function mapAch(id) {
+    var a = IDS.achievements || {};
+    return a[id] || '';
+  }
+
+  var signedIn = false, playerId = '', playerName = '';
+  function syncPlayerAndBackfill() {
+    if (!window.SD_CLOUD) return;
+    if (window.SD_CLOUD.notifyAuthChange) window.SD_CLOUD.notifyAuthChange();
+    if (window.SD_CLOUD.hydrateNativeStore) window.SD_CLOUD.hydrateNativeStore();
+    if (window.SD_CLOUD.pushLocalToNative) window.SD_CLOUD.pushLocalToNative();
+  }
+  function applyAuth(res) {
+    var wasSignedIn = signedIn;
+    signedIn = !!(res && res.signedIn);
+    var pl = res && res.player;
+    playerId = (signedIn && pl && pl.playerId) ? String(pl.playerId) : '';
+    playerName = (signedIn && pl && pl.displayName) ? String(pl.displayName) : '';
+    if (signedIn && !playerId && GS && typeof GS.getPlayer === 'function') {
+      try {
+        var gp = GS.getPlayer();
+        if (gp && typeof gp.then === 'function') {
+          gp.then(function (p) {
+            if (p && p.playerId) playerId = String(p.playerId);
+            if (p && p.displayName) playerName = String(p.displayName);
+            syncPlayerAndBackfill();
+          }, function () {});
+        }
+      } catch (e) {}
+    }
+    if (signedIn) syncPlayerAndBackfill();
+    else if (wasSignedIn && window.SD_CLOUD && window.SD_CLOUD.notifyAuthChange) window.SD_CLOUD.notifyAuthChange();
+    return signedIn;
+  }
+
+  if (GS) {
+    try { if (typeof GS.initialize === 'function') GS.initialize(); } catch (e) {}
+    try {
+      if (typeof GS.addListener === 'function') {
+        GS.addListener('signInStateChanged', function (st) { applyAuth(st); });
       }
-    });
+    } catch (e) {}
+  }
+
+  window.SD_CLOUD.registerNativeProvider({
+    name: plat === 'android' ? 'GooglePlayGames' : plat === 'ios' ? 'AppleGameCenter' : 'NativeGameServices',
+    signIn: function () {
+      if (!GS || typeof GS.signIn !== 'function') return false;
+      try {
+        var res = GS.signIn({ silent: false });
+        if (res && typeof res.then === 'function') return res.then(function (r) { return applyAuth(r); }, function () { return false; });
+        signedIn = !!res;
+        if (signedIn) syncPlayerAndBackfill();
+        return signedIn;
+      } catch (e) { return false; }
+    },
+    isSignedIn: function () { return signedIn; },
+    getPlayerName: function () { return playerName; },
+    submitScore: function (o) {
+      try {
+        var lb = mapLb(o && o.mode);
+        if (signedIn && lb && GS && GS.submitScore) {
+          var p = GS.submitScore({ leaderboardId: lb, score: Math.floor(o.score) });
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        }
+      } catch (e) {}
+    },
+    unlockAchievement: function (o) {
+      try {
+        var aid = mapAch(o && o.id);
+        if (signedIn && aid && GS && GS.unlockAchievement) {
+          var p = GS.unlockAchievement({ id: aid });
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        }
+      } catch (e) {}
+    },
+    showLeaderboard: function (o) {
+      try {
+        var lb = mapLb(o && o.mode);
+        if (lb && GS && GS.showLeaderboard) {
+          var p = GS.showLeaderboard({ leaderboardId: lb });
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        } else if (GS && GS.showAllLeaderboards) {
+          var pa = GS.showAllLeaderboards();
+          if (pa && typeof pa.catch === 'function') pa.catch(function () {});
+        }
+      } catch (e) {}
+    },
+    showAllLeaderboards: function () {
+      try {
+        if (GS && GS.showAllLeaderboards) {
+          var p = GS.showAllLeaderboards();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        } else {
+          var lb = mapLb('classic');
+          if (lb && GS && GS.showLeaderboard) GS.showLeaderboard({ leaderboardId: lb });
+        }
+      } catch (e) {}
+    },
+    showAchievements: function () {
+      try {
+        if (GS && GS.showAchievements) {
+          var p = GS.showAchievements();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        }
+      } catch (e) {}
+    },
+    loadCloud: function () {
+      try {
+        if (!signedIn || !playerId || !GS || typeof GS.loadSnapshot !== 'function') return null;
+        return GS.loadSnapshot({ name: 'stardust_main', expectedPlayerId: playerId }).then(function (r) {
+          if (r && r.snapshot && typeof r.snapshot.data === 'string' && r.snapshot.data) {
+            try { return JSON.parse(r.snapshot.data); } catch (e) {}
+          }
+          return null;
+        }, function () { return null; });
+      } catch (e) { return null; }
+    },
+    saveCloud: function (payload) {
+      try {
+        if (!signedIn || !playerId || !GS || typeof GS.saveSnapshot !== 'function' || !payload) return;
+        var p = GS.saveSnapshot({
+          name: 'stardust_main',
+          data: JSON.stringify(payload),
+          description: 'Best ' + (payload.best || 0),
+          progressValue: Math.floor(payload.best || 0),
+          expectedPlayerId: playerId
+        });
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      } catch (e) {}
+    },
+    requestReview: function () {
+      try {
+        if (RV && RV.requestReview) {
+          var pr = RV.requestReview();
+          if (pr && typeof pr.catch === 'function') pr.catch(function () {});
+          return true;
+        }
+        if (RV && RV.requestStoreReview) {
+          var ps = RV.requestStoreReview();
+          if (ps && typeof ps.catch === 'function') ps.catch(function () {});
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+  });
+
+  if (GS && typeof GS.signIn === 'function') {
+    try {
+      var si = GS.signIn({ silent: true });
+      if (si && typeof si.then === 'function') si.then(applyAuth, function () {});
+    } catch (e) {}
   }
 })();
