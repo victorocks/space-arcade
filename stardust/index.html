@@ -219,6 +219,7 @@ svg{display:block}
 @keyframes m3{0%,55%{transform:scale(0);opacity:0}68%{transform:scale(1.25);opacity:1}80%,92%{transform:scale(1);opacity:1}100%{opacity:0}}
 @media (max-height:700px){.logo h1{font-size:36px}.btn.big{min-height:50px}.menu{gap:8px}}
 </style>
+<script src="../analytics-config.js"></script>
 </head>
 <body>
 <div class="app" id="app">
@@ -673,6 +674,190 @@ var PF = (function () {
   return { R: R, MAXT: MAXT, STAR_TIER: STAR_TIER, mulberry32: mulberry32, createWorld: createWorld, addBody: addBody, step: step, pulse: pulse, rayTop: rayTop, starAt: starAt, detonateStar: detonateStar };
 })();
 // ==PHYSICS_END==
+
+/* ===================================================================== SPACE ARCADE TELEMETRY (SA_TRACK) */
+var SA_TRACK = (function () {
+  'use strict';
+  var KEY = 'sa_analytics_v1';
+  var THROTTLE = { sd_drop: 10, sd_merge: 10 };
+
+  function fresh() {
+    var now = Date.now();
+    return { v: 1, firstSeen: now, lastSeen: now, optOut: false, events: {}, meta: {}, recent: [] };
+  }
+
+  function sanitize(raw) {
+    var d = fresh();
+    if (!raw || typeof raw !== 'object') return d;
+    if (typeof raw.firstSeen === 'number' && isFinite(raw.firstSeen)) d.firstSeen = raw.firstSeen;
+    if (typeof raw.lastSeen === 'number' && isFinite(raw.lastSeen)) d.lastSeen = raw.lastSeen;
+    d.optOut = !!raw.optOut;
+    if (raw.events && typeof raw.events === 'object') {
+      for (var k in raw.events) if (Object.prototype.hasOwnProperty.call(raw.events, k)) {
+        var n = Math.floor(Number(raw.events[k]) || 0);
+        if (n > 0) d.events[String(k).slice(0, 48)] = n;
+      }
+    }
+    if (raw.meta && typeof raw.meta === 'object') {
+      for (var mk in raw.meta) if (Object.prototype.hasOwnProperty.call(raw.meta, mk)) {
+        var mv = raw.meta[mk];
+        if (typeof mv === 'number' && isFinite(mv)) d.meta[mk] = mv;
+        else if (mv && typeof mv === 'object' && !Array.isArray(mv)) {
+          var sub = {};
+          for (var sk in mv) if (Object.prototype.hasOwnProperty.call(mv, sk)) {
+            var sn = Math.floor(Number(mv[sk]) || 0);
+            if (sn > 0) sub[sk] = sn;
+          }
+          d.meta[mk] = sub;
+        }
+      }
+    }
+    if (Array.isArray(raw.recent)) {
+      d.recent = raw.recent.slice(-40);
+    }
+    return d;
+  }
+
+  function load() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      return raw ? sanitize(JSON.parse(raw)) : fresh();
+    } catch (e) {
+      return fresh();
+    }
+  }
+
+  function save(d) {
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(d));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getConfig() {
+    var cfg = (typeof window !== 'undefined' && window.SA_ANALYTICS_CFG) ? window.SA_ANALYTICS_CFG : null;
+    return {
+      goatcounter: (cfg && typeof cfg.goatcounter === 'string') ? cfg.goatcounter.trim() : '',
+      endpoint: (cfg && typeof cfg.endpoint === 'string') ? cfg.endpoint.trim() : ''
+    };
+  }
+
+  function sendCloud(k, game, name, val) {
+    var cfg = getConfig();
+    if (cfg.goatcounter) {
+      try {
+        var gcUrl = 'https:' + '//' + encodeURIComponent(cfg.goatcounter) +
+          '.goatcounter.com/count?p=' + encodeURIComponent('/evt/' + k) +
+          '&t=' + encodeURIComponent(k);
+        if (typeof Image !== 'undefined') {
+          var img = new Image();
+          img.src = gcUrl;
+        }
+      } catch (e) {}
+      return;
+    }
+    if (cfg.endpoint) {
+      try {
+        var body = JSON.stringify({ g: game, e: name, v: val == null ? 1 : val, ts: Date.now() });
+        if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+          navigator.sendBeacon(cfg.endpoint, body);
+        } else if (typeof fetch === 'function') {
+          fetch(cfg.endpoint, { method: 'POST', keepalive: true, mode: 'no-cors', body: body }).catch(function () {});
+        }
+      } catch (e) {}
+    }
+  }
+
+  function event(game, name, val) {
+    if (!game || !name) return false;
+    var d = load();
+    if (d.optOut) return false;
+    var g = String(game).slice(0, 12);
+    var nm = String(name).slice(0, 32);
+    var k = g + '_' + nm;
+    var cnt = (d.events[k] || 0) + 1;
+    d.events[k] = cnt;
+    d.lastSeen = Date.now();
+    d.recent.push({ t: d.lastSeen, g: g, e: nm, v: val == null ? 1 : val });
+    if (d.recent.length > 40) d.recent = d.recent.slice(-40);
+    save(d);
+    var mod = THROTTLE[k] || 1;
+    if (mod === 1 || cnt % mod === 1) sendCloud(k, g, nm, val);
+    return true;
+  }
+
+  function setMeta(key, val, mode) {
+    var d = load();
+    if (d.optOut) return false;
+    var num = Number(val);
+    if (!isFinite(num)) return false;
+    if (mode === 'max') d.meta[key] = Math.max(Number(d.meta[key]) || 0, num);
+    else if (mode === 'inc') d.meta[key] = (Number(d.meta[key]) || 0) + num;
+    else d.meta[key] = num;
+    d.lastSeen = Date.now();
+    save(d);
+    return true;
+  }
+
+  function incMap(mapKey, subKey) {
+    var d = load();
+    if (d.optOut) return false;
+    if (!d.meta[mapKey] || typeof d.meta[mapKey] !== 'object') d.meta[mapKey] = {};
+    d.meta[mapKey][subKey] = (Number(d.meta[mapKey][subKey]) || 0) + 1;
+    d.lastSeen = Date.now();
+    save(d);
+    return true;
+  }
+
+  function read() { return load(); }
+
+  function setOptOut(flag) {
+    var d = load();
+    d.optOut = !!flag;
+    save(d);
+    return d.optOut;
+  }
+
+  function reset() {
+    var cur = load();
+    var d = fresh();
+    d.optOut = cur.optOut;
+    save(d);
+    return d;
+  }
+
+  function exportSummary() {
+    var d = load();
+    var keys = Object.keys(d.events).sort(function (a, b) { return d.events[b] - d.events[a]; });
+    var lines = ['SPACE ARCADE INSIGHTS'];
+    lines.push('Tracking: ' + (d.optOut ? 'OFF' : 'ON'));
+    lines.push('Stardust Plays: ' + ((d.events.sd_play_classic || 0) + (d.events.sd_play_daily || 0)) +
+      ' | Peak: ' + (d.meta.sd_peak_score || 0) +
+      ' | Star Supernova/Keep: ' + (d.events.sd_star_supernova || 0) + '/' + (d.events.sd_star_keep || 0));
+    lines.push('Kessler Plays: ' + ((d.events.kl_mission_start || 0) + (d.events.kl_daily_start || 0)) +
+      ' | Highest Mission: ' + (d.meta.kl_highest_lvl || 0) +
+      ' | Orbit Arrows/Buttons: ' + (d.events.kl_direct_arrow_tap || 0) + '/' + (d.events.kl_bottom_btn_tap || 0));
+    lines.push('Top Events:');
+    for (var i = 0; i < Math.min(10, keys.length); i++) {
+      lines.push('  ' + keys[i] + ': ' + d.events[keys[i]]);
+    }
+    return lines.join('\n') + '\n' + JSON.stringify({ events: d.events, meta: d.meta });
+  }
+
+  return {
+    event: event,
+    setMeta: setMeta,
+    incMap: incMap,
+    read: read,
+    setOptOut: setOptOut,
+    reset: reset,
+    getConfig: getConfig,
+    exportSummary: exportSummary
+  };
+})();
+try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e) {}
 
 /* ===================================================================== GAME DATA */
 var R = PF.R, W = 340, H = 495, DANGER_Y = 92, DROP_Y = 42, TOP = 8, LW = 356, LH = TOP + H + 56;
@@ -1775,6 +1960,9 @@ function genItem(idx) {
 }
 function itemR(it) { return it.wild ? R[2] : R[it.tier]; }
 
+function trk(name, val) { try { if (window.SA_TRACK) window.SA_TRACK.event('sd', name, val); } catch (e) {} }
+function trkMeta(k, v, m) { try { if (window.SA_TRACK) window.SA_TRACK.setMeta(k, v, m); } catch (e) {} }
+
 function newGame(mode) {
   G.mode = mode; G.world = PF.createWorld({ W: W, H: H });
   G.score = 0; G.shown = 0; G.combo = 0; G.comboT = 0; G.comboShow = 0; G.pulses = 0; G.maxTier = 0; G.merges = 0; G.danger = 0; G.near = false;
@@ -1793,6 +1981,7 @@ function newGame(mode) {
   store.games = (store.games || 0) + 1;
   store.stats.runs = (store.stats.runs || 0) + 1;
   save();
+  trk(mode === 'daily' ? 'play_daily' : 'play_classic');
   hideAll(); $('app').classList.remove('on-title'); G.state = 'play'; discQ.length = 0; nextDisc();
   $('bestLbl').textContent = mode === 'daily' ? 'DAILY BEST' : 'BEST'; lastBest = -1; lastEpoch = '';
   if (!store.tut) $('tut').classList.remove('hidden');
@@ -1812,6 +2001,7 @@ function drop() {
   G.prevVy[b.id] = { vx: b.vx, vy: b.vy };
   G.cur = null; G.cooldown = 0.45; G.drops++;
   store.stats.drops = (store.stats.drops || 0) + 1;
+  trk('drop', it.tier);
   if (it.wild) sfx.wild(); else sfx.drop(it.tier);
   if (!store.tut) { store.tut = true; save(); $('tut').classList.add('hidden'); }
   if (!it.wild) discover(it.tier, 1.0);
@@ -1827,6 +2017,7 @@ function checkGoal() {
   if ((g.t === 'tier' && G.maxTier >= g.v) || (g.t === 'score' && G.score >= g.v)) {
     G.goalDone = true; $('goalBar').classList.add('done'); $('goalTxt').textContent = '✅ Daily #' + G.dayNum + ': ' + goalLabel(g);
     toast('🎯 Daily goal complete!'); sfx.discover(); unlockAch('daily_win');
+    trk('daily_goal_win', G.dayNum);
   }
 }
 
@@ -1921,6 +2112,7 @@ function handleEvents(ev) {
     }
     var factor = 1 + 0.5 * (G.combo - 1);
     if (e.type === 'merge') {
+      trk('merge', e.tier);
       var pts = Math.round(POINTS[e.tier] * factor);
       addScore(pts);
       pushPop(e.x, e.y - R[e.tier] * 0.4, '+' + pts, COL[e.tier], e.tier >= 7, false);
@@ -1933,6 +2125,7 @@ function handleEvents(ev) {
       checkTierAchs(e.tier);
       discover(e.tier);
     } else if (e.type === 'star') {
+      trk('star_forged');
       G.stars++;
       store.stats.stars = (store.stats.stars || 0) + 1;
       var bonus = Math.round(STAR_BONUS * factor);
@@ -1971,6 +2164,7 @@ function starBurst(x, y) {
 function usePulse() {
   if (G.state !== 'play' || G.pulses <= 0 || !G.world) return;
   G.pulses--;
+  trk('pulse_used');
   store.stats.pulsesUsed = (store.stats.pulsesUsed || 0) + 1;
   unlockAch('use_pulse');
   PF.pulse(G.world); updatePulse(); G.shake = Math.max(G.shake, 7); sfx.pulse(); buzz(25);
@@ -1978,6 +2172,9 @@ function usePulse() {
 }
 function gameOver() {
   G.state = 'over'; G.shake = 10; sfx.over(); buzz(80);
+  trk('game_over', G.score);
+  trkMeta('sd_peak_score', G.score, 'max');
+  trkMeta('sd_max_tier', G.maxTier, 'max');
   if (G.mode === 'daily') {
     var k = String(G.dayKey), y = dayInfo(-1).key;
     if (!store.dailyBest[k] || G.score > store.dailyBest[k]) { if (store.dailyBest[k]) G.newBest = true; store.dailyBest[k] = G.score; }
@@ -2187,6 +2384,7 @@ function renderIntroStep() {
   paintIntroArt($('introCv'), introStep);
 }
 function finishIntro(skip) {
+  trk(skip ? 'story_skip' : 'story_done');
   if (!skip && introStep === 2) {
     var typed = $('introName').value.trim();
     if (typed) store.name = cleanName(typed);
@@ -2198,6 +2396,7 @@ function finishIntro(skip) {
 }
 
 function showCodex(from) {
+  trk('codex_open');
   codexFrom = from; buildCodex(); $('scrCodex').classList.remove('hidden'); $('mdPause').classList.add('hidden');
 }
 function buildCodex() {
@@ -2215,6 +2414,7 @@ function buildCodex() {
 }
 
 function showAch(from) {
+  trk('ach_open');
   achFrom = from || 'title';
   var rk = getRank(store), n = achUnlockedCount(), tot = ACHIEVEMENTS.length;
   $('achCount').textContent = n + '/' + tot;
@@ -2236,6 +2436,7 @@ function showAch(from) {
 }
 
 function showScores(from) {
+  trk('scores_open');
   scoresFrom = from || 'title';
   var rk = getRank(store), st = store.stats || {};
   $('hsRank').textContent = rk.icon + ' ' + rk.title;
@@ -2278,6 +2479,7 @@ function showScores(from) {
 }
 
 function openSettings(from) {
+  trk('settings_open');
   settingsFrom = from || 'title';
   resetArmed = false;
   updateSettingsUI();
@@ -2338,12 +2540,14 @@ function openStarChoice(starId) {
   var st = null, B = G.world.bodies;
   for (var i = 0; i < B.length; i++) if (B[i].id === starId && B[i].tier === 11 && !B[i].dead) { st = B[i]; break; }
   if (!st) return;
+  trk('star_tap');
   G.chosenStarId = starId; G.state = 'star'; G.aiming = false; G.starTap = null;
   paintIcon($('starCv'), 11, 120, false);
   $('mdStar').classList.remove('hidden');
   sfx.click();
 }
 function closeStarChoice() {
+  trk('star_keep');
   $('mdStar').classList.add('hidden');
   G.chosenStarId = null;
   if (G.state === 'star') G.state = 'play';
@@ -2357,6 +2561,7 @@ function triggerSupernova() {
   if (!G.world || sid == null) return;
   var res = PF.detonateStar(G.world, sid);
   if (!res) return;
+  trk('star_supernova', res.cleared.length);
   var pts = SUPERNOVA_BONUS + res.cleared.length * 60;
   addScore(pts);
   starBurst(res.x, res.y);
@@ -2461,7 +2666,7 @@ on('psCodex', function () { sfx.click(); showCodex('pause'); });
 on('psSettings', function () { sfx.click(); openSettings('pause'); });
 on('psMenu', function () { sfx.click(); showTitle(); });
 on('goRetry', function () { sfx.click(); newGame(G.mode); });
-on('goShare', function () { sfx.click(); copyText(shareText()); });
+on('goShare', function () { sfx.click(); trk('share_score'); copyText(shareText()); });
 on('goScores', function () { sfx.click(); showScores('over'); });
 on('goMenu', function () { sfx.click(); showTitle(); });
 
@@ -2575,6 +2780,7 @@ refreshSound();
 resize();
 if (!store.introSeen) { showTitle(); showIntro('title'); }
 else showTitle();
+trk('session');
 requestAnimationFrame(frame);
 
 })();

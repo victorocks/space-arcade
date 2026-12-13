@@ -207,6 +207,7 @@ button:active{transform:scale(.96)}
 #loading{position:absolute;inset:0;background:rgba(4,7,18,.88);display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;z-index:45;font-size:15px;font-weight:800;color:#e0f2fe}
 #loading.on{display:flex}
 </style>
+<script src="../analytics-config.js"></script>
 </head>
 <body>
 <div class="app">
@@ -795,6 +796,190 @@ KL.LEVELS = [
   fact: { title: 'Kessler Syndrome', text: 'In 1978 NASA scientist Donald J. Kessler warned that collisions could create debris that causes more collisions – a self-sustaining cascade now called the Kessler syndrome. Cleaning up big derelicts is how we prevent it.' } }
 ];
 /*LOGIC_END*/
+
+/* ===================================================================== SPACE ARCADE TELEMETRY (SA_TRACK) */
+var SA_TRACK = (function () {
+  'use strict';
+  var KEY = 'sa_analytics_v1';
+  var THROTTLE = { sd_drop: 10, sd_merge: 10 };
+
+  function fresh() {
+    var now = Date.now();
+    return { v: 1, firstSeen: now, lastSeen: now, optOut: false, events: {}, meta: {}, recent: [] };
+  }
+
+  function sanitize(raw) {
+    var d = fresh();
+    if (!raw || typeof raw !== 'object') return d;
+    if (typeof raw.firstSeen === 'number' && isFinite(raw.firstSeen)) d.firstSeen = raw.firstSeen;
+    if (typeof raw.lastSeen === 'number' && isFinite(raw.lastSeen)) d.lastSeen = raw.lastSeen;
+    d.optOut = !!raw.optOut;
+    if (raw.events && typeof raw.events === 'object') {
+      for (var k in raw.events) if (Object.prototype.hasOwnProperty.call(raw.events, k)) {
+        var n = Math.floor(Number(raw.events[k]) || 0);
+        if (n > 0) d.events[String(k).slice(0, 48)] = n;
+      }
+    }
+    if (raw.meta && typeof raw.meta === 'object') {
+      for (var mk in raw.meta) if (Object.prototype.hasOwnProperty.call(raw.meta, mk)) {
+        var mv = raw.meta[mk];
+        if (typeof mv === 'number' && isFinite(mv)) d.meta[mk] = mv;
+        else if (mv && typeof mv === 'object' && !Array.isArray(mv)) {
+          var sub = {};
+          for (var sk in mv) if (Object.prototype.hasOwnProperty.call(mv, sk)) {
+            var sn = Math.floor(Number(mv[sk]) || 0);
+            if (sn > 0) sub[sk] = sn;
+          }
+          d.meta[mk] = sub;
+        }
+      }
+    }
+    if (Array.isArray(raw.recent)) {
+      d.recent = raw.recent.slice(-40);
+    }
+    return d;
+  }
+
+  function load() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      return raw ? sanitize(JSON.parse(raw)) : fresh();
+    } catch (e) {
+      return fresh();
+    }
+  }
+
+  function save(d) {
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(d));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getConfig() {
+    var cfg = (typeof window !== 'undefined' && window.SA_ANALYTICS_CFG) ? window.SA_ANALYTICS_CFG : null;
+    return {
+      goatcounter: (cfg && typeof cfg.goatcounter === 'string') ? cfg.goatcounter.trim() : '',
+      endpoint: (cfg && typeof cfg.endpoint === 'string') ? cfg.endpoint.trim() : ''
+    };
+  }
+
+  function sendCloud(k, game, name, val) {
+    var cfg = getConfig();
+    if (cfg.goatcounter) {
+      try {
+        var gcUrl = 'https:' + '//' + encodeURIComponent(cfg.goatcounter) +
+          '.goatcounter.com/count?p=' + encodeURIComponent('/evt/' + k) +
+          '&t=' + encodeURIComponent(k);
+        if (typeof Image !== 'undefined') {
+          var img = new Image();
+          img.src = gcUrl;
+        }
+      } catch (e) {}
+      return;
+    }
+    if (cfg.endpoint) {
+      try {
+        var body = JSON.stringify({ g: game, e: name, v: val == null ? 1 : val, ts: Date.now() });
+        if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+          navigator.sendBeacon(cfg.endpoint, body);
+        } else if (typeof fetch === 'function') {
+          fetch(cfg.endpoint, { method: 'POST', keepalive: true, mode: 'no-cors', body: body }).catch(function () {});
+        }
+      } catch (e) {}
+    }
+  }
+
+  function event(game, name, val) {
+    if (!game || !name) return false;
+    var d = load();
+    if (d.optOut) return false;
+    var g = String(game).slice(0, 12);
+    var nm = String(name).slice(0, 32);
+    var k = g + '_' + nm;
+    var cnt = (d.events[k] || 0) + 1;
+    d.events[k] = cnt;
+    d.lastSeen = Date.now();
+    d.recent.push({ t: d.lastSeen, g: g, e: nm, v: val == null ? 1 : val });
+    if (d.recent.length > 40) d.recent = d.recent.slice(-40);
+    save(d);
+    var mod = THROTTLE[k] || 1;
+    if (mod === 1 || cnt % mod === 1) sendCloud(k, g, nm, val);
+    return true;
+  }
+
+  function setMeta(key, val, mode) {
+    var d = load();
+    if (d.optOut) return false;
+    var num = Number(val);
+    if (!isFinite(num)) return false;
+    if (mode === 'max') d.meta[key] = Math.max(Number(d.meta[key]) || 0, num);
+    else if (mode === 'inc') d.meta[key] = (Number(d.meta[key]) || 0) + num;
+    else d.meta[key] = num;
+    d.lastSeen = Date.now();
+    save(d);
+    return true;
+  }
+
+  function incMap(mapKey, subKey) {
+    var d = load();
+    if (d.optOut) return false;
+    if (!d.meta[mapKey] || typeof d.meta[mapKey] !== 'object') d.meta[mapKey] = {};
+    d.meta[mapKey][subKey] = (Number(d.meta[mapKey][subKey]) || 0) + 1;
+    d.lastSeen = Date.now();
+    save(d);
+    return true;
+  }
+
+  function read() { return load(); }
+
+  function setOptOut(flag) {
+    var d = load();
+    d.optOut = !!flag;
+    save(d);
+    return d.optOut;
+  }
+
+  function reset() {
+    var cur = load();
+    var d = fresh();
+    d.optOut = cur.optOut;
+    save(d);
+    return d;
+  }
+
+  function exportSummary() {
+    var d = load();
+    var keys = Object.keys(d.events).sort(function (a, b) { return d.events[b] - d.events[a]; });
+    var lines = ['SPACE ARCADE INSIGHTS'];
+    lines.push('Tracking: ' + (d.optOut ? 'OFF' : 'ON'));
+    lines.push('Stardust Plays: ' + ((d.events.sd_play_classic || 0) + (d.events.sd_play_daily || 0)) +
+      ' | Peak: ' + (d.meta.sd_peak_score || 0) +
+      ' | Star Supernova/Keep: ' + (d.events.sd_star_supernova || 0) + '/' + (d.events.sd_star_keep || 0));
+    lines.push('Kessler Plays: ' + ((d.events.kl_mission_start || 0) + (d.events.kl_daily_start || 0)) +
+      ' | Highest Mission: ' + (d.meta.kl_highest_lvl || 0) +
+      ' | Orbit Arrows/Buttons: ' + (d.events.kl_direct_arrow_tap || 0) + '/' + (d.events.kl_bottom_btn_tap || 0));
+    lines.push('Top Events:');
+    for (var i = 0; i < Math.min(10, keys.length); i++) {
+      lines.push('  ' + keys[i] + ': ' + d.events[keys[i]]);
+    }
+    return lines.join('\n') + '\n' + JSON.stringify({ events: d.events, meta: d.meta });
+  }
+
+  return {
+    event: event,
+    setMeta: setMeta,
+    incMap: incMap,
+    read: read,
+    setOptOut: setOptOut,
+    reset: reset,
+    getConfig: getConfig,
+    exportSummary: exportSummary
+  };
+})();
+try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e) {}
 
 /* ===================================================================== I18N, RANKS & ACHIEVEMENTS */
 var DAILY_UNLOCK = 5;
@@ -3725,11 +3910,16 @@ function renderIntro() {
   $('b-intro-next').textContent = (st === 2) ? lastBtn : t('intro_next');
 }
 
+function trk(name, val) { try { if (window.SA_TRACK) window.SA_TRACK.event('kl', name, val); } catch (e) {} }
+function trkMeta(k, v, m) { try { if (window.SA_TRACK) window.SA_TRACK.setMeta(k, v, m); } catch (e) {} }
+function trkMap(mk, sk) { try { if (window.SA_TRACK) window.SA_TRACK.incMap(mk, sk); } catch (e) {} }
+
 function finishIntro(launchM1) {
   var nm = cleanName($('intro-name').value);
   if (nm || SV.d.name) SV.d.name = nm;
   SV.d.introSeen = true;
   SV.save();
+  trk(launchM1 ? 'story_done' : 'story_skip');
   if (launchM1 && clearedCount() === 0 && G.introFromBoot) startLevel(0);
   else go('title');
 }
@@ -3737,6 +3927,8 @@ function finishIntro(launchM1) {
 function startLevel(idx) {
   var def = KL.LEVELS[idx];
   if (!def) return;
+  trk('mission_start', idx + 1);
+  trkMap('kl_start', 'm' + (idx + 1));
   beginPlay(idx, def, '');
 }
 
@@ -3744,9 +3936,11 @@ function startDaily() {
   if (!dailyUnlocked()) {
     SFX.warn();
     buzz(18);
+    trk('daily_locked_tap', clearedCount());
     showToast(t('daily_lock_toast', { req: DAILY_UNLOCK, done: clearedCount() }));
     return;
   }
+  trk('daily_start');
   var ymd = ymdOf();
   if (SV.d.dailyDef && SV.d.dailyDef.ymd === ymd && SV.d.dailyDef.def) {
     beginPlay(-1, SV.d.dailyDef.def, ymd);
@@ -3964,8 +4158,8 @@ function doAct(kind) {
   var next = KL.act(st, found);
   if (!next) { G.hist.pop(); return; }
 
-  if (kind === 'laser') { SV.d.stats.laserUsed = (SV.d.stats.laserUsed || 0) + 1; SV.save(); }
-  if (kind === 'sail') { SV.d.stats.sailUsed = (SV.d.stats.sailUsed || 0) + 1; SV.save(); }
+  if (kind === 'laser') { SV.d.stats.laserUsed = (SV.d.stats.laserUsed || 0) + 1; SV.save(); trk('laser_used'); }
+  if (kind === 'sail') { SV.d.stats.sailUsed = (SV.d.stats.sailUsed || 0) + 1; SV.save(); trk('sail_used'); }
 
   var beams = [];
   var cp = pos(o.r, o.s);
@@ -3974,6 +4168,7 @@ function doAct(kind) {
     buzz(14);
     burst(cp.x, cp.y, '#38bdf8', 10, 80, 2.4);
   } else if (kind === 'dump') {
+    trk('deorbit_used');
     SFX.burn();
     buzz([18, 25, 32]);
     showBanner(t('banner_burn'));
@@ -4081,6 +4276,7 @@ function endTurn() {
 function undo() {
   if (!G.hist.length || G.anim) return;
   AU.unlock();
+  trk('undo_used');
   G.st = G.hist.pop();
   G.noUndoRun = false;
   G.hint = null;
@@ -4165,6 +4361,7 @@ function giveHint() {
   var st = G.st;
   if (!st || st.status !== 'play' || G.anim) return;
   AU.unlock();
+  trk('hint_used');
   if (st.ap) {
     G.hint = { id: null, k: 'end' };
     SFX.hint();
@@ -4251,6 +4448,8 @@ function onWin() {
       SV.d.bestStreak = Math.max(SV.d.bestStreak || 0, SV.d.streak);
     }
     SV.save();
+    trk('daily_win', stars);
+    trkMap('kl_win', 'daily');
     checkAchs({ isDaily: true, stars: stars });
 
     var num = puzzleNum(G.dailyYmd);
@@ -4267,6 +4466,7 @@ function onWin() {
 
     acts.appendChild(makeModalBtn('btn-ghost', t('btn_retry'), startDaily));
     acts.appendChild(makeModalBtn('btn-pri', t('btn_share'), function () {
+      trk('share_daily');
       var shareTxt = 'KESSLER ' + t('daily_n', { n: num }) + '\n' +
         '★'.repeat(stars) + '☆'.repeat(3 - stars) + ' · ' + turns + 't\n' +
         '🔥 ' + SV.d.streak;
@@ -4282,6 +4482,9 @@ function onWin() {
     var newFact = !SV.d.facts[idx];
     SV.d.facts[idx] = true;
     SV.save();
+    trk('mission_win', idx + 1);
+    trkMeta('kl_highest_lvl', idx + 1, 'max');
+    trkMap('kl_win', 'm' + (idx + 1));
     checkAchs({ isDaily: false, lvl: idx, stars: stars });
 
     $('m-kicker').textContent = t('mission_n', { n: idx + 1 }) + (newFact ? ' · ' + t('patch_new') : '');
@@ -4311,6 +4514,8 @@ function onWin() {
 
 function onLose() {
   var st = G.st;
+  trk('mission_fail', G.lvl === -1 ? 0 : (G.lvl + 1));
+  trkMap('kl_fail', G.lvl === -1 ? 'daily' : ('m' + (G.lvl + 1)));
   SFX.fail();
   buzz([40, 30, 50]);
   var isTime = st.reason === 'time';
@@ -4362,6 +4567,7 @@ function fallbackCopy(txt, okMsg, failMsg) {
 }
 
 function openHelp() {
+  trk('manual_open');
   $('help-k').textContent = t('help_kicker');
   $('help-t').textContent = t('help_title');
   var icons = ['🚀', '👆', '🔥', '⚠️', '💡'];
@@ -4446,6 +4652,7 @@ function updateSaveStatus() {
 }
 
 function openSettings() {
+  trk('settings_open');
   G.resetArm = false;
   clearTimeout(G.resetTm);
   renderSettings();
@@ -4487,14 +4694,14 @@ function wireEvents() {
   });
 
   // Title controls
-  $('b-rank-pill').onclick = function () { SFX.click(); go('ach'); };
+  $('b-rank-pill').onclick = function () { SFX.click(); trk('trophies_open'); go('ach'); };
   $('b-help-t').onclick = function () { SFX.click(); openHelp(); };
   $('b-set-t').onclick = function () { SFX.click(); openSettings(); };
   $('b-mute').onclick = toggleGlobalMute;
   $('b-play').onclick = function () { SFX.click(); go('levels'); };
   $('b-daily').onclick = startDaily;
-  $('b-album').onclick = function () { SFX.click(); go('album'); };
-  $('b-ach').onclick = function () { SFX.click(); go('ach'); };
+  $('b-album').onclick = function () { SFX.click(); trk('patches_open'); go('album'); };
+  $('b-ach').onclick = function () { SFX.click(); trk('trophies_open'); go('ach'); };
 
   // Intro controls
   $('b-intro-skip').onclick = function () { SFX.click(); finishIntro(false); };
@@ -4523,9 +4730,9 @@ function wireEvents() {
     if (G.lvl === -1) startDaily();
     else startLevel(G.lvl);
   };
-  $('b-up').onclick = function () { doAct('up'); };
-  $('b-down').onclick = function () { doAct('down'); };
-  $('b-dump').onclick = function () { doAct('dump'); };
+  $('b-up').onclick = function () { trk('bottom_btn_tap', 'up'); doAct('up'); };
+  $('b-down').onclick = function () { trk('bottom_btn_tap', 'down'); doAct('down'); };
+  $('b-dump').onclick = function () { trk('bottom_btn_tap', 'dump'); doAct('dump'); };
   $('b-laser').onclick = function () { doAct('laser'); };
   $('b-sail').onclick = function () { doAct('sail'); };
   $('b-undo').onclick = undo;
@@ -4556,6 +4763,7 @@ function wireEvents() {
     for (var i = 0; i < G.hitActs.length; i++) {
       var ha = G.hitActs[i];
       if (Math.hypot(mx - ha.x, my - ha.y) <= ha.r) {
+        trk('direct_arrow_tap', ha.k);
         doAct(ha.k);
         return;
       }
@@ -4617,6 +4825,7 @@ function wireEvents() {
         if (I18N[lg]) {
           SV.d.lang = lg;
           SV.save();
+          trk('lang_' + lg);
           SFX.click();
           applyLang();
         }
@@ -4798,6 +5007,7 @@ function boot() {
   checkAchs();
   if (!SV.d.introSeen) startIntro(true);
   else go('title');
+  trk('session');
   requestAnimationFrame(loop);
 }
 

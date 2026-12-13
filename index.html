@@ -10,6 +10,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./stardust/icons/apple-touch-icon.png">
+<script src="./analytics-config.js"></script>
 <title>Space Arcade — Stardust &amp; Kessler</title>
 <style>
 *{box-sizing:border-box}
@@ -22,6 +23,7 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
   --cyan:#38bdf8;
   --gold:#ffd84a;
   --mag:#ff4fd8;
+  --mint:#34d399;
   --dim:#a7b4d8;
   position:relative;
   min-height:100vh;
@@ -44,7 +46,8 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
   display:flex;
   align-items:flex-start;
   justify-content:space-between;
-  gap:12px;
+  flex-wrap:wrap;
+  gap:10px;
   padding:14px 16px;
   border-radius:18px;
   background:var(--panel);
@@ -52,11 +55,12 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
   backdrop-filter:blur(8px);
   -webkit-backdrop-filter:blur(8px);
 }
+.hero-copy{flex:1 1 200px;min-width:0}
 .hero h1{
   margin:0;
-  font-size:28px;
+  font-size:26px;
   line-height:1.1;
-  letter-spacing:2.4px;
+  letter-spacing:2px;
   font-weight:900;
   background:linear-gradient(90deg,#46f0ff,#ffd84a 55%,#ff4fd8);
   -webkit-background-clip:text;
@@ -64,9 +68,26 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
   color:transparent;
 }
 .hero p{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--dim);font-weight:600}
+.h-acts{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.ibtn-top{
+  min-width:44px;
+  min-height:44px;
+  padding:8px 10px;
+  border-radius:12px;
+  background:rgba(255,216,74,.14);
+  border:1px solid rgba(255,216,74,.4);
+  color:#fef08a;
+  font:inherit;
+  font-size:16px;
+  font-weight:800;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
 .share-top{
   min-height:44px;
-  padding:8px 14px;
+  padding:8px 12px;
   border-radius:12px;
   background:rgba(56,189,248,.16);
   border:1px solid rgba(56,189,248,.42);
@@ -78,7 +99,7 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
   flex:0 0 auto;
   white-space:nowrap;
 }
-.share-top:active,.btn-link:active,.btn-copy:active{transform:scale(.97)}
+.share-top:active,.ibtn-top:active,.btn-link:active,.btn-copy:active,.ins-btn:active,.ins-x:active{transform:scale(.97)}
 .cards{display:flex;flex-direction:column;gap:14px}
 .gcard{
   background:var(--card);
@@ -172,6 +193,116 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
   color:var(--dim);
 }
 .tip-card strong{color:#fff}
+
+/* Insights Modal */
+.ins-back{
+  position:fixed;
+  inset:0;
+  z-index:30;
+  background:rgba(2,5,16,.8);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:14px;
+}
+.ins-back.on{display:flex}
+.ins-card{
+  width:100%;
+  max-width:540px;
+  max-height:88dvh;
+  overflow-y:auto;
+  background:linear-gradient(180deg,rgba(15,24,52,.98),rgba(8,13,30,.98));
+  border:1px solid rgba(56,189,248,.4);
+  border-radius:20px;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  box-shadow:0 24px 60px rgba(0,0,0,.75);
+}
+.ins-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ins-head h2{margin:0;font-size:20px;font-weight:900;color:#fff;letter-spacing:.4px}
+.ins-sub{margin:4px 0 0;font-size:12px;line-height:1.4;color:var(--dim)}
+.ins-pill-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ins-pill{
+  font-size:12px;
+  font-weight:800;
+  padding:4px 10px;
+  border-radius:999px;
+  background:rgba(52,211,153,.14);
+  border:1px solid rgba(52,211,153,.38);
+  color:#6ee7b7;
+}
+.ins-pill.off{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.4);color:#fda4af}
+.ins-x{
+  min-width:44px;
+  min-height:44px;
+  border-radius:12px;
+  background:rgba(255,255,255,.07);
+  border:1px solid var(--rim);
+  color:#e2e8f0;
+  font:inherit;
+  font-size:16px;
+  font-weight:800;
+  cursor:pointer;
+  flex:0 0 auto;
+}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:520px){.kpi-grid{grid-template-columns:repeat(4,1fr)}}
+.kpi-tile{
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--rim);
+  border-radius:14px;
+  padding:10px;
+  min-width:0;
+}
+.kpi-lbl{font-size:12px;font-weight:700;color:var(--dim)}
+.kpi-val{font-size:20px;font-weight:900;color:var(--cyan);margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-sub{font-size:12px;color:#cbd5e1;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-sec-t{font-size:12px;font-weight:900;letter-spacing:.9px;color:var(--cyan);margin-bottom:6px;text-transform:uppercase}
+.cmp-grid{display:flex;flex-direction:column;gap:8px}
+.cmp-card{
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--rim);
+  border-radius:14px;
+  padding:10px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.cmp-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#fff;flex-wrap:wrap}
+.cmp-nums{font-size:12px;color:#cbd5e1;font-weight:700;font-variant-numeric:tabular-nums}
+.split-bar{height:10px;border-radius:999px;background:rgba(4,7,18,.8);border:1px solid var(--rim);overflow:hidden;display:flex}
+.split-a{height:100%;background:linear-gradient(90deg,#38bdf8,#6366f1);transition:width .25s}
+.split-b{height:100%;background:linear-gradient(90deg,#f472b6,#fb923c);transition:width .25s}
+.help-chips{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.help-chip{font-size:12px;font-weight:700;color:#e2e8f0;background:rgba(4,7,18,.55);border:1px solid var(--rim);border-radius:10px;padding:6px 8px;display:flex;justify-content:space-between;gap:6px}
+.bar-list{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:flex;flex-direction:column;gap:4px}
+.bar-meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:#e2e8f0}
+.bar-track{height:8px;border-radius:999px;background:rgba(4,7,18,.85);border:1px solid var(--rim);overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#ffd84a);border-radius:999px}
+.ins-empty{font-size:13px;color:var(--dim);padding:10px;text-align:center;background:rgba(255,255,255,.03);border:1px dashed var(--rim);border-radius:12px}
+.ins-acts{display:flex;flex-wrap:wrap;gap:8px}
+.ins-btn{
+  flex:1 1 110px;
+  min-height:44px;
+  padding:8px 12px;
+  border-radius:12px;
+  border:1px solid var(--rim);
+  background:rgba(255,255,255,.07);
+  color:#fff;
+  font:inherit;
+  font-size:13px;
+  font-weight:800;
+  cursor:pointer;
+}
+.ins-btn.pri{background:linear-gradient(135deg,#0ea5e9,#0284c7);border-color:#38bdf8}
+.ins-btn.on{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.45);color:#6ee7b7}
+.ins-btn.danger{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.45);color:#fda4af}
+
 #toast{
   position:fixed;
   left:50%;
@@ -187,7 +318,7 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
   opacity:0;
   pointer-events:none;
   transition:opacity .2s,transform .2s;
-  z-index:20;
+  z-index:40;
   white-space:nowrap;
 }
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -198,11 +329,14 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
   <canvas id="bgCv" aria-hidden="true"></canvas>
   <main class="wrap">
     <header class="hero">
-      <div>
+      <div class="hero-copy">
         <h1>SPACE ARCADE</h1>
         <p>Pocket space games · No login · Play on mobile &amp; desktop</p>
       </div>
-      <button class="share-top" id="bShareHub" type="button">Share Site</button>
+      <div class="h-acts">
+        <button class="ibtn-top" id="bInsights" type="button" aria-label="Insights">📊</button>
+        <button class="share-top" id="bShareHub" type="button">Share Site</button>
+      </div>
     </header>
 
     <section class="cards" aria-label="Games">
@@ -223,7 +357,7 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
           <span class="chip">Offline PWA</span>
         </div>
         <div class="cta-row">
-          <a class="btn-link" href="./stardust/">▶ Play Stardust</a>
+          <a class="btn-link" id="playSd" href="./stardust/">▶ Play Stardust</a>
           <button class="btn-copy" type="button" data-path="./stardust/" data-name="STARDUST">Share</button>
         </div>
       </article>
@@ -244,7 +378,7 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
           <span class="chip">Offline PWA</span>
         </div>
         <div class="cta-row">
-          <a class="btn-link" href="./kessler/">▶ Play Kessler</a>
+          <a class="btn-link" id="playKl" href="./kessler/">▶ Play Kessler</a>
           <button class="btn-copy" type="button" data-path="./kessler/" data-name="KESSLER">Share</button>
         </div>
       </article>
@@ -256,11 +390,284 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
       <strong>Android (Chrome):</strong> Open a game → tap <strong>⋮ Menu</strong> → <strong>Install app</strong>.
     </footer>
   </main>
+
+  <div class="ins-back" id="mdInsights" role="dialog" aria-modal="true" aria-labelledby="insTitle">
+    <div class="ins-card">
+      <div class="ins-head">
+        <div>
+          <h2 id="insTitle">Feature Insights</h2>
+          <p class="ins-sub">Privacy-friendly usage counts stored locally in your browser (plus optional GoatCounter / endpoint sync).</p>
+        </div>
+        <button class="ins-x" id="insClose" type="button" aria-label="Close Insights">✕</button>
+      </div>
+      <div class="ins-pill-row">
+        <span class="ins-pill" id="insModePill">Local Only</span>
+        <span class="ins-pill" id="insTrackPill">Tracking ON</span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-tile">
+          <div class="kpi-lbl">Stardust Plays</div>
+          <div class="kpi-val" id="kpiSdVal">0</div>
+          <div class="kpi-sub" id="kpiSdSub">Classic 0 · Daily 0</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-lbl">Kessler Plays</div>
+          <div class="kpi-val" id="kpiKlVal">0</div>
+          <div class="kpi-sub" id="kpiKlSub">Missions 0 · Daily 0</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-lbl">Peak Progress</div>
+          <div class="kpi-val" id="kpiPeakVal">SD 0</div>
+          <div class="kpi-sub" id="kpiPeakSub">KL Lv 0/15</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-lbl">Tracked Events</div>
+          <div class="kpi-val" id="kpiEvtVal">0</div>
+          <div class="kpi-sub" id="kpiEvtSub">Tracking ON</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="ins-sec-t">Feature Comparisons</div>
+        <div class="cmp-grid">
+          <div class="cmp-card">
+            <div class="cmp-top">
+              <span>Kessler Controls</span>
+              <span class="cmp-nums" id="cmpKlLbl">Orbit Arrows 0 vs Bottom Buttons 0</span>
+            </div>
+            <div class="split-bar">
+              <div class="split-a" id="cmpKlA" style="width:50%"></div>
+              <div class="split-b" id="cmpKlB" style="width:50%"></div>
+            </div>
+          </div>
+          <div class="cmp-card">
+            <div class="cmp-top">
+              <span>Stardust Star Choice</span>
+              <span class="cmp-nums" id="cmpSdLbl">Supernova 0 vs Keep Star 0</span>
+            </div>
+            <div class="split-bar">
+              <div class="split-a" id="cmpSdA" style="width:50%"></div>
+              <div class="split-b" id="cmpSdB" style="width:50%"></div>
+            </div>
+          </div>
+          <div class="cmp-card">
+            <div class="cmp-top">
+              <span>Helpers &amp; Tools</span>
+              <span class="cmp-nums" id="cmpHelpTot">0 uses</span>
+            </div>
+            <div class="help-chips">
+              <div class="help-chip"><span>⚡ Pulse</span><b id="hPulse">0</b></div>
+              <div class="help-chip"><span>💡 Hints</span><b id="hHints">0</b></div>
+              <div class="help-chip"><span>↶ Undo</span><b id="hUndo">0</b></div>
+              <div class="help-chip"><span>🔦 Laser/Sail</span><b id="hTools">0</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="ins-sec-t">Ranked Top Features</div>
+        <div class="bar-list" id="insBars"></div>
+      </div>
+
+      <div class="ins-acts">
+        <button class="ins-btn on" id="insToggle" type="button">Tracking: ON</button>
+        <button class="ins-btn pri" id="insCopy" type="button">Copy Report</button>
+        <button class="ins-btn danger" id="insClear" type="button">Clear Data</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast"></div>
 </div>
 <script>
 (function () {
   'use strict';
+  /* ===================================================================== SPACE ARCADE TELEMETRY (SA_TRACK) */
+var SA_TRACK = (function () {
+  'use strict';
+  var KEY = 'sa_analytics_v1';
+  var THROTTLE = { sd_drop: 10, sd_merge: 10 };
+
+  function fresh() {
+    var now = Date.now();
+    return { v: 1, firstSeen: now, lastSeen: now, optOut: false, events: {}, meta: {}, recent: [] };
+  }
+
+  function sanitize(raw) {
+    var d = fresh();
+    if (!raw || typeof raw !== 'object') return d;
+    if (typeof raw.firstSeen === 'number' && isFinite(raw.firstSeen)) d.firstSeen = raw.firstSeen;
+    if (typeof raw.lastSeen === 'number' && isFinite(raw.lastSeen)) d.lastSeen = raw.lastSeen;
+    d.optOut = !!raw.optOut;
+    if (raw.events && typeof raw.events === 'object') {
+      for (var k in raw.events) if (Object.prototype.hasOwnProperty.call(raw.events, k)) {
+        var n = Math.floor(Number(raw.events[k]) || 0);
+        if (n > 0) d.events[String(k).slice(0, 48)] = n;
+      }
+    }
+    if (raw.meta && typeof raw.meta === 'object') {
+      for (var mk in raw.meta) if (Object.prototype.hasOwnProperty.call(raw.meta, mk)) {
+        var mv = raw.meta[mk];
+        if (typeof mv === 'number' && isFinite(mv)) d.meta[mk] = mv;
+        else if (mv && typeof mv === 'object' && !Array.isArray(mv)) {
+          var sub = {};
+          for (var sk in mv) if (Object.prototype.hasOwnProperty.call(mv, sk)) {
+            var sn = Math.floor(Number(mv[sk]) || 0);
+            if (sn > 0) sub[sk] = sn;
+          }
+          d.meta[mk] = sub;
+        }
+      }
+    }
+    if (Array.isArray(raw.recent)) {
+      d.recent = raw.recent.slice(-40);
+    }
+    return d;
+  }
+
+  function load() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      return raw ? sanitize(JSON.parse(raw)) : fresh();
+    } catch (e) {
+      return fresh();
+    }
+  }
+
+  function save(d) {
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(d));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getConfig() {
+    var cfg = (typeof window !== 'undefined' && window.SA_ANALYTICS_CFG) ? window.SA_ANALYTICS_CFG : null;
+    return {
+      goatcounter: (cfg && typeof cfg.goatcounter === 'string') ? cfg.goatcounter.trim() : '',
+      endpoint: (cfg && typeof cfg.endpoint === 'string') ? cfg.endpoint.trim() : ''
+    };
+  }
+
+  function sendCloud(k, game, name, val) {
+    var cfg = getConfig();
+    if (cfg.goatcounter) {
+      try {
+        var gcUrl = 'https:' + '//' + encodeURIComponent(cfg.goatcounter) +
+          '.goatcounter.com/count?p=' + encodeURIComponent('/evt/' + k) +
+          '&t=' + encodeURIComponent(k);
+        if (typeof Image !== 'undefined') {
+          var img = new Image();
+          img.src = gcUrl;
+        }
+      } catch (e) {}
+      return;
+    }
+    if (cfg.endpoint) {
+      try {
+        var body = JSON.stringify({ g: game, e: name, v: val == null ? 1 : val, ts: Date.now() });
+        if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+          navigator.sendBeacon(cfg.endpoint, body);
+        } else if (typeof fetch === 'function') {
+          fetch(cfg.endpoint, { method: 'POST', keepalive: true, mode: 'no-cors', body: body }).catch(function () {});
+        }
+      } catch (e) {}
+    }
+  }
+
+  function event(game, name, val) {
+    if (!game || !name) return false;
+    var d = load();
+    if (d.optOut) return false;
+    var g = String(game).slice(0, 12);
+    var nm = String(name).slice(0, 32);
+    var k = g + '_' + nm;
+    var cnt = (d.events[k] || 0) + 1;
+    d.events[k] = cnt;
+    d.lastSeen = Date.now();
+    d.recent.push({ t: d.lastSeen, g: g, e: nm, v: val == null ? 1 : val });
+    if (d.recent.length > 40) d.recent = d.recent.slice(-40);
+    save(d);
+    var mod = THROTTLE[k] || 1;
+    if (mod === 1 || cnt % mod === 1) sendCloud(k, g, nm, val);
+    return true;
+  }
+
+  function setMeta(key, val, mode) {
+    var d = load();
+    if (d.optOut) return false;
+    var num = Number(val);
+    if (!isFinite(num)) return false;
+    if (mode === 'max') d.meta[key] = Math.max(Number(d.meta[key]) || 0, num);
+    else if (mode === 'inc') d.meta[key] = (Number(d.meta[key]) || 0) + num;
+    else d.meta[key] = num;
+    d.lastSeen = Date.now();
+    save(d);
+    return true;
+  }
+
+  function incMap(mapKey, subKey) {
+    var d = load();
+    if (d.optOut) return false;
+    if (!d.meta[mapKey] || typeof d.meta[mapKey] !== 'object') d.meta[mapKey] = {};
+    d.meta[mapKey][subKey] = (Number(d.meta[mapKey][subKey]) || 0) + 1;
+    d.lastSeen = Date.now();
+    save(d);
+    return true;
+  }
+
+  function read() { return load(); }
+
+  function setOptOut(flag) {
+    var d = load();
+    d.optOut = !!flag;
+    save(d);
+    return d.optOut;
+  }
+
+  function reset() {
+    var cur = load();
+    var d = fresh();
+    d.optOut = cur.optOut;
+    save(d);
+    return d;
+  }
+
+  function exportSummary() {
+    var d = load();
+    var keys = Object.keys(d.events).sort(function (a, b) { return d.events[b] - d.events[a]; });
+    var lines = ['SPACE ARCADE INSIGHTS'];
+    lines.push('Tracking: ' + (d.optOut ? 'OFF' : 'ON'));
+    lines.push('Stardust Plays: ' + ((d.events.sd_play_classic || 0) + (d.events.sd_play_daily || 0)) +
+      ' | Peak: ' + (d.meta.sd_peak_score || 0) +
+      ' | Star Supernova/Keep: ' + (d.events.sd_star_supernova || 0) + '/' + (d.events.sd_star_keep || 0));
+    lines.push('Kessler Plays: ' + ((d.events.kl_mission_start || 0) + (d.events.kl_daily_start || 0)) +
+      ' | Highest Mission: ' + (d.meta.kl_highest_lvl || 0) +
+      ' | Orbit Arrows/Buttons: ' + (d.events.kl_direct_arrow_tap || 0) + '/' + (d.events.kl_bottom_btn_tap || 0));
+    lines.push('Top Events:');
+    for (var i = 0; i < Math.min(10, keys.length); i++) {
+      lines.push('  ' + keys[i] + ': ' + d.events[keys[i]]);
+    }
+    return lines.join('\n') + '\n' + JSON.stringify({ events: d.events, meta: d.meta });
+  }
+
+  return {
+    event: event,
+    setMeta: setMeta,
+    incMap: incMap,
+    read: read,
+    setOptOut: setOptOut,
+    reset: reset,
+    getConfig: getConfig,
+    exportSummary: exportSummary
+  };
+})();
+try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e) {}
+
+
   var cv = document.getElementById('bgCv');
   var ctx = cv ? cv.getContext('2d') : null;
   var stars = [];
@@ -309,6 +716,28 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
     clearTimeout(tmId);
     tmId = setTimeout(function () { toastEl.classList.remove('on'); }, 2200);
   }
+  function copyStr(txt, okMsg) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { showToast(okMsg); }, function () { fallbackCopy(txt, okMsg); });
+        return;
+      }
+    } catch (e) {}
+    fallbackCopy(txt, okMsg);
+  }
+  function fallbackCopy(txt, okMsg) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(ok ? okMsg : 'Copy unavailable');
+    } catch (e) { showToast('Copy unavailable'); }
+  }
   function shareUrl(url, title) {
     try {
       if (navigator.share) {
@@ -316,39 +745,224 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
         return;
       }
     } catch (e) {}
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () { showToast('📋 Link copied: ' + title); }, function () { fallbackCopy(url, title); });
-        return;
+    copyStr(url, '📋 Link copied: ' + title);
+  }
+
+  var LABELS = {
+    hub_visit: 'Hub Visits',
+    hub_launch_stardust: 'Hub → Stardust',
+    hub_launch_kessler: 'Hub → Kessler',
+    hub_share_site: 'Hub Share Site',
+    hub_share_game: 'Hub Share Game',
+    hub_insights_open: 'Insights Opened',
+    sd_session: 'Stardust Sessions',
+    sd_play_classic: 'Stardust Classic Runs',
+    sd_play_daily: 'Stardust Daily Runs',
+    sd_drop: 'Stardust Orb Drops',
+    sd_merge: 'Stardust Merges',
+    sd_star_forged: 'Stardust Stars Forged',
+    sd_star_tap: 'Stardust Star Taps',
+    sd_star_supernova: 'Stardust Supernovas',
+    sd_star_keep: 'Stardust Keep Star',
+    sd_pulse_used: 'Stardust Gravity Pulses',
+    sd_daily_goal_win: 'Stardust Daily Goals',
+    sd_game_over: 'Stardust Finished Runs',
+    sd_story_done: 'Stardust Intro Done',
+    sd_story_skip: 'Stardust Intro Skipped',
+    sd_codex_open: 'Stardust Codex Opens',
+    sd_ach_open: 'Stardust Trophies Opens',
+    sd_scores_open: 'Stardust Scores Opens',
+    sd_settings_open: 'Stardust Settings Opens',
+    sd_share_score: 'Stardust Score Shares',
+    kl_session: 'Kessler Sessions',
+    kl_mission_start: 'Kessler Mission Starts',
+    kl_daily_start: 'Kessler Daily Starts',
+    kl_daily_locked_tap: 'Kessler Locked Daily Taps',
+    kl_mission_win: 'Kessler Mission Wins',
+    kl_daily_win: 'Kessler Daily Wins',
+    kl_mission_fail: 'Kessler Mission Fails',
+    kl_direct_arrow_tap: 'Kessler Orbit Arrows',
+    kl_bottom_btn_tap: 'Kessler Bottom Buttons',
+    kl_hint_used: 'Kessler Solver Hints',
+    kl_undo_used: 'Kessler Undo Uses',
+    kl_laser_used: 'Kessler Laser Fires',
+    kl_sail_used: 'Kessler Drag Sails',
+    kl_deorbit_used: 'Kessler Deorbit Burns',
+    kl_manual_open: 'Kessler Field Manual',
+    kl_patches_open: 'Kessler Patches Opens',
+    kl_trophies_open: 'Kessler Trophies Opens',
+    kl_settings_open: 'Kessler Settings Opens',
+    kl_share_daily: 'Kessler Daily Shares',
+    kl_story_done: 'Kessler Intro Done',
+    kl_story_skip: 'Kessler Intro Skipped',
+    kl_lang_en: 'Kessler Lang: EN',
+    kl_lang_es: 'Kessler Lang: ES',
+    kl_lang_ja: 'Kessler Lang: JA'
+  };
+
+  var clearArmed = false, clearTm = 0;
+  function renderInsights() {
+    var ST = window.SA_TRACK;
+    var d = ST ? ST.read() : { optOut: false, events: {}, meta: {} };
+    var cfg = ST ? ST.getConfig() : { goatcounter: '', endpoint: '' };
+    var ev = d.events || {}, mt = d.meta || {};
+
+    var modeEl = document.getElementById('insModePill');
+    modeEl.textContent = cfg.goatcounter ? 'Cloud: GoatCounter' : (cfg.endpoint ? 'Cloud: Custom' : 'Local Only');
+    var trkPill = document.getElementById('insTrackPill');
+    trkPill.textContent = d.optOut ? 'Tracking OFF' : 'Tracking ON';
+    trkPill.classList.toggle('off', !!d.optOut);
+
+    var sdC = ev.sd_play_classic || 0, sdD = ev.sd_play_daily || 0;
+    document.getElementById('kpiSdVal').textContent = String(sdC + sdD);
+    document.getElementById('kpiSdSub').textContent = 'Classic ' + sdC + ' · Daily ' + sdD;
+
+    var klM = ev.kl_mission_start || 0, klD = ev.kl_daily_start || 0;
+    document.getElementById('kpiKlVal').textContent = String(klM + klD);
+    document.getElementById('kpiKlSub').textContent = 'Missions ' + klM + ' · Daily ' + klD;
+
+    document.getElementById('kpiPeakVal').textContent = 'SD ' + (mt.sd_peak_score || 0).toLocaleString('en-US');
+    document.getElementById('kpiPeakSub').textContent = 'KL Lv ' + (mt.kl_highest_lvl || 0) + '/15';
+
+    var totalEv = 0;
+    var keys = Object.keys(ev);
+    for (var i = 0; i < keys.length; i++) totalEv += Number(ev[keys[i]]) || 0;
+    document.getElementById('kpiEvtVal').textContent = String(totalEv);
+    document.getElementById('kpiEvtSub').textContent = d.optOut ? 'Tracking OFF' : 'Tracking ON';
+
+    var arrN = ev.kl_direct_arrow_tap || 0, btnN = ev.kl_bottom_btn_tap || 0;
+    document.getElementById('cmpKlLbl').textContent = 'Orbit Arrows ' + arrN + ' vs Bottom Buttons ' + btnN;
+    var klTot = arrN + btnN;
+    var klPct = klTot ? Math.round((arrN / klTot) * 100) : 50;
+    document.getElementById('cmpKlA').style.width = klPct + '%';
+    document.getElementById('cmpKlB').style.width = (100 - klPct) + '%';
+
+    var snN = ev.sd_star_supernova || 0, kpN = ev.sd_star_keep || 0;
+    document.getElementById('cmpSdLbl').textContent = 'Supernova ' + snN + ' vs Keep Star ' + kpN;
+    var sdTot = snN + kpN;
+    var sdPct = sdTot ? Math.round((snN / sdTot) * 100) : 50;
+    document.getElementById('cmpSdA').style.width = sdPct + '%';
+    document.getElementById('cmpSdB').style.width = (100 - sdPct) + '%';
+
+    var pN = ev.sd_pulse_used || 0, hN = ev.kl_hint_used || 0, uN = ev.kl_undo_used || 0;
+    var tN = (ev.kl_laser_used || 0) + (ev.kl_sail_used || 0);
+    document.getElementById('hPulse').textContent = String(pN);
+    document.getElementById('hHints').textContent = String(hN);
+    document.getElementById('hUndo').textContent = String(uN);
+    document.getElementById('hTools').textContent = String(tN);
+    document.getElementById('cmpHelpTot').textContent = (pN + hN + uN + tN) + ' uses';
+
+    var barsEl = document.getElementById('insBars');
+    barsEl.innerHTML = '';
+    keys.sort(function (a, b) { return (ev[b] || 0) - (ev[a] || 0); });
+    if (!keys.length) {
+      barsEl.innerHTML = '<div class="ins-empty">No events recorded yet — play Stardust or Kessler to populate insights!</div>';
+    } else {
+      var maxV = Math.max(1, ev[keys[0]] || 1);
+      var limit = Math.min(12, keys.length);
+      for (var k = 0; k < limit; k++) {
+        var key = keys[k], val = ev[key] || 0;
+        var row = document.createElement('div');
+        row.className = 'bar-row';
+        var meta = document.createElement('div');
+        meta.className = 'bar-meta';
+        var nm = document.createElement('span');
+        nm.textContent = LABELS[key] || key;
+        var num = document.createElement('span');
+        num.textContent = String(val);
+        meta.appendChild(nm);
+        meta.appendChild(num);
+        var trkEl = document.createElement('div');
+        trkEl.className = 'bar-track';
+        var fl = document.createElement('div');
+        fl.className = 'bar-fill';
+        fl.style.width = Math.max(6, Math.round((val / maxV) * 100)) + '%';
+        trkEl.appendChild(fl);
+        row.appendChild(meta);
+        row.appendChild(trkEl);
+        barsEl.appendChild(row);
       }
-    } catch (e) {}
-    fallbackCopy(url, title);
+    }
+
+    var togBtn = document.getElementById('insToggle');
+    togBtn.textContent = d.optOut ? 'Tracking: OFF' : 'Tracking: ON';
+    togBtn.classList.toggle('on', !d.optOut);
+    document.getElementById('insClear').textContent = clearArmed ? 'Tap again to Clear' : 'Clear Data';
   }
-  function fallbackCopy(url, title) {
-    try {
-      var ta = document.createElement('textarea');
-      ta.value = url;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast(ok ? ('📋 Link copied: ' + title) : url);
-    } catch (e) { showToast(url); }
+
+  function openInsights(skipTrack) {
+    clearArmed = false;
+    clearTimeout(clearTm);
+    if (!skipTrack && window.SA_TRACK) window.SA_TRACK.event('hub', 'insights_open');
+    renderInsights();
+    document.getElementById('mdInsights').classList.add('on');
   }
+  function closeInsights() {
+    clearArmed = false;
+    clearTimeout(clearTm);
+    document.getElementById('mdInsights').classList.remove('on');
+  }
+
+  document.getElementById('bInsights').addEventListener('click', function () { openInsights(false); });
+  document.getElementById('insClose').addEventListener('click', closeInsights);
+  document.getElementById('mdInsights').addEventListener('click', function (e) {
+    if (e.target === this) closeInsights();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.getElementById('mdInsights').classList.contains('on')) closeInsights();
+  });
+
+  document.getElementById('insToggle').addEventListener('click', function () {
+    if (!window.SA_TRACK) return;
+    var cur = window.SA_TRACK.read();
+    var nextOff = !cur.optOut;
+    window.SA_TRACK.setOptOut(nextOff);
+    renderInsights();
+    showToast(nextOff ? 'Analytics paused' : 'Analytics enabled');
+  });
+  document.getElementById('insCopy').addEventListener('click', function () {
+    if (!window.SA_TRACK) return;
+    copyStr(window.SA_TRACK.exportSummary(), '📋 Insights report copied!');
+  });
+  document.getElementById('insClear').addEventListener('click', function () {
+    if (!clearArmed) {
+      clearArmed = true;
+      renderInsights();
+      clearTm = setTimeout(function () { clearArmed = false; renderInsights(); }, 4000);
+      return;
+    }
+    clearArmed = false;
+    clearTimeout(clearTm);
+    if (window.SA_TRACK) window.SA_TRACK.reset();
+    renderInsights();
+    showToast('🗑️ Local insights cleared');
+  });
+
+  document.getElementById('playSd').addEventListener('click', function () {
+    if (window.SA_TRACK) window.SA_TRACK.event('hub', 'launch_stardust');
+  });
+  document.getElementById('playKl').addEventListener('click', function () {
+    if (window.SA_TRACK) window.SA_TRACK.event('hub', 'launch_kessler');
+  });
   document.getElementById('bShareHub').addEventListener('click', function () {
+    if (window.SA_TRACK) window.SA_TRACK.event('hub', 'share_site');
     shareUrl(location.href, 'Space Arcade — Stardust & Kessler');
   });
   var btns = document.querySelectorAll('.btn-copy');
-  for (var i = 0; i < btns.length; i++) {
-    btns[i].addEventListener('click', function () {
+  for (var j = 0; j < btns.length; j++) {
+    btns[j].addEventListener('click', function () {
       var p = this.getAttribute('data-path') || './';
       var nm = this.getAttribute('data-name') || 'Space Arcade';
+      if (window.SA_TRACK) window.SA_TRACK.event('hub', 'share_game', nm);
       var full = new URL(p, location.href).href;
       shareUrl(full, nm);
     });
   }
+
+  if (window.SA_TRACK) window.SA_TRACK.event('hub', 'visit');
+  try {
+    if (/[?&]insights\b/.test(location.search)) openInsights(true);
+  } catch (e) {}
 })();
 </script>
 </body>
