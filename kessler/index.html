@@ -1,0 +1,4835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>KESSLER — Orbital Debris Clean-Up</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KESSLER">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;padding:0;height:100%;background:#040712;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:manipulation}
+input,textarea{user-select:text;-webkit-user-select:text}
+.app{
+  --bg:#060b18;
+  --panel:#0d162d;
+  --card:#13203d;
+  --rim:rgba(148,163,184,.2);
+  --cyan:#38bdf8;
+  --gold:#fbbf24;
+  --rose:#fb7185;
+  --mint:#34d399;
+  --muted:#94a3b8;
+  position:relative;
+  width:100%;
+  max-width:520px;
+  height:100dvh;
+  max-height:100dvh;
+  margin:0 auto;
+  background:var(--bg);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.scr{position:absolute;inset:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .2s ease;background:var(--bg);overflow:hidden}
+.scr.on{opacity:1;pointer-events:auto}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+button:active{transform:scale(.96)}
+
+/* Title Screen */
+#scr-title{justify-content:space-between;padding-left:16px;padding-right:16px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+#title-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.t-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding-top:10px;gap:8px}
+.rank-pill{background:rgba(13,22,45,.82);border:1px solid rgba(56,189,248,.35);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;min-height:44px;max-width:58%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;backdrop-filter:blur(6px)}
+.t-icons{display:flex;gap:8px}
+.ibtn{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:12px;background:rgba(13,22,45,.82);border:1px solid var(--rim);font-size:18px;font-weight:700;backdrop-filter:blur(6px)}
+.t-hero{position:relative;z-index:2;text-align:center;margin:auto 0;padding:8px 0}
+.t-hero h1{margin:0;font-size:44px;letter-spacing:6px;font-weight:900;background:linear-gradient(135deg,#e0f2fe 10%,#38bdf8 55%,#fbbf24 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 4px 28px rgba(56,189,248,.22)}
+.t-hero p{margin:6px 0 0;font-size:14px;color:#cbd5e1;letter-spacing:.6px;font-weight:600}
+.t-stats{margin-top:10px;font-size:12px;color:var(--gold);font-weight:700}
+.t-cta{position:relative;z-index:2;display:flex;flex-direction:column;gap:10px}
+.btn-pri{width:100%;min-height:50px;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;font-size:16px;font-weight:800;letter-spacing:.4px;box-shadow:0 6px 20px rgba(14,165,233,.35)}
+.btn-sec{width:100%;min-height:50px;border-radius:14px;background:rgba(19,32,61,.92);border:1px solid rgba(56,189,248,.32);padding:6px 14px;flex-direction:column;gap:2px}
+.btn-sec .bs-main{font-size:15px;font-weight:800;color:#e0f2fe}
+.btn-sec .bs-sub{font-size:12px;color:var(--muted);font-weight:600}
+.btn-sec.locked{border-color:rgba(148,163,184,.2);opacity:.78}
+.btn-sec.locked .bs-main{color:#cbd5e1}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-ghost{min-height:46px;border-radius:12px;background:rgba(13,22,45,.86);border:1px solid var(--rim);font-size:14px;font-weight:700;color:#e2e8f0;padding:0 10px}
+
+/* Top Bar for Sub-screens */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--rim);background:var(--panel);flex-shrink:0;gap:8px}
+.hdr h2{margin:0;font-size:16px;font-weight:900;letter-spacing:1.4px;color:#e0f2fe}
+.hdr-meta{font-size:13px;font-weight:800;color:var(--gold);min-width:44px;text-align:right}
+.scroll{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+
+/* Intro Screen */
+#scr-intro{justify-content:space-between;padding:12px 16px max(16px,env(safe-area-inset-bottom))}
+.intro-top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.dots{display:flex;gap:8px;align-items:center}
+.dot{width:10px;height:10px;border-radius:999px;background:#334155;transition:all .2s}
+.dot.on{width:24px;background:var(--cyan)}
+.intro-card{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0;padding:8px 0}
+#intro-cv{width:100%;height:210px;max-height:36dvh;border-radius:16px;border:1px solid rgba(56,189,248,.3);background:#070d1f;display:block}
+.intro-k{font-size:12px;font-weight:800;letter-spacing:1.2px;color:var(--cyan)}
+.intro-t{margin:0;font-size:22px;font-weight:900;color:#f8fafc;line-height:1.2}
+.intro-p{margin:0;font-size:14px;line-height:1.5;color:#cbd5e1}
+.intro-name{display:flex;flex-direction:column;gap:6px;background:var(--panel);padding:10px 12px;border-radius:12px;border:1px solid var(--rim)}
+.intro-name label{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.8px}
+.intro-name input{width:100%;min-height:44px;border-radius:10px;border:1px solid rgba(56,189,248,.35);background:#070d1f;color:#f8fafc;font-size:15px;font-weight:700;padding:8px 12px}
+.intro-nav{display:flex;gap:10px}
+.intro-nav button{flex:1;border-radius:12px;font-size:15px;font-weight:800}
+
+/* Levels Screen */
+.daily-card{background:linear-gradient(135deg,#132347,#0f1b38);border:1px solid rgba(56,189,248,.35);border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;text-align:left;width:100%}
+.daily-card.locked{opacity:.76;border-color:var(--rim);background:var(--panel)}
+.daily-card .dc-l{display:flex;flex-direction:column;gap:3px}
+.daily-card .dc-t{font-size:15px;font-weight:800;color:#f8fafc}
+.daily-card .dc-s{font-size:12px;color:var(--muted);font-weight:600}
+.lvl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lvl-card{background:var(--panel);border:1px solid var(--rim);border-radius:14px;padding:10px 6px;flex-direction:column;gap:4px;min-height:108px;text-align:center}
+.lvl-card.done{border-color:rgba(52,211,153,.4);background:rgba(15,32,58,.95)}
+.lvl-card.locked{opacity:.48}
+.lvl-num{font-size:12px;font-weight:800;color:var(--muted)}
+.lvl-nm{font-size:12px;font-weight:700;color:#f1f5f9;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvl-st{font-size:13px;color:var(--gold);letter-spacing:1px}
+
+/* Album & Achievements */
+.alb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.alb-item{background:var(--panel);border:1px solid var(--rim);border-radius:14px;padding:10px 6px;flex-direction:column;gap:6px;min-height:112px;text-align:center}
+.alb-item.locked{opacity:.52}
+.alb-nm{font-size:12px;font-weight:700;color:#e2e8f0;line-height:1.2}
+.rank-card{background:linear-gradient(135deg,#132245,#0d162d);border:1px solid rgba(56,189,248,.35);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.rank-top{display:flex;align-items:center;gap:12px}
+.rank-ico{font-size:32px;line-height:1}
+.rank-title{font-size:16px;font-weight:900;color:#f8fafc}
+.rank-sub{font-size:12px;color:var(--muted);font-weight:600}
+.xp-bar{height:10px;border-radius:999px;background:#070d1f;overflow:hidden;border:1px solid var(--rim)}
+.xp-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#fbbf24);transition:width .3s ease}
+.ach-row{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--rim);border-radius:14px;padding:11px 12px;opacity:.65}
+.ach-row.on{opacity:1;border-color:rgba(52,211,153,.45);background:#101f3d}
+.ach-ico{font-size:24px;width:36px;text-align:center;flex-shrink:0}
+.ach-mid{flex:1;min-width:0}
+.ach-n{font-size:14px;font-weight:800;color:#f8fafc}
+.ach-d{font-size:12px;color:#cbd5e1;margin-top:2px;line-height:1.3}
+.ach-tag{font-size:12px;font-weight:800;padding:4px 8px;border-radius:8px;background:#091124;color:var(--muted);white-space:nowrap}
+.ach-row.on .ach-tag{background:rgba(52,211,153,.16);color:var(--mint)}
+
+/* Game Screen */
+.hud{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--rim);gap:6px;flex-shrink:0}
+.hud-l{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.hud-t{min-width:0}
+.hud-lvl{font-size:13px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-turn{font-size:12px;font-weight:700;color:var(--cyan)}
+.hud-r{display:flex;gap:5px;flex-shrink:0}
+.hbtn{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:11px;background:var(--card);border:1px solid var(--rim);font-size:16px;font-weight:800}
+.strip{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#0a1122;border-bottom:1px solid var(--rim);gap:6px;flex-shrink:0;font-size:12px;font-weight:700}
+.goal-txt{color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:6px;flex-shrink:0}
+.chip{padding:3px 8px;border-radius:999px;background:var(--card);border:1px solid var(--rim);font-size:12px;font-weight:800;color:var(--gold);white-space:nowrap}
+.chip.teal{color:#2dd4bf;border-color:rgba(45,212,191,.35)}
+.chip.pink{color:#f472b6;border-color:rgba(244,114,182,.35)}
+.board{position:relative;flex:1;min-height:220px;overflow:hidden;background:#050915}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+#banner{position:absolute;left:50%;top:14px;transform:translateX(-50%) scale(.9);background:rgba(13,22,45,.94);border:1px solid var(--gold);color:#fef08a;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:900;letter-spacing:.8px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;z-index:5}
+#banner.on{opacity:1;transform:translateX(-50%) scale(1)}
+#tip{position:absolute;left:12px;right:12px;bottom:10px;background:rgba(13,22,45,.95);border:1.5px solid var(--cyan);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.4;color:#f8fafc;box-shadow:0 8px 24px rgba(0,0,0,.6);display:none;z-index:6;cursor:pointer}
+#tip.on{display:block}
+.tip-sub{margin-top:4px;font-size:12px;color:var(--cyan);font-weight:700;text-align:right}
+#g-info{padding:6px 12px;min-height:38px;background:#0a1122;border-top:1px solid var(--rim);font-size:12px;line-height:1.35;font-weight:600;color:#cbd5e1;display:flex;align-items:center;flex-shrink:0}
+#g-info.warn{color:#fda4af;background:#1e0c18}
+#g-info.good{color:#6ee7b7;background:#071d18}
+#g-info.hint{color:#fde047;background:#1d1807}
+.actions{padding:6px 10px 8px;background:var(--panel);border-top:1px solid var(--rim);display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.act-tools{display:none;gap:6px}
+.act-tools.on{display:grid;grid-template-columns:1fr 1fr}
+.act-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.act-row2{display:flex;gap:6px}
+.abtn{min-height:44px;border-radius:11px;background:var(--card);border:1px solid var(--rim);font-size:13px;font-weight:800;color:#f1f5f9;padding:4px 8px;white-space:nowrap}
+.abtn:disabled{opacity:.35;transform:none}
+.abtn.end{flex:1.8;background:linear-gradient(135deg,#0ea5e9,#0284c7);border-color:#38bdf8;color:#fff}
+.abtn.end.danger{background:linear-gradient(135deg,#e11d48,#be123c);border-color:#fb7185}
+.abtn.undo{flex:1}
+.abtn.dump{border-color:rgba(251,146,60,.45);color:#fed7aa}
+.abtn.laser{border-color:rgba(45,212,191,.45);color:#99f6e4}
+.abtn.sail{border-color:rgba(244,114,182,.45);color:#fbcfe8}
+.abtn.pulse{box-shadow:0 0 0 2px #fde047,0 0 14px rgba(253,224,71,.55)}
+
+/* Modals */
+.md-back{position:absolute;inset:0;background:rgba(4,7,18,.78);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.md-back.on{display:flex}
+.md-card{width:100%;max-height:86dvh;background:var(--panel);border:1px solid rgba(56,189,248,.38);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;box-shadow:0 16px 40px rgba(0,0,0,.7)}
+.md-k{font-size:12px;font-weight:800;letter-spacing:1.1px;color:var(--cyan)}
+.md-h{margin:0;font-size:20px;font-weight:900;color:#f8fafc}
+.md-stars{font-size:24px;color:var(--gold);letter-spacing:4px}
+.md-p{margin:0;font-size:14px;line-height:1.5;color:#cbd5e1}
+.md-extra{font-size:12px;color:var(--gold);font-weight:700;background:#091124;padding:8px 10px;border-radius:10px;border:1px solid var(--rim)}
+.md-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.md-acts button{flex:1;min-width:110px;border-radius:12px;font-size:14px;font-weight:800;padding:0 12px}
+
+/* Help Rules */
+.rule-row{display:flex;gap:10px;align-items:flex-start;background:#0a1226;border:1px solid var(--rim);border-radius:12px;padding:10px}
+.rule-ico{font-size:20px;line-height:1.2;flex-shrink:0}
+.rule-t{font-size:14px;font-weight:800;color:#f8fafc}
+.rule-d{font-size:12px;color:#cbd5e1;line-height:1.4;margin-top:2px}
+
+/* Settings Modal */
+.set-sec{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--rim)}
+.set-lbl{font-size:12px;font-weight:800;color:var(--cyan);letter-spacing:.9px}
+.set-row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.set-in{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--rim);background:#070d1f;color:#f8fafc;padding:8px 10px;font-size:14px;font-weight:700}
+.lang-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lbtn{border-radius:10px;background:var(--card);border:1px solid var(--rim);font-size:13px;font-weight:800}
+.lbtn.on{border-color:var(--cyan);background:rgba(14,165,233,.22);color:#e0f2fe}
+.sl-row{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}
+.sl-row input[type=range]{flex:1;accent-color:var(--cyan);min-height:36px}
+.tog-chip{min-height:44px;padding:0 12px;border-radius:10px;background:var(--card);border:1px solid var(--rim);font-size:13px;font-weight:800}
+.tog-chip.on{border-color:var(--mint);color:var(--mint)}
+.prov-row{display:flex;flex-wrap:wrap;gap:6px}
+.prov{font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;background:#070d1f;border:1px solid var(--rim);color:#cbd5e1}
+.sync-ta{width:100%;min-height:60px;border-radius:10px;border:1px solid var(--rim);background:#070d1f;color:#e2e8f0;padding:8px 10px;font-family:monospace;font-size:12px;resize:none}
+.btn-danger{border-color:rgba(251,113,133,.5);color:#fda4af;background:#260d18}
+
+/* Toasts & Loading */
+#ach-toast{position:absolute;top:max(10px,env(safe-area-inset-top));left:14px;right:14px;background:linear-gradient(135deg,#112548,#0b1730);border:1.5px solid var(--gold);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;z-index:35;pointer-events:none;opacity:0;transform:translateY(-20px);transition:opacity .25s,transform .25s;box-shadow:0 10px 28px rgba(0,0,0,.6)}
+#ach-toast.on{opacity:1;transform:translateY(0)}
+.at-ico{font-size:26px}
+.at-k{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.8px}
+.at-n{font-size:14px;font-weight:900;color:#f8fafc}
+#toast{position:absolute;left:50%;bottom:74px;transform:translateX(-50%) translateY(12px);background:rgba(15,23,42,.95);border:1px solid var(--cyan);color:#f8fafc;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:40;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#loading{position:absolute;inset:0;background:rgba(4,7,18,.88);display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;z-index:45;font-size:15px;font-weight:800;color:#e0f2fe}
+#loading.on{display:flex}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TITLE SCREEN -->
+  <section id="scr-title" class="scr on">
+    <canvas id="title-cv"></canvas>
+    <div class="t-top">
+      <button id="b-rank-pill" class="rank-pill" aria-label="Director Rank">🛰️ Orbit Intern</button>
+      <div class="t-icons">
+        <button id="b-help-t" class="ibtn" aria-label="Manual">?</button>
+        <button id="b-set-t" class="ibtn" aria-label="Settings">⚙</button>
+        <button id="b-mute" class="ibtn" aria-label="Sound">🔊</button>
+      </div>
+    </div>
+    <div class="t-hero">
+      <h1>KESSLER</h1>
+      <p id="t-sub">Orbital debris clean-up</p>
+      <div id="t-stats" class="t-stats"></div>
+    </div>
+    <div class="t-cta">
+      <button id="b-play" class="btn-pri">▶ Play Missions</button>
+      <button id="b-daily" class="btn-sec">
+        <span id="b-daily-main" class="bs-main">Daily Puzzle</span>
+        <span id="b-daily-sub" class="bs-sub"></span>
+      </button>
+      <div class="row2">
+        <button id="b-album" class="btn-ghost">🎖️ Patches</button>
+        <button id="b-ach" class="btn-ghost">🏆 Trophies</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY INTRO SCREEN -->
+  <section id="scr-intro" class="scr">
+    <div class="intro-top">
+      <div class="dots">
+        <span class="dot on" data-step="0"></span>
+        <span class="dot" data-step="1"></span>
+        <span class="dot" data-step="2"></span>
+      </div>
+      <button id="b-intro-skip" class="btn-ghost">Skip</button>
+    </div>
+    <div class="intro-card">
+      <canvas id="intro-cv"></canvas>
+      <div id="intro-k" class="intro-k"></div>
+      <h2 id="intro-t" class="intro-t"></h2>
+      <p id="intro-p" class="intro-p"></p>
+      <div id="intro-name-wrap" class="intro-name" style="display:none">
+        <label id="lbl-intro-name" for="intro-name">DIRECTOR CALLSIGN</label>
+        <input id="intro-name" type="text" maxlength="16" placeholder="Director" autocomplete="off">
+      </div>
+    </div>
+    <div class="intro-nav">
+      <button id="b-intro-prev" class="btn-ghost">Back</button>
+      <button id="b-intro-next" class="btn-pri">Next →</button>
+    </div>
+  </section>
+
+  <!-- MISSIONS SCREEN -->
+  <section id="scr-levels" class="scr">
+    <div class="hdr">
+      <button id="b-lvl-back" class="ibtn" aria-label="Back">←</button>
+      <h2 id="h-missions">MISSIONS</h2>
+      <div id="lvl-stars" class="hdr-meta">★ 0/45</div>
+    </div>
+    <div class="scroll">
+      <button id="b-daily2" class="daily-card">
+        <div class="dc-l">
+          <span id="dc-title" class="dc-t">Daily Puzzle</span>
+          <span id="dc-sub" class="dc-s"></span>
+        </div>
+        <span id="dc-badge" class="hdr-meta">→</span>
+      </button>
+      <div id="lvl-grid" class="lvl-grid"></div>
+    </div>
+  </section>
+
+  <!-- PATCH ALBUM SCREEN -->
+  <section id="scr-album" class="scr">
+    <div class="hdr">
+      <button id="b-alb-back" class="ibtn" aria-label="Back">←</button>
+      <h2 id="h-patches">PATCH ALBUM</h2>
+      <div id="alb-cnt" class="hdr-meta">0/15</div>
+    </div>
+    <div class="scroll">
+      <div id="alb-grid" class="alb-grid"></div>
+    </div>
+  </section>
+
+  <!-- TROPHIES & RANK SCREEN -->
+  <section id="scr-ach" class="scr">
+    <div class="hdr">
+      <button id="b-ach-back" class="ibtn" aria-label="Back">←</button>
+      <h2 id="h-trophies">TROPHIES</h2>
+      <div id="ach-cnt" class="hdr-meta">0/15</div>
+    </div>
+    <div class="scroll">
+      <div id="ach-rank-card" class="rank-card">
+        <div class="rank-top">
+          <div id="rk-ico" class="rank-ico">🛰️</div>
+          <div>
+            <div id="rk-title" class="rank-title">Orbit Intern</div>
+            <div id="rk-sub" class="rank-sub"></div>
+          </div>
+        </div>
+        <div class="xp-bar"><div id="rk-fill" class="xp-fill" style="width:0%"></div></div>
+        <div id="rk-next" class="rank-sub"></div>
+      </div>
+      <div id="ach-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </section>
+
+  <!-- GAME SCREEN -->
+  <section id="scr-game" class="scr">
+    <div class="hud">
+      <div class="hud-l">
+        <button id="b-g-back" class="hbtn" aria-label="Missions">←</button>
+        <div class="hud-t">
+          <div id="g-lvl" class="hud-lvl">Mission 1</div>
+          <div id="g-turn" class="hud-turn">Turn 1/6</div>
+        </div>
+      </div>
+      <div class="hud-r">
+        <button id="g-hint" class="hbtn" aria-label="Hint">💡</button>
+        <button id="g-help" class="hbtn" aria-label="Manual">?</button>
+        <button id="g-mute" class="hbtn" aria-label="Sound">🔊</button>
+        <button id="b-g-rst" class="hbtn" aria-label="Restart">↻</button>
+      </div>
+    </div>
+    <div class="strip">
+      <div id="g-goal" class="goal-txt">Clear debris</div>
+      <div class="chips">
+        <span id="ch-fuel" class="chip">FUEL 5</span>
+        <span id="ch-laser" class="chip teal" style="display:none">LASER 0</span>
+        <span id="ch-sail" class="chip pink" style="display:none">SAIL 0</span>
+      </div>
+    </div>
+    <div class="board">
+      <canvas id="cv"></canvas>
+      <div id="banner"></div>
+      <div id="tip">
+        <div id="tip-txt"></div>
+        <div id="tip-sub" class="tip-sub"></div>
+      </div>
+    </div>
+    <div id="g-info">Tap a craft to select.</div>
+    <div class="actions">
+      <div id="act-tools" class="act-tools">
+        <button id="b-laser" class="abtn laser">⚡ LASER</button>
+        <button id="b-sail" class="abtn sail">⛵ SAIL</button>
+      </div>
+      <div class="act-row">
+        <button id="b-down" class="abtn">▼ LOWER</button>
+        <button id="b-up" class="abtn">▲ RAISE</button>
+        <button id="b-dump" class="abtn dump">🔥 DEORBIT</button>
+      </div>
+      <div class="act-row2">
+        <button id="b-undo" class="abtn undo">↶ UNDO</button>
+        <button id="b-end" class="abtn end">⏭ END TURN</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIELD MANUAL MODAL -->
+  <div id="md-help" class="md-back" role="dialog" aria-modal="true">
+    <div class="md-card">
+      <div id="help-k" class="md-k">ORBITAL HANDBOOK</div>
+      <h3 id="help-t" class="md-h">How to Play</h3>
+      <div id="help-rules" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="md-acts">
+        <button id="b-help-intro" class="btn-ghost">Play Story Intro</button>
+        <button id="b-help-close" class="btn-pri">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS & CLOUD SAVE MODAL -->
+  <div id="md-settings" class="md-back" role="dialog" aria-modal="true">
+    <div class="md-card">
+      <h3 id="set-t" class="md-h">Settings &amp; Save</h3>
+
+      <div class="set-sec">
+        <div id="lbl-set-name" class="set-lbl">DIRECTOR NAME</div>
+        <div class="set-row">
+          <input id="set-name" class="set-in" type="text" maxlength="16" placeholder="Director" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="set-sec">
+        <div id="lbl-set-lang" class="set-lbl">LANGUAGE</div>
+        <div class="lang-row">
+          <button class="lbtn" data-lang="en">English</button>
+          <button class="lbtn" data-lang="es">Español</button>
+          <button class="lbtn" data-lang="ja">日本語</button>
+        </div>
+      </div>
+
+      <div class="set-sec">
+        <div id="lbl-set-audio" class="set-lbl">AUDIO &amp; FEEL</div>
+        <div class="sl-row">
+          <button id="b-mus-tog" class="tog-chip on">Music</button>
+          <input id="sl-mus" type="range" min="0" max="100" value="55" aria-label="Music volume">
+        </div>
+        <div class="sl-row">
+          <button id="b-sfx-tog" class="tog-chip on">SFX</button>
+          <input id="sl-sfx" type="range" min="0" max="100" value="85" aria-label="SFX volume">
+        </div>
+        <button id="b-hap" class="tog-chip on">Haptics: ON</button>
+      </div>
+
+      <div class="set-sec">
+        <div id="lbl-set-help" class="set-lbl">STORY &amp; MANUAL</div>
+        <div class="row2">
+          <button id="b-set-intro" class="btn-ghost">Story Intro</button>
+          <button id="b-set-manual" class="btn-ghost">Field Manual</button>
+        </div>
+      </div>
+
+      <div class="set-sec">
+        <div id="lbl-set-cloud" class="set-lbl">SAVE &amp; CLOUD SYNC</div>
+        <div id="set-provs" class="prov-row"></div>
+        <div id="set-save-stat" style="font-size:12px;color:#94a3b8;font-weight:600">Auto-save active</div>
+        <textarea id="set-sync-ta" class="sync-ta" placeholder="Tap Copy Code for a KL2-... backup, or paste one here to load."></textarea>
+        <div class="row2">
+          <button id="b-save-now" class="btn-ghost">Save Now</button>
+          <button id="b-copy-code" class="btn-ghost">Copy Code</button>
+        </div>
+        <div class="row2">
+          <button id="b-load-code" class="btn-ghost">Load Code</button>
+          <button id="b-backup" class="btn-ghost">Backup .json</button>
+        </div>
+        <div class="row2">
+          <button id="b-restore" class="btn-ghost">Restore .json</button>
+          <button id="b-reset" class="btn-ghost btn-danger">Reset Progress</button>
+        </div>
+        <input id="set-file" type="file" accept=".json,application/json" style="display:none">
+      </div>
+
+      <button id="b-set-done" class="btn-pri">Done</button>
+    </div>
+  </div>
+
+  <!-- GENERIC WIN / LOSE / FACT MODAL -->
+  <div id="modal" class="md-back" role="dialog" aria-modal="true">
+    <div class="md-card">
+      <div id="m-kicker" class="md-k"></div>
+      <h3 id="m-title" class="md-h"></h3>
+      <div id="m-stars" class="md-stars"></div>
+      <p id="m-body" class="md-p"></p>
+      <div id="m-extra" class="md-extra"></div>
+      <div id="m-acts" class="md-acts"></div>
+    </div>
+  </div>
+
+  <!-- OVERLAYS -->
+  <div id="ach-toast">
+    <div id="at-ico" class="at-ico">🏆</div>
+    <div>
+      <div id="at-k" class="at-k">TROPHY UNLOCKED</div>
+      <div id="at-n" class="at-n">First Catch</div>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <div id="loading">
+    <div>🛰️</div>
+    <div id="load-txt">Plotting today's orbits…</div>
+  </div>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+/*LOGIC_START*/
+/* ===== KESSLER pure game logic (no DOM). Runs in browser and Node. ===== */
+var KL = (function () {
+  'use strict';
+  var N = 12;                 // slots per ring (clock positions)
+  var SPEED = [3, 2, 1, 0];   // slots advanced per turn, inner -> outer
+  var MAXBOOM = 24;           // cascade safety cap
+  var TY = { T: 'tug', S: 'sat', H: 'sta', D: 'deb', E: 'deb' };
+
+  function parse(str) {
+    return str.trim().split(/\s+/).map(function (tok) {
+      var m = /^([TSHDE])(\d)(?:\/(\d))?:(\d+)$/.exec(tok);
+      if (!m) throw new Error('bad token ' + tok);
+      return { t: TY[m[1]], r: +m[2], s: (+m[4]) % N, c: 0, e: m[3] != null ? +m[3] : -1, g: 0 };
+    });
+  }
+
+  function init(def) {
+    var s = {
+      rings: def.rings, fuel: def.fuel, fuel0: def.fuel, laser: def.laser || 0, sail: def.sail || 0,
+      cap: def.cap || 3, turn: 1, maxTurns: def.turns, goal: def.goal || 'clear',
+      ap: false, status: 'play', reason: '', burned: 0, nid: 1, wonAt: 0, objs: [], ev: [], lost: []
+    };
+    parse(def.objs).forEach(function (o) { o.id = s.nid++; s.objs.push(o); });
+    return s;
+  }
+
+  function clone(s) {
+    var objs = new Array(s.objs.length);
+    for (var i = 0; i < objs.length; i++) { var o = s.objs[i]; objs[i] = { id: o.id, t: o.t, r: o.r, s: o.s, c: o.c, e: o.e, g: o.g }; }
+    return {
+      rings: s.rings, fuel: s.fuel, fuel0: s.fuel0, laser: s.laser, sail: s.sail, cap: s.cap, turn: s.turn,
+      maxTurns: s.maxTurns, goal: s.goal, ap: s.ap, status: s.status, reason: s.reason, burned: s.burned,
+      nid: s.nid, wonAt: s.wonAt, objs: objs, ev: [], lost: []
+    };
+  }
+
+  function byId(s, id) { for (var i = 0; i < s.objs.length; i++) if (s.objs[i].id === id) return s.objs[i]; return null; }
+  function rm(s, o) { var i = s.objs.indexOf(o); if (i >= 0) s.objs.splice(i, 1); }
+  function at(s, r, sl) { return s.objs.filter(function (o) { return o.r === r && o.s === sl; }); }
+  function debrisLeft(s) { var n = 0; s.objs.forEach(function (o) { if (o.t === 'deb') n++; }); return n; }
+  function costOf(o) { return o.t === 'sta' ? 2 : 1; }
+
+  // A tug on the same clock position (radial line) but a different ring can fire tools at debris.
+  function shooter(s, d) {
+    for (var i = 0; i < s.objs.length; i++) { var o = s.objs[i]; if (o.t === 'tug' && o.s === d.s && o.r !== d.r) return o; }
+    return null;
+  }
+
+  function legal(s) {
+    var out = [];
+    if (s.status !== 'play' || s.ap) return out;
+    s.objs.forEach(function (o) {
+      if (o.t === 'deb') {
+        if (shooter(s, o)) {
+          if (s.laser > 0) out.push({ k: 'laser', id: o.id });
+          if (s.sail > 0 && !o.g) out.push({ k: 'sail', id: o.id });
+        }
+        return;
+      }
+      if (s.fuel < costOf(o)) return;
+      if (o.r < s.rings - 1) out.push({ k: 'up', id: o.id });
+      if (o.r > 0) out.push({ k: 'down', id: o.id });
+      else if (o.t === 'tug' && o.c > 0) out.push({ k: 'dump', id: o.id });
+    });
+    return out;
+  }
+
+  // tug captures debris sharing its slot (if it has room)
+  function grab(s, d) {
+    s.objs.filter(function (o) { return o.t === 'tug'; }).forEach(function (t) {
+      at(s, t.r, t.s).forEach(function (o) {
+        if (o.t === 'deb' && t.c < s.cap) { rm(s, o); t.c++; s.ev.push({ k: 'cap', tug: t.id, id: o.id, r: o.r, s: o.s, d: d }); }
+      });
+    });
+  }
+
+  function act(s0, a) {
+    var s = clone(s0), o = byId(s, a.id);
+    s.ap = true;
+    if (a.k === 'up' || a.k === 'down') {
+      s.fuel -= costOf(o);
+      var fr = o.r; o.r += a.k === 'up' ? 1 : -1;
+      s.ev.push({ k: 'mv', id: o.id, fr: fr, to: o.r });
+    } else if (a.k === 'dump') {
+      s.fuel -= 1; s.ev.push({ k: 'dump', id: o.id, n: o.c }); s.burned += o.c; o.c = 0;
+    } else if (a.k === 'laser') {
+      var t = shooter(s, o); s.laser--;
+      s.ev.push({ k: 'laser', from: t.id, id: o.id, fr: o.r });
+      o.r--; o.e = -1;
+      if (o.r < 0) { rm(s, o); s.burned++; s.ev.push({ k: 'burn', id: o.id }); }
+    } else if (a.k === 'sail') {
+      s.sail--; o.g = 1; o.e = -1; s.ev.push({ k: 'sail', id: o.id });
+    }
+    grab(s, 0);
+    finish(s, false);
+    return s;
+  }
+
+  function resolve(s) {
+    var q = [], booms = 0, seen = {};
+    s.objs.forEach(function (o) {
+      var k = o.r * N + o.s;
+      if (seen[k]) { if (seen[k] === 1) q.push({ r: o.r, s: o.s, d: 0 }); seen[k]++; } else seen[k] = 1;
+    });
+    while (q.length) {
+      var c = q.shift();
+      var g = at(s, c.r, c.s);
+      if (g.length < 2) continue;
+      g.forEach(function (t) {
+        if (t.t !== 'tug') return;
+        g.forEach(function (d) {
+          if (d.t === 'deb' && s.objs.indexOf(d) >= 0 && t.c < s.cap) { rm(s, d); t.c++; s.ev.push({ k: 'cap', tug: t.id, id: d.id, r: c.r, s: c.s, d: c.d }); }
+        });
+      });
+      var rest = at(s, c.r, c.s);
+      if (rest.length < 2) continue;
+      booms++;
+      s.ev.push({ k: 'boom', r: c.r, s: c.s, d: c.d, ids: rest.map(function (o) { return o.id; }) });
+      rest.forEach(function (o) { rm(s, o); if (o.t !== 'deb') s.lost.push(o.t); });
+      if (booms > MAXBOOM) continue;
+      [-1, 1].forEach(function (ds) {
+        var f = { id: s.nid++, t: 'deb', r: c.r, s: (c.s + ds + N) % N, c: 0, e: -1, g: 0 };
+        s.objs.push(f);
+        s.ev.push({ k: 'frag', id: f.id, r: c.r, fs: c.s, s: f.s, d: c.d });
+        q.push({ r: c.r, s: f.s, d: c.d + 1 });
+      });
+    }
+  }
+
+  function finish(s, eot) {
+    if (s.lost.length) {
+      s.status = 'lost';
+      s.reason = s.lost.indexOf('sta') >= 0 ? 'The space station was hit!' : s.lost.indexOf('sat') >= 0 ? 'A satellite was destroyed!' : 'Your tug was destroyed!';
+      return;
+    }
+    if (s.goal === 'clear' && debrisLeft(s) === 0) { s.status = 'won'; s.wonAt = s.turn; return; }
+    if (!eot) return;
+    if (s.turn >= s.maxTurns) {
+      if (s.goal === 'survive') { s.status = 'won'; s.wonAt = s.turn; }
+      else { s.status = 'lost'; s.reason = 'Out of turns - debris remains.'; }
+      return;
+    }
+    s.turn++; s.ap = false;
+  }
+
+  function endTurn(s0) {
+    var s = clone(s0);
+    s.objs.slice().forEach(function (o) {           // 1. drag sails pull debris down a ring
+      if (o.t === 'deb' && o.g) { o.r--; if (o.r < 0) { rm(s, o); s.burned++; s.ev.push({ k: 'burn', id: o.id }); } }
+    });
+    s.objs.forEach(function (o) {                    // 2. eccentric debris swaps altitude
+      if (o.e >= 0) { var t = o.r; o.r = o.e; o.e = t; }
+    });
+    s.objs.forEach(function (o) { o.s = (o.s + SPEED[o.r]) % N; });   // 3. orbit (inner = faster)
+    resolve(s);                                      // 4. captures, collisions, cascades
+    finish(s, true);
+    return s;
+  }
+
+  // Next-turn forecast if the player ends the turn now
+  function forecast(s) {
+    var p = endTurn(s), pos = {}, booms = [], caps = [];
+    p.objs.forEach(function (o) { pos[o.id] = { r: o.r, s: o.s }; });
+    p.ev.forEach(function (e) {
+      if (e.k === 'boom') booms.push(e);
+      if (e.k === 'cap') caps.push(e);
+    });
+    return { pos: pos, booms: booms, caps: caps, state: p };
+  }
+
+  function key(s) { return s.fuel + '|' + pkey(s); }
+  function pkey(s) {
+    var a = new Array(s.objs.length);
+    for (var i = 0; i < a.length; i++) { var o = s.objs[i]; a[i] = o.t[0] + o.r + o.s + '.' + o.c + o.e + o.g; }
+    return s.laser + '|' + s.sail + '|' + a.sort().join(',');
+  }
+
+  // BFS over turns. Returns min turns (clear) / min fuel (survive) + a solution path.
+  function solve(def, opt) {
+    opt = opt || {};
+    var limit = opt.limit || 5e6, nodes = 0;
+    var s0 = def.objs ? init(def) : def;
+    var layer = [s0], wins = [];
+    for (var t = s0.turn; t <= s0.maxTurns; t++) {
+      var next = new Map();
+      for (var i = 0; i < layer.length; i++) {
+        var s = layer[i], acts = [null].concat(legal(s));
+        for (var j = 0; j < acts.length; j++) {
+          var a = acts[j], s1 = a ? act(s, a) : s;
+          if (++nodes > limit) return { ok: false, reason: 'limit', nodes: nodes };
+          if (s1.status === 'won') { wins.push({ st: s1, par: s, a: a, eot: false }); continue; }
+          var s2 = endTurn(s1);
+          if (s2.status === 'won') { wins.push({ st: s2, par: s, a: a, eot: true }); continue; }
+          if (s2.status !== 'play') continue;
+          var k = pkey(s2), old = next.get(k);
+          if (!old || old.fuel < s2.fuel) { s2._p = s; s2._a = a; next.set(k, s2); }
+        }
+      }
+      if (wins.length) {
+        var best = wins[0];
+        wins.forEach(function (w) { if (w.st.fuel > best.st.fuel) best = w; });
+        var path = [{ a: best.a, eot: best.eot }], cur = best.par;
+        while (cur._p) { path.unshift({ a: cur._a, eot: true }); cur = cur._p; }
+        return { ok: true, turns: t, fuelUsed: s0.fuel - best.st.fuel, path: path, nodes: nodes, nwins: wins.length };
+      }
+      layer = Array.from(next.values());
+      if (!layer.length) break;
+    }
+    return { ok: false, reason: 'unsolvable', nodes: nodes };
+  }
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function randomDef(rng) {
+    var ri = function (n) { return Math.floor(rng() * n); };
+    var rings = rng() < 0.5 ? 3 : 4, used = {}, toks = [];
+    var place = function (ch, r, extra) {
+      for (var tries = 0; tries < 50; tries++) {
+        var sl = ri(N), k = r * N + sl;
+        if (!used[k]) { used[k] = 1; toks.push(ch + r + (extra != null ? '/' + extra : '') + ':' + sl); return; }
+      }
+    };
+    var tugs = rng() < 0.25 ? 2 : 1, sats = 1 + ri(2), debs = 2 + ri(3), i;
+    for (i = 0; i < tugs; i++) place('T', ri(rings));
+    for (i = 0; i < sats; i++) place(rng() < 0.15 ? 'H' : 'S', ri(rings));
+    for (i = 0; i < debs; i++) {
+      if (rng() < 0.35) { var r = ri(rings - 1); place('E', r, r + 1); }
+      else place('D', ri(rings));
+    }
+    return { rings: rings, fuel: 5, turns: 8, cap: 2 + ri(2), laser: rng() < 0.35 ? 1 : 0, sail: rng() < 0.3 ? 1 : 0, objs: toks.join(' '), goal: 'clear' };
+  }
+
+  // Daily puzzle: deterministic from YYYYMMDD; only accepted if the solver proves it solvable.
+  function daily(ymd, limit) {
+    for (var k = 0; k < 60; k++) {
+      var rng = mulberry32((ymd * 7919 + k * 104729) | 0);
+      var def = randomDef(rng);
+      var s0 = init(def);
+      if (forecast(s0).booms.length > 1) continue;          // avoid unfair opening cascades
+      var r = solve(def, { limit: limit || 12000 });
+      if (!r.ok || r.turns < 4) continue;
+      // reject if pure waiting already wins
+      var w = s0; while (w.status === 'play') w = endTurn(w);
+      if (w.status === 'won') continue;
+      def.fuel = Math.min(def.fuel, r.fuelUsed + 2);
+      def.turns = r.turns + 3;
+      def.par = r.turns; def.seedTry = k;
+      return def;
+    }
+    return { rings: 3, fuel: 4, turns: 8, cap: 3, objs: 'T0:0 D1:4 D2:8 S1:9', goal: 'clear', par: 4 };
+  }
+
+  return {
+    N: N, SPEED: SPEED, init: init, clone: clone, legal: legal, act: act, endTurn: endTurn, forecast: forecast,
+    solve: solve, key: key, byId: byId, shooter: shooter, costOf: costOf, debrisLeft: debrisLeft,
+    mulberry32: mulberry32, daily: daily, randomDef: randomDef, parse: parse, LEVELS: null
+  };
+})();
+
+
+/* ----- Handcrafted missions (objs: T=tug S=satellite H=station D=debris E=eccentric debris  ring:slot, E lo/hi) ----- */
+KL.LEVELS = [
+{ name: 'First Catch', short: 'FIRST CATCH', icon: 'tug', hue: 140, rings: 2, fuel: 2, turns: 3, cap: 3, objs: 'T0:0 D1:0', par: 1,
+  tut: [{ t: 'This is your TUG. Tap it to select.', at: 'o1', on: 'sel1' }, { t: 'Debris sits right above. ▲ RAISE into its slot – moving into debris grabs it instantly!', at: 'b-up', on: 'up' }],
+  fact: { title: 'Space Junk', text: 'About 40,000 objects in orbit are big enough to track, and ESA estimates over a million pieces larger than 1 cm. Moving at 7–8 km/s, even a 1 cm fleck can disable a satellite.' } },
+{ name: 'Phasing', short: 'PHASING', icon: 'orbit', hue: 200, rings: 2, fuel: 2, turns: 5, cap: 3, objs: 'T0:0 D1:2', par: 3,
+  tut: [{ t: 'Lower orbits are FASTER. Your tug moves 3 slots per turn, the debris only 2.', at: 'o1', on: 'tap' }, { t: 'Faded ghosts + dotted trails show where everything will be next turn.', at: 'o2', on: 'tap' }, { t: 'Not lined up yet – press END TURN and let the orbits move.', at: 'b-end', on: 'end' }, { t: 'Catch up, then ▲ RAISE when the tug sits right under the debris – moving into debris grabs it instantly.', at: 'o1', on: 'up', turn: 2 }],
+  fact: { title: 'Kepler\'s Racetrack', text: 'Lower orbits are faster: the ISS (~400 km) laps Earth every ~92 minutes, while geostationary satellites (35,786 km) take a whole day. To catch a target, spacecraft drop into a lower “phasing” orbit, then climb back up.' } },
+{ name: 'Conjunction Alert', short: 'DODGE', icon: 'dodge', hue: 180, rings: 3, fuel: 3, turns: 5, cap: 3, objs: 'S1:0 E2/1:0 T0:9', par: 3,
+  tut: [{ t: 'Pink debris is ECCENTRIC: it swings between two orbits every turn.', at: 'o2', on: 'tap' }, { t: '⚠ Red warning = collision if you end the turn now!', at: 'warn', on: 'tap' }, { t: 'Select the satellite and ▲ or ▼ to dodge.', at: 'o1', on: 'move' }, { t: 'Now park the tug where the debris will land – tugs grab anything that flies into them.', at: 'o3', on: 'tap', turn: 2 }],
+  fact: { title: 'Conjunction Alerts', text: 'Tracking networks warn operators when two objects may pass dangerously close – a “conjunction”. Satellites then fire thrusters to dodge. Starlink alone reports thousands of avoidance manoeuvres every six months.' } },
+{ name: 'Iridium–Cosmos 2009', short: 'IRIDIUM 33', icon: 'boom', hue: 20, rings: 3, fuel: 2, turns: 5, cap: 3, objs: 'D1:0 E2/1:1 S1:11 T0:10', par: 3,
+  tut: [{ t: 'Debris hitting debris makes MORE debris: fragments fly into both neighbouring slots.', at: 'o1', on: 'tap' }, { t: 'In a few turns these two meet right next to your satellite. Watch the forecast!', at: 'o3', on: 'tap' }, { t: 'One tug can grab both – if it is in the right place at the right time.', at: 'o4', on: 'tap', turn: 2 }],
+  fact: { title: 'Iridium 33 × Cosmos 2251', text: 'On 10 February 2009 the working Iridium 33 and the dead Russian Cosmos 2251 collided at about 11.7 km/s over Siberia – the first accidental crash between two satellites. It created more than 2,000 trackable fragments.' } },
+{ name: 'ClearSpace-1', short: 'CLEARSPACE-1', icon: 'claw', hue: 260, rings: 3, fuel: 6, turns: 8, cap: 1, objs: 'T1:0 D2:0 D1:2 S2:3', par: 6,
+  tut: [{ t: 'This tug holds only ONE piece – see the hold dots under it.', at: 'o1', on: 'tap' }, { t: 'When full, drop to the lowest orbit and press ▼ DEORBIT to burn the cargo up in the atmosphere.', at: 'earth', on: 'dump' }],
+  fact: { title: 'ClearSpace-1', text: 'ESA\'s ClearSpace-1 mission plans to grab a defunct satellite with robotic arms and drag it down to burn up in the atmosphere – the first removal of an uncooperative piece of space junk.' } },
+{ name: 'Envisat Tag-Team', short: 'ENVISAT', icon: 'sat', hue: 300, rings: 3, fuel: 6, turns: 8, cap: 2, objs: 'T0:0 T2:8 D1:4 D2:3 E1/0:8 S1:11', par: 6,
+  tut: [{ t: 'Two tugs! Still only one burn per turn – choose wisely.', at: 'o2', on: 'tap' }],
+  fact: { title: 'Envisat', text: 'ESA\'s 8-tonne Envisat went silent in 2012 and still circles at about 770 km. That is too high for air drag to clear it soon, which makes it a top candidate for active removal.' } },
+{ name: 'ISS Avoidance Burn', short: 'ISS BURN', icon: 'station', hue: 45, rings: 3, fuel: 5, turns: 5, cap: 3, goal: 'survive', objs: 'H1:0 E2/1:1 E0/1:0 S2:2', par: 4,
+  tut: [{ t: 'The space station is heavy: each burn costs 2 fuel.', at: 'o1', on: 'tap' }, { t: 'No tug this time. Keep everyone safe for 5 turns. ★★★ = least fuel.', at: 'g-turn', on: 'tap' }],
+  fact: { title: 'ISS Dodges', text: 'The International Space Station has performed dozens of debris-avoidance manoeuvres since 1999, usually by firing the engines of a docked cargo ship. When warnings come too late, the crew shelters in their return capsules.' } },
+{ name: 'Graveyard Orbit', short: 'GRAVEYARD', icon: 'geo', hue: 35, rings: 4, fuel: 6, turns: 8, cap: 3, objs: 'T2:0 D3:0 D3:5 S3:7 D1:9', par: 6,
+  tut: [{ t: 'The outer ring is GEOSTATIONARY: objects there don\'t move at all.', at: 'o2', on: 'tap' }],
+  fact: { title: 'Graveyard Orbit', text: 'Retiring geostationary satellites spend their last fuel climbing about 300 km higher into a “graveyard orbit”, keeping the valuable GEO belt at 35,786 km free for new satellites.' } },
+{ name: 'Laser Broom', short: 'LASER BROOM', icon: 'laser', hue: 350, rings: 3, fuel: 4, turns: 8, cap: 3, laser: 2, objs: 'T1:0 D2:3 D0:10 D2:6 S1:5', par: 6,
+  tut: [{ t: 'New tool: LASER. It fires along the tug\'s clock spoke (red dotted line).', at: 'o1', on: 'tap' }, { t: 'Select debris on that spoke and press LASER to knock it down one orbit. From the lowest orbit it burns up!', at: 'b-laser', on: 'tap' }],
+  fact: { title: 'Laser Broom', text: 'Researchers have studied ground- and space-based lasers that heat one side of small debris so it pushes itself, lowering its orbit until the atmosphere finishes the job. No laser broom has been built yet.' } },
+{ name: 'Drag Sail', short: 'DRAG SAIL', icon: 'sail', hue: 190, rings: 3, fuel: 4, turns: 8, cap: 3, sail: 2, objs: 'T2:0 D1:0 D1:3 D2:8 S1:7', par: 6,
+  tut: [{ t: 'New tool: DRAG SAIL. Attach it to debris on a tug\'s spoke – it sinks one orbit per turn until it burns up.', at: 'b-sail', on: 'tap' }],
+  fact: { title: 'Drag Sails', text: 'A drag sail is a thin sheet that unfolds from a dead satellite to catch the faint upper atmosphere. The extra drag can bring it down in months or a few years instead of decades.' } },
+{ name: 'RemoveDEBRIS', short: 'REMOVEDEBRIS', icon: 'net', hue: 120, rings: 4, fuel: 4, turns: 7, cap: 2, laser: 1, sail: 1, objs: 'T1:0 T3:1 D2:3 D3:0 E1/2:7 D0:10 S2:2 S1:11', par: 5,
+  fact: { title: 'RemoveDEBRIS', text: 'In 2018 the UK-led RemoveDEBRIS mission tested junk-catching in orbit: it netted a small target satellite, fired a harpoon into a test panel, and carried a drag sail to speed up its own re-entry.' } },
+{ name: 'ELSA-d Docking', short: 'ELSA-d', icon: 'magnet', hue: 330, rings: 3, fuel: 5, turns: 8, cap: 3, objs: 'T0:0 E2/1:0 E1/0:10 E2/1:11 S2:9', par: 6,
+  tut: [{ t: 'Three swingers. Don\'t chase them – wait where they will land.', at: 'o1', on: 'tap' }],
+  fact: { title: 'ELSA-d', text: 'In 2021 Astroscale\'s ELSA-d showed a servicer spacecraft releasing and magnetically re-capturing a client satellite fitted with a docking plate – a key step toward towing junk out of orbit.' } },
+{ name: 'Fengyun-1C Cloud', short: 'FENGYUN-1C', icon: 'frags', hue: 10, rings: 3, fuel: 4, turns: 9, cap: 2, laser: 1, sail: 1, objs: 'T1:0 H2:1 S0:3 D0:10 D1:3 E2/1:7 D2:6', par: 7,
+  fact: { title: 'Fengyun-1C', text: 'In 2007 a missile test destroyed China\'s Fengyun-1C weather satellite, creating more than 3,000 trackable fragments – the largest debris-creating event ever recorded. Many pieces will orbit for decades.' } },
+{ name: 'Solar Storm', short: 'SOLAR STORM', icon: 'air', hue: 55, rings: 3, fuel: 4, turns: 6, cap: 3, goal: 'survive', objs: 'H0:0 S1:6 S2:3 E2/1:4 E1/0:1 E2/1:6 T1:0', par: 3,
+  fact: { title: 'Thin Air', text: 'Air drag cleans low orbits: near 400 km junk falls within a few years, but at 800 km it can linger for decades to centuries. In February 2022 a geomagnetic storm thickened the upper air and dragged down about 38 new Starlink satellites.' } },
+{ name: 'Kessler Syndrome', short: 'KESSLER 1978', icon: 'k', hue: 275, rings: 4, fuel: 6, turns: 10, cap: 2, laser: 1, sail: 1, objs: 'T0:0 T2:9 H1:2 S3:8 S2:5 D1:9 D3:11 E2/1:2 E3/2:9 D0:1', par: 8,
+  tut: [{ t: 'Final exam: every tool, every orbit. Use ↶ UNDO freely – it\'s a puzzle!', at: 'b-undo', on: 'tap' }],
+  fact: { title: 'Kessler Syndrome', text: 'In 1978 NASA scientist Donald J. Kessler warned that collisions could create debris that causes more collisions – a self-sustaining cascade now called the Kessler syndrome. Cleaning up big derelicts is how we prevent it.' } }
+];
+/*LOGIC_END*/
+
+/* ===================================================================== I18N, RANKS & ACHIEVEMENTS */
+var DAILY_UNLOCK = 5;
+
+var ACH = [
+  { id: 'first_clear', icon: '🛰️', cat: 'orbit' },
+  { id: 'star3_1', icon: '⭐', cat: 'skill' },
+  { id: 'star3_5', icon: '🌟', cat: 'skill' },
+  { id: 'star3_all', icon: '👑', cat: 'mastery' },
+  { id: 'no_undo', icon: '🎯', cat: 'skill' },
+  { id: 'burn_5', icon: '🔥', cat: 'orbit' },
+  { id: 'use_laser', icon: '🔴', cat: 'tools' },
+  { id: 'use_sail', icon: '⛵', cat: 'tools' },
+  { id: 'clear_iss', icon: '🛸', cat: 'orbit' },
+  { id: 'clear_geo', icon: '📡', cat: 'orbit' },
+  { id: 'clear_all', icon: '🏆', cat: 'mastery' },
+  { id: 'daily_unlock', icon: '🔓', cat: 'daily' },
+  { id: 'daily_win', icon: '🗓️', cat: 'daily' },
+  { id: 'streak_3', icon: '🔥', cat: 'daily' },
+  { id: 'patches_10', icon: '🎖️', cat: 'mastery' }
+];
+
+var RANKS = [
+  { min: 0, icon: '🛰️', key: 'rank_0' },
+  { min: 8, icon: '📡', key: 'rank_1' },
+  { min: 20, icon: '🧲', key: 'rank_2' },
+  { min: 36, icon: '🎖️', key: 'rank_3' },
+  { min: 52, icon: '🌍', key: 'rank_4' },
+  { min: 70, icon: '⭐', key: 'rank_5' }
+];
+
+var I18N = {
+  en: {
+    app_sub: 'Orbital debris clean-up',
+    play_missions: '▶ Play Missions',
+    daily_puzzle: 'Daily Puzzle',
+    patches_btn: 'Patches',
+    trophies_btn: 'Trophies',
+    back: 'Back',
+    sound: 'Sound',
+    missions_h1: 'MISSIONS',
+    patches_h1: 'PATCH ALBUM',
+    trophies_h1: 'TROPHIES',
+    plotting_orbits: 'Plotting today\'s orbits…',
+    daily_lock_title: 'Daily Puzzle 🔒 {done}/{req}',
+    daily_lock_sub: 'Clear {req} missions to unlock ({done}/{req})',
+    daily_lock_toast: 'Clear {req} missions to unlock Daily Puzzle ({done}/{req})',
+    daily_sub_open: '#{num} · new orbits every day',
+    daily_sub_done: '#{num} · {turns} turns {stars}',
+    streak_line: '🔥 Streak {streak}  ·  ',
+    missions_cleared_line: '{done}/{total} missions cleared',
+    unlock_daily_toast: '🔓 Daily Puzzle unlocked!',
+    unlock_mission_toast: 'Clear previous mission to unlock',
+    unlock_patch_toast: 'Clear mission {n} to earn this patch',
+    locked_lbl: 'LOCKED',
+    director_default: 'Director',
+
+    intro_skip: 'Skip',
+    intro_back: 'Back',
+    intro_next: 'Next →',
+    intro_start: 'Start Mission 1',
+    intro_done: 'Done',
+    intro_name_lbl: 'DIRECTOR CALLSIGN',
+    intro_name_ph: 'Director',
+    intro_0_k: 'CHAPTER 1 · KEPLER\'S RACETRACK',
+    intro_0_t: 'Lower Orbits Move Faster',
+    intro_0_p: 'Every turn, craft and junk circle counter-clockwise. Inner rings race +3 slots per turn while outer Geostationary orbit holds still!',
+    intro_1_k: 'CHAPTER 2 · THE KESSLER CASCADE',
+    intro_1_t: 'Stop Collisions Before They Spread',
+    intro_1_p: 'When two objects share a slot, they shatter into new debris that hits neighboring slots. Watch ghost trails and red ⚠ crash alerts!',
+    intro_2_k: 'CHAPTER 3 · CLEAR THE SKIES',
+    intro_2_t: 'Command Tugs, Lasers & Sails',
+    intro_2_p: 'Tap any craft, then tap the glowing ▲/▼ orbit arrows (or bottom buttons) to steer. Tugs capture debris on contact — drag it low and burn it!',
+
+    help_kicker: 'ORBITAL HANDBOOK',
+    help_title: 'How to Play',
+    help_btn: 'Manual',
+    help_close: 'Got It',
+    help_replay_tut: 'Play Story Intro',
+    help_r0_t: 'Lower = Faster',
+    help_r0_d: 'Rings advance +3, +2, +1, or 0 (GEO) slots each turn. Drop low to catch up!',
+    help_r1_t: 'One Burn Per Turn',
+    help_r1_d: 'Tap a craft, then tap the ▲/▼ orbit arrows directly on the board (or bottom bar).',
+    help_r2_t: 'Tugs & Deorbit Burn',
+    help_r2_d: 'Moving into debris captures it instantly. When full on the lowest ring, tap 🔥 DEORBIT.',
+    help_r3_t: '⚠ Crash Forecasts',
+    help_r3_d: 'Ghosts preview next turn. Any crash spawns 2 fragments — protect satellites & stations!',
+    help_r4_t: 'Tools & Hints (💡)',
+    help_r4_d: 'Line a tug on debris\'s spoke for LASER or SAIL. Stuck? Tap 💡 for a solver hint or ↶ Undo.',
+
+    goal_clear: 'Clear debris · {n} left',
+    goal_survive: 'Protect everyone · {n} turns',
+    turn_lbl: 'Turn {cur}/{max}',
+    fuel_lbl: 'FUEL',
+    laser_lbl: 'LASER',
+    sail_lbl: 'SAIL',
+    hold_lbl: 'HOLD',
+    btn_undo: 'UNDO',
+    btn_raise: 'RAISE',
+    btn_lower: 'LOWER',
+    btn_deorbit: 'DEORBIT',
+    btn_laser: 'LASER',
+    btn_sail: 'SAIL',
+    btn_end: 'END TURN',
+    all_clear: 'ALL CLEAR',
+    all_safe: 'ALL SAFE',
+    banner_cap: 'CAPTURED!',
+    banner_burn: 'BURNED UP',
+    banner_sail: 'SAIL!',
+    legend_hdr: 'SLOTS/TURN',
+    geo_lbl: 'GEO 0',
+
+    info_warn: '⚠ Collision forecast! Change something before ending turn.',
+    info_cap: '✓ Capture forecast – End Turn to grab it!',
+    info_burn_used: 'Burn used this turn. ⏭ End Turn (or ↶ Undo).',
+    info_tap: 'Tap a craft to select, then tap ▲/▼ arrows on orbits.',
+    info_deb_ecc: 'Eccentric debris – swings between orbits. ',
+    info_deb: 'Debris · ',
+    info_deb_sail: 'Drag sail attached – falling. ',
+    info_deb_laser: 'LASER knocks it down 1 ring. ',
+    info_deb_sail_tool: 'SAIL drops it 1 ring/turn.',
+    info_deb_spoke: 'Line a tug up on the same spoke to use tools.',
+    info_tug: 'Tug · {ring} · {spd} · hold {c}/{cap}',
+    info_tug_deorbit: ' · tap 🔥 to burn cargo',
+    info_sta: 'Space station (2 fuel/burn) · {ring} · {spd}',
+    info_sat: 'Satellite · {ring} · {spd}',
+    ring_lo: 'Low orbit',
+    ring_mlo: 'Mid-low orbit',
+    ring_mo: 'Mid orbit',
+    ring_hi: 'High orbit',
+    ring_geo: 'Geostationary',
+    slot_unit_1: '1 slot/turn',
+    slot_unit_n: '{n} slots/turn',
+
+    err_sel_first: 'Tap a satellite, station or tug first.',
+    err_ap_used: 'One burn per turn. End the turn first.',
+    err_no_charges: 'No {tool} charges left.',
+    err_has_sail: 'That debris already has a sail.',
+    err_sel_deb: 'Select the debris on this tug\'s spoke to fire {tool}.',
+    err_need_spoke: '{tool} needs debris on a tug\'s clock spoke (red line).',
+    err_deb_tools: 'Debris can\'t be steered – use LASER/SAIL from a tug\'s spoke.',
+    err_deb_tug: 'Debris can\'t be steered. Catch it with a tug!',
+    err_no_fuel: 'Not enough fuel.',
+    err_max_ring: 'Already at the highest orbit.',
+    err_min_tug: 'Lowest orbit. Grab debris first, then tap 🔥 to burn it.',
+    err_min_burn: 'Can\'t go lower – it would burn up!',
+    msg_captured: 'Captured! Moving into debris grabs it instantly.',
+
+    hint_wait: '💡 Hint: Hold position — tap ⏭ END TURN to let orbits align.',
+    hint_up: '💡 Hint: Tap ▲ RAISE (or the ▲ ring arrow) on the selected craft.',
+    hint_down: '💡 Hint: Tap ▼ LOWER (or the ▼ ring arrow) on the selected craft.',
+    hint_dump: '💡 Hint: Tap 🔥 DEORBIT to burn captured debris in the atmosphere.',
+    hint_laser: '💡 Hint: Debris selected — tap LASER to knock it down one orbit.',
+    hint_sail: '💡 Hint: Debris selected — tap SAIL so it sinks every turn.',
+    hint_none: '💡 Hint: No winning line from here — try ↶ Undo or ↻ Restart.',
+
+    tut_l1_1: 'This is your TUG. Tap it to select.',
+    tut_l1_2: 'Tap the glowing ▲ arrow above the tug (or ▲ RAISE below) to grab debris instantly!',
+    tut_l5_2: 'When full, drop to the lowest orbit and tap the fiery 🔥 arrow toward Earth (or ▼ DEORBIT).',
+    tip_tap_hide: 'tap to hide',
+    tip_tap_cont: 'tap to continue',
+    tip_laser: 'New tool: LASER. Select debris on a tug\'s spoke (red dotted line), then tap LASER to drop it one orbit!',
+    tip_sail: 'New tool: DRAG SAIL. Select debris on a tug\'s spoke, then tap SAIL — it sinks one orbit per turn!',
+
+    patch_new: 'New mission patch!',
+    patch_old: 'Mission patch',
+    continue_btn: 'Continue',
+    close_btn: 'Close',
+    mission_n: 'Mission {n}',
+    daily_n: 'Daily #{n}',
+    win_survive: 'All Safe!',
+    win_clear: 'Orbit Clear!',
+    win_detail_survive: 'Survived {turns} turns · fuel used {used} (par {par})',
+    win_detail_clear: 'Cleared in {turns} turn(s) · par {par} · fuel left {fuel}',
+    star_hint_survive: '★★★ needs ≤ {par} fuel.',
+    star_hint_clear: '★★★ needs ≤ {par} turns · ★★ ≤ {par2}.',
+    star_perfect: 'Perfect orbit!',
+    burned_msg: ' 🔥 {n} burned up.',
+    btn_retry: 'Retry',
+    btn_share: 'Share',
+    btn_missions: 'Missions',
+    btn_title: 'Title',
+    btn_next: 'Next ▶',
+    daily_next_note: 'New puzzle tomorrow · Streak: {streak}',
+    fail_kicker: 'Mission failed',
+    fail_time: '⏱ Out of time',
+    fail_boom: '💥 Collision!',
+    fail_hint_time: 'Use phasing: lower orbits catch up faster.',
+    fail_hint_boom: 'Check the red ⚠ forecast before ending a turn.',
+    reason_sta: 'The space station was hit!',
+    reason_sat: 'A satellite was destroyed!',
+    reason_tug: 'Your tug was destroyed!',
+    reason_time: 'Out of turns - debris remains.',
+    btn_restart: 'Restart',
+    btn_undo_act: '↶ Undo',
+    copied_msg: 'Copied to clipboard!',
+    copy_fail_msg: 'Copy failed',
+    daily_fail_msg: 'Could not build today\'s puzzle',
+
+    rank_0: 'Orbit Intern',
+    rank_1: 'Flight Tracker',
+    rank_2: 'Debris Sweeper',
+    rank_3: 'Mission Director',
+    rank_4: 'Orbital Architect',
+    rank_5: 'Kessler Legend',
+    rank_next: 'Advance toward {next}',
+    rank_max: 'Maximum Director Rank achieved!',
+    done_tag: '✓ DONE',
+    ach_unlock_k: 'TROPHY UNLOCKED',
+
+    cat_orbit: 'Missions',
+    cat_skill: 'Skill',
+    cat_tools: 'Tools',
+    cat_mastery: 'Mastery',
+    cat_daily: 'Daily',
+
+    ach_first_clear_n: 'First Catch', ach_first_clear_d: 'Clear Mission 1',
+    ach_star3_1_n: 'Precision Orbit', ach_star3_1_d: 'Earn ★★★ on any mission',
+    ach_star3_5_n: 'Orbital Ace', ach_star3_5_d: 'Earn ★★★ on 5 missions',
+    ach_star3_all_n: 'Flawless Skies', ach_star3_all_d: 'Earn ★★★ on all 15 missions',
+    ach_no_undo_n: 'First Try', ach_no_undo_d: 'Clear Mission 3+ without Undo',
+    ach_burn_5_n: 'Atmospheric Cleaner', ach_burn_5_d: 'Burn up 5 debris pieces total',
+    ach_use_laser_n: 'Laser Operator', ach_use_laser_d: 'Fire the Laser Broom',
+    ach_use_sail_n: 'Solar Sailor', ach_use_sail_d: 'Deploy a Drag Sail',
+    ach_clear_iss_n: 'Station Guardian', ach_clear_iss_d: 'Clear Mission 7 (ISS Burn)',
+    ach_clear_geo_n: 'High Altitude', ach_clear_geo_d: 'Clear Mission 8 (Graveyard Orbit)',
+    ach_clear_all_n: 'Sky Sweeper', ach_clear_all_d: 'Complete all 15 missions',
+    ach_daily_unlock_n: 'Certified Director', ach_daily_unlock_d: 'Unlock the Daily Puzzle (5 missions)',
+    ach_daily_win_n: 'Daily Shift', ach_daily_win_d: 'Complete a Daily Puzzle',
+    ach_streak_3_n: 'Steady Orbit', ach_streak_3_d: 'Reach a 3-day Daily streak',
+    ach_patches_10_n: 'Orbital Historian', ach_patches_10_d: 'Earn 10 Mission Patches',
+
+    set_title: 'Settings & Save',
+    set_name_lbl: 'DIRECTOR NAME',
+    set_lang_lbl: 'LANGUAGE',
+    set_audio_lbl: 'AUDIO & FEEL',
+    set_music: 'Music',
+    set_sfx: 'SFX',
+    set_hap: 'Haptics: {v}',
+    set_on: 'ON',
+    set_off: 'OFF',
+    set_help_lbl: 'STORY & MANUAL',
+    set_replay_intro: 'Story Intro',
+    set_manual: 'Field Manual',
+    set_cloud_lbl: 'SAVE & CLOUD SYNC',
+    set_sync_ph: 'Tap Copy Code for a KL2-... backup, or paste one here to load.',
+    set_save_now: 'Save Now',
+    set_copy_code: 'Copy Code',
+    set_load_code: 'Load Code',
+    set_backup: 'Backup .json',
+    set_restore: 'Restore .json',
+    set_reset: 'Reset Progress',
+    set_reset_arm: 'Tap again to ERASE',
+    set_done: 'Done',
+    save_auto: 'Auto-save active',
+    save_last: 'Last saved: {time}',
+    save_local: 'Saved locally',
+    saved_toast: '💾 Progress saved!',
+    no_storage_toast: 'Storage blocked — use Sync Code',
+    reset_toast: 'Progress cleared',
+    loaded_toast: '☁️ Loaded {name} ({done} cleared)',
+    restored_toast: '☁️ Restored {name}!',
+    dl_toast: '📥 Backup downloaded',
+    code_copied: '☁️ Sync code copied!',
+    backup_copied: '📋 Backup JSON copied',
+    err_code_empty: 'Paste a KL2-... sync code first.',
+    err_code_hdr: 'Code must start with KL2-.',
+    err_code_cs: 'Sync code checksum failed.',
+    err_code_bad: 'Could not decode sync code.',
+    err_json_bad: 'Invalid backup JSON file.',
+    err_json_cs: 'Backup checksum mismatch.',
+    prov_code: '☁️ Sync Code: Active',
+    prov_play: '🤖 Play Games: Native Hook',
+    prov_icloud: '🍎 iCloud: Native Hook'
+  },
+
+  es: {
+    app_sub: 'Limpieza orbital de chatarra',
+    play_missions: '▶ Jugar Misiones',
+    daily_puzzle: 'Reto Diario',
+    patches_btn: 'Insignias',
+    trophies_btn: 'Trofeos',
+    back: 'Volver',
+    sound: 'Sonido',
+    missions_h1: 'MISIONES',
+    patches_h1: 'INSIGNIAS',
+    trophies_h1: 'TROFEOS',
+    plotting_orbits: 'Calculando órbitas de hoy…',
+    daily_lock_title: 'Reto Diario 🔒 {done}/{req}',
+    daily_lock_sub: 'Supera {req} misiones para desbloquear ({done}/{req})',
+    daily_lock_toast: 'Supera {req} misiones para abrir el Reto Diario ({done}/{req})',
+    daily_sub_open: '#{num} · nuevas órbitas cada día',
+    daily_sub_done: '#{num} · {turns} turnos {stars}',
+    streak_line: '🔥 Racha {streak}  ·  ',
+    missions_cleared_line: '{done}/{total} misiones completadas',
+    unlock_daily_toast: '🔓 ¡Reto Diario desbloqueado!',
+    unlock_mission_toast: 'Completa la misión anterior',
+    unlock_patch_toast: 'Completa la misión {n} para ganar esta insignia',
+    locked_lbl: 'BLOQUEADA',
+    director_default: 'Directora',
+
+    intro_skip: 'Saltar',
+    intro_back: 'Atrás',
+    intro_next: 'Siguiente →',
+    intro_start: 'Misión 1',
+    intro_done: 'Listo',
+    intro_name_lbl: 'INDICATIVO DE DIRECCIÓN',
+    intro_name_ph: 'Director',
+    intro_0_k: 'CAPÍTULO 1 · PISTA DE KEPLER',
+    intro_0_t: 'Órbitas bajas giran más rápido',
+    intro_0_p: 'Cada turno todo gira en sentido antihorario. Los anillos interiores avanzan +3 casillas mientras la órbita GEO queda fija.',
+    intro_1_k: 'CAPÍTULO 2 · SÍNDROME DE KESSLER',
+    intro_1_t: 'Frena choques en cadena',
+    intro_1_p: 'Si dos objetos chocan, crean nueva chatarra hacia ambos lados. Vigila los fantasmas y las alertas rojas ⚠.',
+    intro_2_k: 'CAPÍTULO 3 · CIELOS LIMPIOS',
+    intro_2_t: 'Controla Remolcadores y Láser',
+    intro_2_p: 'Toca una nave y luego las flechas ▲/▼ en la órbita (o botones inferiores). El remolcador atrapa basura al contacto.',
+
+    help_kicker: 'MANUAL ORBITAL',
+    help_title: 'Cómo Jugar',
+    help_btn: 'Manual',
+    help_close: 'Entendido',
+    help_replay_tut: 'Ver Historia',
+    help_r0_t: 'Más bajo = Más rápido',
+    help_r0_d: 'Los anillos avanzan +3, +2, +1 o 0 (GEO) casillas por turno. ¡Baja para alcanzar!',
+    help_r1_t: 'Un impulso por turno',
+    help_r1_d: 'Toca una nave y pulsa las flechas ▲/▼ en la órbita (o en la barra inferior).',
+    help_r2_t: 'Captura y Reentrada',
+    help_r2_d: 'Entrar en chatarra la captura al instante. Lleno abajo, pulsa 🔥 DESORBITAR.',
+    help_r3_t: '⚠ Alertas de Choque',
+    help_r3_d: 'Los fantasmas muestran el próximo turno. Cada choque genera 2 fragmentos.',
+    help_r4_t: 'Láser, Vela y Pista 💡',
+    help_r4_d: 'Alinea un remolcador para usar LÁSER o VELA. ¿Atascado? Usa 💡 o ↶ Deshacer.',
+
+    goal_clear: 'Limpiar basura · quedan {n}',
+    goal_survive: 'Proteger todo · {n} turnos',
+    turn_lbl: 'Turno {cur}/{max}',
+    fuel_lbl: 'COMB.',
+    laser_lbl: 'LÁSER',
+    sail_lbl: 'VELA',
+    hold_lbl: 'CARGA',
+    btn_undo: 'ATRÁS',
+    btn_raise: 'SUBIR',
+    btn_lower: 'BAJAR',
+    btn_deorbit: 'QUEMAR',
+    btn_laser: 'LÁSER',
+    btn_sail: 'VELA',
+    btn_end: 'FIN TURNO',
+    all_clear: 'ÓRBITA LIMPIA',
+    all_safe: 'A SALVO',
+    banner_cap: '¡CAPTURADA!',
+    banner_burn: 'DESINTEGRADA',
+    banner_sail: '¡VELA!',
+    legend_hdr: 'CASILLAS/TURNO',
+    geo_lbl: 'GEO 0',
+
+    info_warn: '⚠ ¡Alerta de choque! Cambia algo antes de terminar.',
+    info_cap: '✓ ¡Captura prevista! Pulsa Fin Turno.',
+    info_burn_used: 'Impulso usado. ⏭ Fin Turno (o ↶ Atrás).',
+    info_tap: 'Toca una nave y luego ▲/▼ en la órbita.',
+    info_deb_ecc: 'Basura excéntrica: salta entre órbitas. ',
+    info_deb: 'Basura · ',
+    info_deb_sail: 'Vela solar activa: cae cada turno. ',
+    info_deb_laser: 'LÁSER la baja 1 órbita. ',
+    info_deb_sail_tool: 'VELA la hace caer cada turno.',
+    info_deb_spoke: 'Alinea un remolcador en este radio para usar herramientas.',
+    info_tug: 'Remolcador · {ring} · {spd} · carga {c}/{cap}',
+    info_tug_deorbit: ' · pulsa 🔥 para quemar carga',
+    info_sta: 'Estación (cuesta 2 comb.) · {ring} · {spd}',
+    info_sat: 'Satélite · {ring} · {spd}',
+    ring_lo: 'Órbita baja',
+    ring_mlo: 'Órbita media-baja',
+    ring_mo: 'Órbita media',
+    ring_hi: 'Órbita alta',
+    ring_geo: 'Geoestacionaria',
+    slot_unit_1: '1 cas./turno',
+    slot_unit_n: '{n} cas./turno',
+
+    err_sel_first: 'Toca primero un satélite, estación o remolcador.',
+    err_ap_used: 'Solo un impulso por turno. Termina el turno.',
+    err_no_charges: 'Sin cargas de {tool}.',
+    err_has_sail: 'Esa basura ya lleva vela.',
+    err_sel_deb: 'Toca la basura alineada para disparar {tool}.',
+    err_need_spoke: '{tool} requiere basura en el radio del remolcador.',
+    err_deb_tools: 'No controlas basura: usa LÁSER o VELA desde un radio.',
+    err_deb_tug: 'No controlas basura. ¡Atrápala con un remolcador!',
+    err_no_fuel: 'Combustible insuficiente.',
+    err_max_ring: 'Ya está en la órbita más alta.',
+    err_min_tug: 'Órbita mínima. Captura basura y pulsa 🔥 para quemarla.',
+    err_min_burn: 'No puede bajar más: ¡se quemaría!',
+    msg_captured: '¡Capturada! Entrar en basura la atrapa al instante.',
+
+    hint_wait: '💡 Pista: Espera aquí — pulsa ⏭ FIN TURNO.',
+    hint_up: '💡 Pista: Pulsa ▲ SUBIR (o la flecha ▲ en órbita).',
+    hint_down: '💡 Pista: Pulsa ▼ BAJAR (o la flecha ▼ en órbita).',
+    hint_dump: '💡 Pista: Pulsa 🔥 QUEMAR para destruir la carga.',
+    hint_laser: '💡 Pista: Basura seleccionada — pulsa LÁSER.',
+    hint_sail: '💡 Pista: Basura seleccionada — pulsa VELA.',
+    hint_none: '💡 Pista: Sin solución desde aquí — usa ↶ Atrás o Reiniciar.',
+
+    tut_l1_1: 'Este es tu REMOLCADOR. Tócalo para seleccionarlo.',
+    tut_l1_2: 'Toca la flecha ▲ brillante en la órbita (o ▲ SUBIR) para atrapar la basura al instante.',
+    tut_l5_2: 'Lleno, baja al anillo inferior y toca 🔥 hacia la Tierra (o ▼ QUEMAR).',
+    tip_tap_hide: 'toca para ocultar',
+    tip_tap_cont: 'toca para seguir',
+    tip_laser: 'Herramienta: LÁSER. Toca basura en la línea roja del remolcador y pulsa LÁSER.',
+    tip_sail: 'Herramienta: VELA SOLAR. Toca basura alineada y pulsa VELA para hundirla.',
+
+    patch_new: '¡Nueva insignia!',
+    patch_old: 'Insignia de misión',
+    continue_btn: 'Continuar',
+    close_btn: 'Cerrar',
+    mission_n: 'Misión {n}',
+    daily_n: 'Diario #{n}',
+    win_survive: '¡Todos a salvo!',
+    win_clear: '¡Órbita limpia!',
+    win_detail_survive: '{turns} turnos sobrevividos · comb. {used} (par {par})',
+    win_detail_clear: 'Completada en {turns} turno(s) · par {par} · comb. {fuel}',
+    star_hint_survive: '★★★ requiere ≤ {par} comb.',
+    star_hint_clear: '★★★ requiere ≤ {par} turnos · ★★ ≤ {par2}.',
+    star_perfect: '¡Órbita perfecta!',
+    burned_msg: ' 🔥 {n} quemada(s).',
+    btn_retry: 'Reintentar',
+    btn_share: 'Compartir',
+    btn_missions: 'Misiones',
+    btn_title: 'Inicio',
+    btn_next: 'Siguiente ▶',
+    daily_next_note: 'Nuevo reto mañana · Racha: {streak}',
+    fail_kicker: 'Misión fallida',
+    fail_time: '⏱ Sin turnos',
+    fail_boom: '💥 ¡Colisión!',
+    fail_hint_time: 'Usa órbitas bajas para alcanzar objetivos más rápido.',
+    fail_hint_boom: 'Revisa las alertas rojas ⚠ antes de terminar turno.',
+    reason_sta: '¡La estación espacial fue golpeada!',
+    reason_sat: '¡Un satélite fue destruido!',
+    reason_tug: '¡Tu remolcador fue destruido!',
+    reason_time: 'Sin turnos: aún queda basura.',
+    btn_restart: 'Reiniciar',
+    btn_undo_act: '↶ Deshacer',
+    copied_msg: '¡Copiado al portapapeles!',
+    copy_fail_msg: 'Error al copiar',
+    daily_fail_msg: 'No se pudo generar el reto de hoy',
+
+    rank_0: 'Aprendiz Orbital',
+    rank_1: 'Rastreador',
+    rank_2: 'Barredor Espacial',
+    rank_3: 'Director de Vuelo',
+    rank_4: 'Arquitecto Orbital',
+    rank_5: 'Leyenda Kessler',
+    rank_next: 'Hacia {next}',
+    rank_max: '¡Rango máximo alcanzado!',
+    done_tag: '✓ HECHO',
+    ach_unlock_k: 'TROFEO DESBLOQUEADO',
+
+    cat_orbit: 'Misiones',
+    cat_skill: 'Habilidad',
+    cat_tools: 'Herram.',
+    cat_mastery: 'Maestría',
+    cat_daily: 'Diario',
+
+    ach_first_clear_n: 'Primera Captura', ach_first_clear_d: 'Completa la Misión 1',
+    ach_star3_1_n: 'Órbita Precisa', ach_star3_1_d: 'Consigue ★★★ en cualquier misión',
+    ach_star3_5_n: 'As Orbital', ach_star3_5_d: 'Consigue ★★★ en 5 misiones',
+    ach_star3_all_n: 'Cielos Perfectos', ach_star3_all_d: 'Consigue ★★★ en las 15 misiones',
+    ach_no_undo_n: 'A la Primera', ach_no_undo_d: 'Supera Misión 3+ sin Deshacer',
+    ach_burn_5_n: 'Reentrada Limpia', ach_burn_5_d: 'Quema 5 piezas de basura en total',
+    ach_use_laser_n: 'Operador Láser', ach_use_laser_d: 'Dispara el Láser Orbital',
+    ach_use_sail_n: 'Navegante Solar', ach_use_sail_d: 'Despliega una Vela Solar',
+    ach_clear_iss_n: 'Guardián de la EEI', ach_clear_iss_d: 'Supera la Misión 7 (ISS)',
+    ach_clear_geo_n: 'Alta Altitud', ach_clear_geo_d: 'Supera la Misión 8 (GEO)',
+    ach_clear_all_n: 'Cielos Despejados', ach_clear_all_d: 'Completa las 15 misiones',
+    ach_daily_unlock_n: 'Dirección Certificada', ach_daily_unlock_d: 'Desbloquea el Reto Diario (5 misiones)',
+    ach_daily_win_n: 'Turno Diario', ach_daily_win_d: 'Completa un Reto Diario',
+    ach_streak_3_n: 'Órbita Constante', ach_streak_3_d: 'Racha diaria de 3 días',
+    ach_patches_10_n: 'Historiador Orbital', ach_patches_10_d: 'Consigue 10 insignias de misión',
+
+    set_title: 'Ajustes y Nube',
+    set_name_lbl: 'NOMBRE',
+    set_lang_lbl: 'IDIOMA',
+    set_audio_lbl: 'AUDIO Y VIBRACIÓN',
+    set_music: 'Música',
+    set_sfx: 'Efectos',
+    set_hap: 'Vibración: {v}',
+    set_on: 'ON',
+    set_off: 'OFF',
+    set_help_lbl: 'HISTORIA Y MANUAL',
+    set_replay_intro: 'Ver Intro',
+    set_manual: 'Manual',
+    set_cloud_lbl: 'GUARDADO Y NUBE',
+    set_sync_ph: 'Pulsa Copiar Código (KL2-...) o pega uno aquí para cargar.',
+    set_save_now: 'Guardar',
+    set_copy_code: 'Copiar',
+    set_load_code: 'Cargar',
+    set_backup: 'Backup .json',
+    set_restore: 'Restaurar .json',
+    set_reset: 'Borrar Datos',
+    set_reset_arm: 'Toca de nuevo para BORRAR',
+    set_done: 'Listo',
+    save_auto: 'Autoguardado activo',
+    save_last: 'Guardado: {time}',
+    save_local: 'Guardado local',
+    saved_toast: '💾 ¡Progreso guardado!',
+    no_storage_toast: 'Sin almacenamiento — usa Código',
+    reset_toast: 'Progreso reiniciado',
+    loaded_toast: '☁️ Cargado {name} ({done} misiones)',
+    restored_toast: '☁️ ¡Restaurado {name}!',
+    dl_toast: '📥 Respaldo descargado',
+    code_copied: '☁️ ¡Código copiado!',
+    backup_copied: '📋 JSON copiado',
+    err_code_empty: 'Pega un código KL2-... primero.',
+    err_code_hdr: 'El código debe empezar con KL2-.',
+    err_code_cs: 'Código dañado o incompleto.',
+    err_code_bad: 'No se pudo leer el código.',
+    err_json_bad: 'Archivo JSON inválido.',
+    err_json_cs: 'Checksum de respaldo incorrecto.',
+    prov_code: '☁️ Código Sync: Activo',
+    prov_play: '🤖 Play Games: Hook Nativo',
+    prov_icloud: '🍎 iCloud: Hook Nativo'
+  },
+
+  ja: {
+    app_sub: '軌道デブリ回収パズル',
+    play_missions: '▶ ミッション開始',
+    daily_puzzle: 'デイリー任務',
+    patches_btn: 'バッジ',
+    trophies_btn: '実績',
+    back: '戻る',
+    sound: '音量',
+    missions_h1: 'ミッション一覧',
+    patches_h1: 'パッチ図鑑',
+    trophies_h1: 'トロフィー',
+    plotting_orbits: '本日の軌道を計算中…',
+    daily_lock_title: 'デイリー 🔒 {done}/{req}',
+    daily_lock_sub: '{req}ミッションクリアで解放 ({done}/{req})',
+    daily_lock_toast: 'まず{req}ミッションクリアで解放 ({done}/{req})',
+    daily_sub_open: '#{num} · 毎日新しい軌道配置',
+    daily_sub_done: '#{num} · {turns}ターン {stars}',
+    streak_line: '🔥 連続 {streak}日  ·  ',
+    missions_cleared_line: '{done}/{total} ミッション達成',
+    unlock_daily_toast: '🔓 デイリー任務が解放されました！',
+    unlock_mission_toast: '前のミッションをクリアしてください',
+    unlock_patch_toast: 'ミッション{n}をクリアして獲得',
+    locked_lbl: '未解放',
+    director_default: '司令官',
+
+    intro_skip: 'スキップ',
+    intro_back: '戻る',
+    intro_next: '次へ →',
+    intro_start: 'ミッション1へ',
+    intro_done: '完了',
+    intro_name_lbl: '司令官名',
+    intro_name_ph: '司令官',
+    intro_0_k: 'CHAPTER 1 · ケプラーの法則',
+    intro_0_t: '低い軌道ほど速く回る',
+    intro_0_p: '毎ターン全ての機体が反時計回りに進みます。内側リングは+3マス、最外周の静止軌道(GEO)は0マスです。',
+    intro_1_k: 'CHAPTER 2 · ケスラーシンドローム',
+    intro_1_t: '連鎖衝突を食い止めろ',
+    intro_1_p: '同じマスに2つ入ると衝突して左右に新しいデブリが飛び散ります。予測ゴーストと赤い⚠警告に注目！',
+    intro_2_k: 'CHAPTER 3 · 宇宙の掃除屋',
+    intro_2_t: 'タグ船・レーザー・セイルを指揮',
+    intro_2_p: '機体を選び、軌道上の光る▲/▼矢印（または下のボタン）で移動。タグ船はデブリに重なると即座に回収します！',
+
+    help_kicker: '軌道マニュアル',
+    help_title: '遊び方',
+    help_btn: '遊び方',
+    help_close: '閉じる',
+    help_replay_tut: 'ストーリーを見る',
+    help_r0_t: '内側ほど高速',
+    help_r0_d: '1ターンに+3/+2/+1/0(GEO)マス進みます。下に降りて追い越そう！',
+    help_r1_t: '1ターン1噴射',
+    help_r1_d: '機体を選んで軌道上の▲/▼矢印（または下のボタン）をタップします。',
+    help_r2_t: '回収と大気圏突入',
+    help_r2_d: 'デブリのマスに入ると即回収。満杯になったら最下層で🔥廃棄！',
+    help_r3_t: '⚠ 衝突予測',
+    help_r3_d: 'ゴーストが次ターン位置を表示。衝突すると破片が2つ増えます！',
+    help_r4_t: '特殊ツールとヒント💡',
+    help_r4_d: '同一直線上のデブリにレーザーやセイル。迷ったら💡ヒントか↶戻す！',
+
+    goal_clear: 'デブリ回収 · 残り{n}',
+    goal_survive: '{n}ターン防衛',
+    turn_lbl: 'ターン {cur}/{max}',
+    fuel_lbl: '燃料',
+    laser_lbl: 'レーザー',
+    sail_lbl: 'セイル',
+    hold_lbl: '積載',
+    btn_undo: '戻す',
+    btn_raise: '上昇',
+    btn_lower: '下降',
+    btn_deorbit: '廃棄',
+    btn_laser: 'レーザー',
+    btn_sail: 'セイル',
+    btn_end: 'ターン終了',
+    all_clear: '回収完了！',
+    all_safe: '防衛成功！',
+    banner_cap: '回収！',
+    banner_burn: '焼却！',
+    banner_sail: 'セイル装着！',
+    legend_hdr: '速度/T',
+    geo_lbl: 'GEO 0',
+
+    info_warn: '⚠ 衝突予測！ターン終了前に回避してください。',
+    info_cap: '✓ 回収予測！ターン終了で回収します。',
+    info_burn_used: '噴射済み。⏭ ターン終了（または↶戻す）。',
+    info_tap: '機体を選択し、軌道上の▲/▼矢印をタップ。',
+    info_deb_ecc: '長楕円デブリ（2軌道を往復）· ',
+    info_deb: 'デブリ · ',
+    info_deb_sail: 'ドラッグセイル装着中（毎ターン下降）· ',
+    info_deb_laser: 'レーザーで1段下に落とせます。',
+    info_deb_sail_tool: 'セイルで毎ターン下降させます。',
+    info_deb_spoke: 'タグ船を同じ直線上に並べるとツールが使えます。',
+    info_tug: 'タグ船 · {ring} · {spd} · 積載 {c}/{cap}',
+    info_tug_deorbit: ' · 🔥で荷物を大気圏焼却',
+    info_sta: '宇宙ステーション(燃料2) · {ring} · {spd}',
+    info_sat: '人工衛星 · {ring} · {spd}',
+    ring_lo: '低軌道',
+    ring_mlo: '中低軌道',
+    ring_mo: '中軌道',
+    ring_hi: '高軌道',
+    ring_geo: '静止軌道',
+    slot_unit_1: '1マス/T',
+    slot_unit_n: '{n}マス/T',
+
+    err_sel_first: '先に衛星・ステーション・タグ船を選んでください。',
+    err_ap_used: '1ターン1回までです。ターンを終了してください。',
+    err_no_charges: '{tool}の残弾がありません。',
+    err_has_sail: 'すでにセイルが装着されています。',
+    err_sel_deb: '直線上のデブリを選んで{tool}を使用してください。',
+    err_need_spoke: '{tool}にはタグ船と直線上のデブリが必要です。',
+    err_deb_tools: 'デブリは直接動かせません。レーザーやセイルを使用。',
+    err_deb_tug: 'デブリは直接動かせません。タグ船で回収しよう！',
+    err_no_fuel: '燃料が足りません。',
+    err_max_ring: 'すでに最高軌道です。',
+    err_min_tug: '最下軌道です。回収後に🔥で焼却できます。',
+    err_min_burn: 'これ以上下げると燃え尽きます！',
+    msg_captured: '回収成功！デブリに入ると即座に積載します。',
+
+    hint_wait: '💡 ヒント: ここは動かず⏭ターン終了でタイミング待ち！',
+    hint_up: '💡 ヒント: 選択中の機体を▲上昇（軌道上の▲タップ）。',
+    hint_down: '💡 ヒント: 選択中の機体を▼下降（軌道上の▼タップ）。',
+    hint_dump: '💡 ヒント: 🔥廃棄をタップして積載デブリを焼却。',
+    hint_laser: '💡 ヒント: 選択中のデブリにレーザーを発射！',
+    hint_sail: '💡 ヒント: 選択中のデブリにセイルを装着！',
+    hint_none: '💡 ヒント: この状態からはクリア不可。↶戻すか再挑戦を。',
+
+    tut_l1_1: 'これがタグ船です。タップして選択してください。',
+    tut_l1_2: '光る▲矢印（または下の▲上昇）をタップしてデブリを即回収しよう！',
+    tut_l5_2: '満杯になったら最下軌道に降りて、地球側の🔥矢印（または▼廃棄）で焼却！',
+    tip_tap_hide: 'タップで閉じる',
+    tip_tap_cont: 'タップで次へ',
+    tip_laser: '新ツール：レーザー。タグ船の赤い点線上のデブリを選んで発射！',
+    tip_sail: '新ツール：ドラッグセイル。直線上のデブリに装着すると毎ターン降下します！',
+
+    patch_new: '新パッチ獲得！',
+    patch_old: 'ミッションパッチ',
+    continue_btn: '続ける',
+    close_btn: '閉じる',
+    mission_n: 'ミッション {n}',
+    daily_n: 'デイリー #{n}',
+    win_survive: '防衛成功！',
+    win_clear: '軌道クリア！',
+    win_detail_survive: '{turns}ターン防衛 · 消費燃料 {used} (目標 {par})',
+    win_detail_clear: '{turns}ターンで回収 · 目標 {par} · 残燃料 {fuel}',
+    star_hint_survive: '★★★ 条件: 燃料 ≤ {par}',
+    star_hint_clear: '★★★ 条件: {par}T以内 · ★★ {par2}T以内',
+    star_perfect: 'パーフェクト軌道！',
+    burned_msg: ' 🔥 {n}個を大気圏焼却',
+    btn_retry: 'もう一度',
+    btn_share: 'シェア',
+    btn_missions: 'ミッション',
+    btn_title: 'タイトル',
+    btn_next: '次へ ▶',
+    daily_next_note: '明日また新しい問題が出ます · 連続: {streak}日',
+    fail_kicker: 'ミッション失敗',
+    fail_time: '⏱ ターン切れ',
+    fail_boom: '💥 衝突発生！',
+    fail_hint_time: '低い軌道ほど速く追いつけます。',
+    fail_hint_boom: 'ターン終了前に赤い⚠警告を確認しよう。',
+    reason_sta: '宇宙ステーションが破壊された！',
+    reason_sat: '人工衛星が破壊された！',
+    reason_tug: 'タグ船が破壊された！',
+    reason_time: '規定ターン終了・デブリが残っています。',
+    btn_restart: 'やり直す',
+    btn_undo_act: '↶ 1手戻す',
+    copied_msg: 'コピーしました！',
+    copy_fail_msg: 'コピー失敗',
+    daily_fail_msg: '本日のパズルを生成できませんでした',
+
+    rank_0: '軌道見習い',
+    rank_1: '軌道追跡員',
+    rank_2: 'デブリ掃除人',
+    rank_3: '管制ディレクター',
+    rank_4: '軌道設計士',
+    rank_5: 'ケスラーの伝説',
+    rank_next: '次の階級: {next}',
+    rank_max: '最高階級に到達しました！',
+    done_tag: '✓ 達成',
+    ach_unlock_k: '実績解除',
+
+    cat_orbit: '任務',
+    cat_skill: '技術',
+    cat_tools: '装備',
+    cat_mastery: '熟達',
+    cat_daily: '日課',
+
+    ach_first_clear_n: '初回収', ach_first_clear_d: 'ミッション1をクリア',
+    ach_star3_1_n: '精密軌道', ach_star3_1_d: 'いずれかで★★★獲得',
+    ach_star3_5_n: '軌道エース', ach_star3_5_d: '5つのミッションで★★★獲得',
+    ach_star3_all_n: '完璧な空', ach_star3_all_d: '全15ミッションで★★★獲得',
+    ach_no_undo_n: '一発クリア', ach_no_undo_d: 'ミッション3以降を戻す無しでクリア',
+    ach_burn_5_n: '大気圏清掃', ach_burn_5_d: 'デブリを累計5個焼却する',
+    ach_use_laser_n: 'レーザー射手', ach_use_laser_d: 'レーザーブルームを発射',
+    ach_use_sail_n: 'ソーラーセイル', ach_use_sail_d: 'ドラッグセイルを展開',
+    ach_clear_iss_n: 'ISS防衛隊長', ach_clear_iss_d: 'ミッション7をクリア',
+    ach_clear_geo_n: '静止軌道管理', ach_clear_geo_d: 'ミッション8をクリア',
+    ach_clear_all_n: '宇宙の掃除屋', ach_clear_all_d: '全15ミッションを制覇',
+    ach_daily_unlock_n: '認定ディレクター', ach_daily_unlock_d: 'デイリー任務を解放 (5任務)',
+    ach_daily_win_n: '日課達成', ach_daily_win_d: 'デイリー任務をクリア',
+    ach_streak_3_n: '安定軌道', ach_streak_3_d: 'デイリー3日連続クリア',
+    ach_patches_10_n: '宇宙史研究家', ach_patches_10_d: 'パッチを10個集める',
+
+    set_title: '設定とセーブ',
+    set_name_lbl: '司令官名',
+    set_lang_lbl: '言語 / LANGUAGE',
+    set_audio_lbl: 'サウンド・振動',
+    set_music: 'BGM',
+    set_sfx: '効果音',
+    set_hap: '振動: {v}',
+    set_on: 'ON',
+    set_off: 'OFF',
+    set_help_lbl: 'ストーリー・操作説明',
+    set_replay_intro: 'イントロ再生',
+    set_manual: 'マニュアル',
+    set_cloud_lbl: 'セーブ・クラウド同期',
+    set_sync_ph: '「コピー」でKL2-...を生成、または貼り付けて読込',
+    set_save_now: '保存',
+    set_copy_code: 'コピー',
+    set_load_code: '読込',
+    set_backup: 'JSON保存',
+    set_restore: 'JSON復元',
+    set_reset: 'データ初期化',
+    set_reset_arm: 'もう一度押すと完全消去',
+    set_done: '閉じる',
+    save_auto: '自動セーブ有効',
+    save_last: '最終保存: {time}',
+    save_local: 'ローカル保存済み',
+    saved_toast: '💾 セーブしました！',
+    no_storage_toast: '保存不可 — 同期コードを使用',
+    reset_toast: 'データを初期化しました',
+    loaded_toast: '☁️ {name}を読込 ({done}達成)',
+    restored_toast: '☁️ {name}を復元しました！',
+    dl_toast: '📥 バックアップ保存完了',
+    code_copied: '☁️ 同期コードをコピー！',
+    backup_copied: '📋 JSONをコピーしました',
+    err_code_empty: 'KL2-...コードを入力してください。',
+    err_code_hdr: 'KL2-で始まるコードが必要です。',
+    err_code_cs: 'チェックサムが一致しません。',
+    err_code_bad: 'コードの復元に失敗しました。',
+    err_json_bad: 'JSONファイルが不正です。',
+    err_json_cs: 'バックアップ検証エラー。',
+    prov_code: '☁️ 同期コード: 有効',
+    prov_play: '🤖 Play Games: ネイティブ対応',
+    prov_icloud: '🍎 iCloud: ネイティブ対応'
+  }
+};
+
+function t(key, vars) {
+  var lang = (typeof SV !== 'undefined' && SV && SV.d && I18N[SV.d.lang]) ? SV.d.lang : 'en';
+  var s = (I18N[lang] && I18N[lang][key] !== undefined) ? I18N[lang][key] : I18N.en[key];
+  if (s === undefined) return key;
+  if (vars) {
+    for (var k in vars) if (Object.prototype.hasOwnProperty.call(vars, k)) {
+      s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
+    }
+  }
+  return s;
+}
+
+/* ===================================================================== PERSISTENCE & CLOUD SYNC */
+var SAVE_KEY = 'kessler_save_v1';
+
+function cleanName(v) {
+  var s = String(v == null ? '' : v)
+    .replace(/[\x00-\x1f\x7f<>"'&\\]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return s.slice(0, 16);
+}
+
+function clamp01(v, def) {
+  var n = Number(v);
+  if (!isFinite(n)) return def;
+  return Math.max(0, Math.min(1, n));
+}
+
+function freshSave() {
+  return {
+    ver: 2,
+    name: '',
+    lang: 'en',
+    introSeen: false,
+    musicOn: true,
+    sfxOn: true,
+    musicVol: 0.55,
+    sfxVol: 0.85,
+    hapticsOn: true,
+    muted: false,
+    stars: {},
+    best: {},
+    facts: {},
+    daily: {},
+    dailyDef: null,
+    streak: 0,
+    lastDaily: 0,
+    bestStreak: 0,
+    seenTut: {},
+    ach: {},
+    stats: { burnedTotal: 0, laserUsed: 0, sailUsed: 0 },
+    lastSaved: 0
+  };
+}
+
+function sanitizeSave(raw) {
+  var d = freshSave();
+  if (!raw || typeof raw !== 'object') return d;
+  d.name = cleanName(raw.name);
+  d.lang = (typeof raw.lang === 'string' && typeof I18N !== 'undefined' && I18N[raw.lang]) ? raw.lang : 'en';
+
+  var maxLvl = (typeof KL !== 'undefined' && KL.LEVELS) ? KL.LEVELS.length : 15;
+  if (raw.stars && typeof raw.stars === 'object') {
+    for (var k in raw.stars) if (Object.prototype.hasOwnProperty.call(raw.stars, k)) {
+      var idx = parseInt(k, 10);
+      var st = parseInt(raw.stars[k], 10);
+      if (String(idx) === k && idx >= 0 && idx < maxLvl && st >= 1 && st <= 3) d.stars[idx] = st;
+    }
+  }
+  if (raw.best && typeof raw.best === 'object') {
+    for (var kb in raw.best) if (Object.prototype.hasOwnProperty.call(raw.best, kb)) {
+      var ib = parseInt(kb, 10);
+      var vb = parseInt(raw.best[kb], 10);
+      if (String(ib) === kb && ib >= 0 && ib < maxLvl && vb >= 0 && vb < 1000) d.best[ib] = vb;
+    }
+  }
+  if (raw.facts && typeof raw.facts === 'object') {
+    for (var kf in raw.facts) if (Object.prototype.hasOwnProperty.call(raw.facts, kf)) {
+      var inf = parseInt(kf, 10);
+      if (String(inf) === kf && inf >= 0 && inf < maxLvl && raw.facts[kf]) d.facts[inf] = true;
+    }
+  }
+  if (raw.daily && typeof raw.daily === 'object') {
+    for (var kd in raw.daily) if (Object.prototype.hasOwnProperty.call(raw.daily, kd)) {
+      if (/^\d{8}$/.test(kd) && raw.daily[kd] && typeof raw.daily[kd] === 'object') {
+        var ds = Math.max(1, Math.min(3, parseInt(raw.daily[kd].stars, 10) || 1));
+        var dt = Math.max(1, Math.min(99, parseInt(raw.daily[kd].turns, 10) || 1));
+        d.daily[kd] = { stars: ds, turns: dt };
+      }
+    }
+  }
+  if (raw.dailyDef && typeof raw.dailyDef === 'object' && /^\d{8}$/.test(String(raw.dailyDef.ymd || '')) && raw.dailyDef.def) {
+    d.dailyDef = raw.dailyDef;
+  }
+  if (raw.seenTut && typeof raw.seenTut === 'object') {
+    for (var kt in raw.seenTut) if (Object.prototype.hasOwnProperty.call(raw.seenTut, kt) && raw.seenTut[kt]) {
+      d.seenTut[String(kt).slice(0, 24)] = true;
+    }
+  }
+  if (raw.ach && typeof raw.ach === 'object') {
+    for (var ka in raw.ach) if (Object.prototype.hasOwnProperty.call(raw.ach, ka) && raw.ach[ka]) {
+      var ts = Number(raw.ach[ka]);
+      d.ach[String(ka).slice(0, 24)] = (isFinite(ts) && ts > 0) ? Math.floor(ts) : 1;
+    }
+  }
+  if (raw.stats && typeof raw.stats === 'object') {
+    d.stats.burnedTotal = Math.max(0, Math.min(99999, parseInt(raw.stats.burnedTotal, 10) || 0));
+    d.stats.laserUsed = Math.max(0, Math.min(99999, parseInt(raw.stats.laserUsed, 10) || 0));
+    d.stats.sailUsed = Math.max(0, Math.min(99999, parseInt(raw.stats.sailUsed, 10) || 0));
+  }
+
+  // Audio migration from legacy muted flag
+  if (typeof raw.musicOn === 'boolean') d.musicOn = raw.musicOn;
+  else if (raw.muted === true) d.musicOn = false;
+  if (typeof raw.sfxOn === 'boolean') d.sfxOn = raw.sfxOn;
+  else if (raw.muted === true) d.sfxOn = false;
+  d.musicVol = clamp01(raw.musicVol, 0.55);
+  d.sfxVol = clamp01(raw.sfxVol, 0.85);
+  d.hapticsOn = (typeof raw.hapticsOn === 'boolean') ? raw.hapticsOn : true;
+  d.muted = (!d.musicOn && !d.sfxOn);
+
+  // Returning players skip forced first-boot story intro
+  if (typeof raw.introSeen === 'boolean') d.introSeen = raw.introSeen;
+  else if (Object.keys(d.stars).length > 0 || Object.keys(d.daily).length > 0) d.introSeen = true;
+
+  d.streak = Math.max(0, Math.min(9999, parseInt(raw.streak, 10) || 0));
+  d.lastDaily = /^\d{8}$/.test(String(raw.lastDaily || '')) ? Number(raw.lastDaily) : 0;
+  d.bestStreak = Math.max(d.streak, Math.max(0, Math.min(9999, parseInt(raw.bestStreak, 10) || 0)));
+  var ls = Number(raw.lastSaved);
+  d.lastSaved = (isFinite(ls) && ls > 0) ? Math.floor(ls) : 0;
+  return d;
+}
+
+var SV = {
+  d: freshSave(),
+  storageBlocked: false,
+  load: function () {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (raw) SV.d = sanitizeSave(JSON.parse(raw));
+      else SV.d = freshSave();
+    } catch (e) {
+      SV.storageBlocked = true;
+      SV.d = freshSave();
+    }
+    return SV.d;
+  },
+  save: function () {
+    SV.d.muted = (!SV.d.musicOn && !SV.d.sfxOn);
+    SV.d.lastSaved = Date.now();
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(SV.d));
+      SV.storageBlocked = false;
+      return true;
+    } catch (e) {
+      SV.storageBlocked = true;
+      return false;
+    }
+  }
+};
+
+function clearedCount(d) {
+  d = d || SV.d;
+  var n = 0;
+  var maxLvl = (typeof KL !== 'undefined' && KL.LEVELS) ? KL.LEVELS.length : 15;
+  for (var i = 0; i < maxLvl; i++) if (d.stars && d.stars[i] > 0) n++;
+  return n;
+}
+
+function dailyUnlocked(d) {
+  var req = (typeof DAILY_UNLOCK !== 'undefined') ? DAILY_UNLOCK : 5;
+  return clearedCount(d || SV.d) >= req;
+}
+
+function totalStars(d) {
+  d = d || SV.d;
+  var s = 0;
+  var maxLvl = (typeof KL !== 'undefined' && KL.LEVELS) ? KL.LEVELS.length : 15;
+  for (var i = 0; i < maxLvl; i++) s += (d.stars && d.stars[i]) ? d.stars[i] : 0;
+  return s;
+}
+
+function getRank(d) {
+  d = d || SV.d;
+  var stars = totalStars(d);
+  var achCount = d.ach ? Object.keys(d.ach).length : 0;
+  var dailyCount = d.daily ? Object.keys(d.daily).length : 0;
+  var score = stars + achCount * 2 + Math.min(10, dailyCount * 2);
+  var ranks = (typeof RANKS !== 'undefined' && RANKS.length) ? RANKS : [{ min: 0, icon: '🛰️', key: 'rank_0' }];
+  var idx = 0;
+  for (var i = 0; i < ranks.length; i++) {
+    if (score >= ranks[i].min) idx = i;
+  }
+  var curRank = ranks[idx];
+  var nextRank = (idx + 1 < ranks.length) ? ranks[idx + 1] : null;
+  var pct = 100;
+  if (nextRank) {
+    var span = Math.max(1, nextRank.min - curRank.min);
+    pct = Math.max(0, Math.min(100, Math.round(((score - curRank.min) / span) * 100)));
+  }
+  return {
+    idx: idx,
+    rank: curRank,
+    cur: score,
+    next: nextRank,
+    nextMin: nextRank ? nextRank.min : curRank.min,
+    pct: pct,
+    stars: stars,
+    achCount: achCount,
+    dailyCount: dailyCount
+  };
+}
+
+function ymdOf(dt) {
+  dt = dt || new Date();
+  var y = dt.getFullYear();
+  var m = String(dt.getMonth() + 1);
+  var day = String(dt.getDate());
+  return y + (m.length < 2 ? '0' + m : m) + (day.length < 2 ? '0' + day : day);
+}
+
+function dayNum(ymd) {
+  var s = String(ymd || '');
+  if (!/^\d{8}$/.test(s)) return 0;
+  return Math.floor(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)) / 86400000);
+}
+
+function prevYmd(ymd) {
+  var s = String(ymd || '');
+  if (!/^\d{8}$/.test(s)) return '';
+  var t0 = Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)) - 86400000;
+  var dt = new Date(t0);
+  var y = dt.getUTCFullYear();
+  var m = String(dt.getUTCMonth() + 1);
+  var day = String(dt.getUTCDate());
+  return y + (m.length < 2 ? '0' + m : m) + (day.length < 2 ? '0' + day : day);
+}
+
+function puzzleNum(ymd) {
+  return Math.max(1, dayNum(ymd) - dayNum('20260101') + 1);
+}
+
+var KL_CLOUD = (function () {
+  var nativeAdapters = {};
+
+  function fnv1a(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36).toUpperCase().padStart(7, '0');
+  }
+
+  function toB64Url(str) {
+    var utf8 = unescape(encodeURIComponent(str));
+    return btoa(utf8).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function fromB64Url(b64) {
+    var std = b64.replace(/-/g, '+').replace(/_/g, '/');
+    while (std.length % 4) std += '=';
+    return decodeURIComponent(escape(atob(std)));
+  }
+
+  function compactForSync(d) {
+    var c = sanitizeSave(d);
+    c.dailyDef = null;
+    return c;
+  }
+
+  function exportCode(d) {
+    var payload = toB64Url(JSON.stringify(compactForSync(d || SV.d)));
+    var cs = fnv1a('KL2:' + payload);
+    return 'KL2-' + payload + '.' + cs;
+  }
+
+  function importCode(codeStr) {
+    var raw = String(codeStr || '').trim();
+    if (!raw) return { ok: false, errKey: 'err_code_empty' };
+    if (raw.indexOf('KL2-') !== 0) return { ok: false, errKey: 'err_code_hdr' };
+    var dot = raw.lastIndexOf('.');
+    if (dot <= 4 || dot >= raw.length - 1) return { ok: false, errKey: 'err_code_bad' };
+    var payload = raw.slice(4, dot);
+    var cs = raw.slice(dot + 1).toUpperCase();
+    if (fnv1a('KL2:' + payload) !== cs) return { ok: false, errKey: 'err_code_cs' };
+    try {
+      var json = fromB64Url(payload);
+      var parsed = JSON.parse(json);
+      if (!parsed || typeof parsed !== 'object') return { ok: false, errKey: 'err_code_bad' };
+      return { ok: true, data: sanitizeSave(parsed) };
+    } catch (e) {
+      return { ok: false, errKey: 'err_code_bad' };
+    }
+  }
+
+  function exportJson(d) {
+    var clean = compactForSync(d || SV.d);
+    var body = JSON.stringify(clean);
+    var env = {
+      app: 'kessler',
+      ver: 2,
+      ts: Date.now(),
+      cs: fnv1a('KL2JSON:' + body),
+      data: clean
+    };
+    return JSON.stringify(env, null, 2);
+  }
+
+  function importJson(jsonStr) {
+    try {
+      var parsed = JSON.parse(String(jsonStr || ''));
+      if (!parsed || typeof parsed !== 'object') return { ok: false, errKey: 'err_json_bad' };
+      if (parsed.app === 'kessler' && parsed.data && typeof parsed.data === 'object') {
+        if (parsed.cs) {
+          var body = JSON.stringify(parsed.data);
+          if (fnv1a('KL2JSON:' + body) !== String(parsed.cs).toUpperCase()) {
+            return { ok: false, errKey: 'err_json_cs' };
+          }
+        }
+        return { ok: true, data: sanitizeSave(parsed.data) };
+      }
+      if (parsed.stars || parsed.daily || parsed.name !== undefined || parsed.ver !== undefined) {
+        return { ok: true, data: sanitizeSave(parsed) };
+      }
+      return { ok: false, errKey: 'err_json_bad' };
+    } catch (e) {
+      return { ok: false, errKey: 'err_json_bad' };
+    }
+  }
+
+  var providers = [
+    { id: 'code', statusKey: 'prov_code', available: true },
+    { id: 'play', statusKey: 'prov_play', available: false },
+    { id: 'icloud', statusKey: 'prov_icloud', available: false }
+  ];
+
+  function registerNativeProvider(id, adapter) {
+    if (!id || !adapter || typeof adapter !== 'object') return false;
+    nativeAdapters[id] = adapter;
+    for (var i = 0; i < providers.length; i++) {
+      if (providers[i].id === id) providers[i].available = true;
+    }
+    return true;
+  }
+
+  function syncNativePush(d) {
+    var json = exportJson(d || SV.d);
+    for (var id in nativeAdapters) if (Object.prototype.hasOwnProperty.call(nativeAdapters, id)) {
+      try {
+        if (typeof nativeAdapters[id].push === 'function') nativeAdapters[id].push(json);
+      } catch (e) {}
+    }
+  }
+
+  return {
+    exportCode: exportCode,
+    importCode: importCode,
+    exportJson: exportJson,
+    importJson: importJson,
+    providers: providers,
+    registerNativeProvider: registerNativeProvider,
+    syncNativePush: syncNativePush
+  };
+})();
+if (typeof window !== 'undefined') window.KL_CLOUD = KL_CLOUD;
+
+/* ===================================================================== DUAL-BUS PROCEDURAL AUDIO & HAPTICS */
+var AU = (function () {
+  var ctx = null;
+  var master = null;
+  var musicBus = null;
+  var musicFilter = null;
+  var duckGain = null;
+  var sfxBus = null;
+  var noiseBuf = null;
+  var paused = false;
+  var timer = 0;
+  var stepIdx = 0;
+  var lastChordAt = -10;
+  var chordIdx = 0;
+
+  var CHORDS = [
+    [146.83, 220.00, 261.63, 329.63], // Dm9
+    [116.54, 174.61, 220.00, 293.66], // Bbmaj7
+    [98.00, 146.83, 220.00, 293.66],  // Gm9
+    [110.00, 164.81, 220.00, 293.66]  // Asus4
+  ];
+  var PLUCKS = [
+    [587.33, 659.25, 880.00, 523.25],
+    [587.33, 698.46, 880.00, 440.00],
+    [587.33, 659.25, 783.99, 440.00],
+    [659.25, 587.33, 880.00, 493.88]
+  ];
+
+  function ensure() {
+    if (ctx) return ctx;
+    var AC = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
+    if (!AC) return null;
+    try {
+      ctx = new AC();
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16;
+      comp.knee.value = 18;
+      comp.ratio.value = 4;
+      comp.attack.value = 0.005;
+      comp.release.value = 0.22;
+      comp.connect(ctx.destination);
+
+      master = ctx.createGain();
+      master.gain.value = 0.9;
+      master.connect(comp);
+
+      musicBus = ctx.createGain();
+      musicFilter = ctx.createBiquadFilter();
+      musicFilter.type = 'lowpass';
+      musicFilter.frequency.value = 720;
+      musicFilter.Q.value = 0.85;
+      duckGain = ctx.createGain();
+      duckGain.gain.value = 1;
+      musicBus.connect(musicFilter);
+      musicFilter.connect(duckGain);
+      duckGain.connect(master);
+
+      sfxBus = ctx.createGain();
+      sfxBus.connect(master);
+
+      var len = Math.floor(ctx.sampleRate * 1.5);
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var ch = noiseBuf.getChannelData(0);
+      for (var i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+
+      applyAudioSettings();
+      startMusicLoop();
+      return ctx;
+    } catch (e) {
+      ctx = null;
+      return null;
+    }
+  }
+
+  function unlock() {
+    var c = ensure();
+    if (!c) return null;
+    try {
+      if (c.state === 'suspended' && !paused) c.resume();
+    } catch (e) {}
+    applyAudioSettings();
+    return c;
+  }
+
+  function applyAudioSettings() {
+    if (!ctx || !musicBus || !sfxBus) return;
+    var now = ctx.currentTime;
+    var mOn = (typeof SV !== 'undefined' && SV.d) ? !!SV.d.musicOn : true;
+    var sOn = (typeof SV !== 'undefined' && SV.d) ? !!SV.d.sfxOn : true;
+    var mVol = (typeof SV !== 'undefined' && SV.d) ? SV.d.musicVol : 0.55;
+    var sVol = (typeof SV !== 'undefined' && SV.d) ? SV.d.sfxVol : 0.85;
+    var mTarget = (mOn && !paused) ? Math.max(0, mVol) * 0.42 : 0;
+    var sTarget = (sOn && !paused) ? Math.max(0, sVol) * 0.82 : 0;
+    try {
+      musicBus.gain.setTargetAtTime(mTarget, now, 0.05);
+      sfxBus.gain.setTargetAtTime(sTarget, now, 0.03);
+    } catch (e) {}
+  }
+
+  function duckMusic(sec) {
+    if (!ctx || !duckGain) return;
+    var dur = sec || 0.7;
+    var now = ctx.currentTime;
+    try {
+      duckGain.gain.cancelScheduledValues(now);
+      duckGain.gain.setValueAtTime(Math.max(0.28, duckGain.gain.value), now);
+      duckGain.gain.linearRampToValueAtTime(0.32, now + 0.06);
+      duckGain.gain.setTargetAtTime(1.0, now + dur * 0.45, dur * 0.35);
+    } catch (e) {}
+  }
+
+  function setAudioPaused(p) {
+    paused = !!p;
+    if (!ctx) return;
+    try {
+      if (paused && ctx.state === 'running') ctx.suspend();
+      else if (!paused && ctx.state === 'suspended') ctx.resume();
+    } catch (e) {}
+    applyAudioSettings();
+  }
+
+  function playPadChord(notes, t0) {
+    if (!ctx || !musicBus) return;
+    for (var i = 0; i < notes.length; i++) {
+      try {
+        var o = ctx.createOscillator();
+        var g = ctx.createGain();
+        o.type = (i % 2 === 0) ? 'triangle' : 'sine';
+        o.frequency.setValueAtTime(notes[i], t0);
+        o.detune.setValueAtTime((i - 1.5) * 4, t0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(0.085, t0 + 0.9);
+        g.gain.setValueAtTime(0.08, t0 + 2.1);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.7);
+        o.connect(g);
+        g.connect(musicBus);
+        o.start(t0);
+        o.stop(t0 + 3.75);
+      } catch (e) {}
+    }
+  }
+
+  function playPluck(freq, t0, vol) {
+    if (!ctx || !musicBus) return;
+    try {
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol || 0.055, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.05);
+      o.connect(g);
+      g.connect(musicBus);
+      o.start(t0);
+      o.stop(t0 + 1.1);
+    } catch (e) {}
+  }
+
+  function playRadarPulse(t0) {
+    if (!ctx || !musicBus) return;
+    try {
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(293.66, t0);
+      o.frequency.exponentialRampToValueAtTime(220, t0 + 0.14);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(0.065, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+      o.connect(g);
+      g.connect(musicBus);
+      o.start(t0);
+      o.stop(t0 + 0.24);
+    } catch (e) {}
+  }
+
+  function tickMusic() {
+    if (!ctx || paused || ctx.state !== 'running') return;
+    if (typeof SV !== 'undefined' && SV.d && (!SV.d.musicOn || SV.d.musicVol <= 0.01)) return;
+    var now = ctx.currentTime;
+    var t0 = now + 0.06;
+    if (lastChordAt < 0 || now - lastChordAt >= 3.15) {
+      playPadChord(CHORDS[chordIdx % CHORDS.length], t0);
+      lastChordAt = now;
+      chordIdx = (chordIdx + 1) % CHORDS.length;
+    }
+    var curChord = (chordIdx + CHORDS.length - 1) % CHORDS.length;
+    var scale = PLUCKS[curChord];
+    if (stepIdx % 2 === 0) {
+      var note = scale[(stepIdx / 2) % scale.length];
+      playPluck(note, t0, 0.048);
+    }
+    var warnActive = (typeof G !== 'undefined' && G.scr === 'game' && G.fc && G.fc.booms && G.fc.booms.length > 0);
+    if (warnActive && stepIdx % 2 === 1) {
+      playRadarPulse(t0 + 0.04);
+    }
+    stepIdx = (stepIdx + 1) % 8;
+  }
+
+  function startMusicLoop() {
+    if (timer) return;
+    timer = setInterval(tickMusic, 400);
+  }
+
+  function tone(f1, f2, dur, type, vol, delay) {
+    var c = unlock();
+    if (!c || !sfxBus || (typeof SV !== 'undefined' && SV.d && !SV.d.sfxOn)) return;
+    var t0 = c.currentTime + (delay || 0);
+    try {
+      var o = c.createOscillator();
+      var g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(Math.max(20, f1), t0);
+      if (f2 && f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol || 0.16, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g);
+      g.connect(sfxBus);
+      o.start(t0);
+      o.stop(t0 + dur + 0.03);
+    } catch (e) {}
+  }
+
+  function noise(dur, freq, q, vol, delay, endFreq) {
+    var c = unlock();
+    if (!c || !sfxBus || !noiseBuf || (typeof SV !== 'undefined' && SV.d && !SV.d.sfxOn)) return;
+    var t0 = c.currentTime + (delay || 0);
+    try {
+      var src = c.createBufferSource();
+      src.buffer = noiseBuf;
+      var flt = c.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(freq || 800, t0);
+      if (endFreq) flt.frequency.exponentialRampToValueAtTime(Math.max(60, endFreq), t0 + dur);
+      flt.Q.value = q || 1.2;
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol || 0.16, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(flt);
+      flt.connect(g);
+      g.connect(sfxBus);
+      src.start(t0);
+      src.stop(t0 + dur + 0.03);
+    } catch (e) {}
+  }
+
+  return {
+    ensure: ensure,
+    unlock: unlock,
+    applyAudioSettings: applyAudioSettings,
+    duckMusic: duckMusic,
+    setAudioPaused: setAudioPaused,
+    tone: tone,
+    noise: noise
+  };
+})();
+
+function buzz(ms) {
+  try {
+    if (typeof SV !== 'undefined' && SV.d && !SV.d.hapticsOn) return;
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(ms || 12);
+    }
+  } catch (e) {}
+}
+
+var SFX = {
+  click: function () { AU.tone(680, 520, 0.055, 'sine', 0.11); },
+  sel: function () { AU.tone(520, 820, 0.08, 'triangle', 0.14); },
+  thrust: function () {
+    AU.noise(0.18, 520, 1.4, 0.18, 0, 1100);
+    AU.tone(140, 230, 0.16, 'triangle', 0.17);
+  },
+  whoosh: function () {
+    AU.noise(0.24, 340, 0.9, 0.13, 0, 960);
+    AU.tone(240, 420, 0.2, 'sine', 0.09);
+  },
+  zap: function () {
+    AU.tone(840, 1320, 0.08, 'triangle', 0.14);
+    AU.tone(1320, 1760, 0.11, 'sine', 0.13, 0.06);
+  },
+  boom: function () {
+    AU.duckMusic(0.8);
+    AU.noise(0.45, 280, 0.7, 0.28, 0, 80);
+    AU.tone(115, 34, 0.42, 'sawtooth', 0.22);
+    AU.tone(72, 28, 0.48, 'sine', 0.24);
+  },
+  burn: function () {
+    AU.duckMusic(0.5);
+    AU.noise(0.38, 620, 1.1, 0.2, 0, 1700);
+    AU.tone(420, 880, 0.22, 'triangle', 0.14, 0.05);
+    AU.tone(987, 1318, 0.18, 'sine', 0.12, 0.16);
+  },
+  laser: function () {
+    AU.tone(1680, 260, 0.22, 'sawtooth', 0.15);
+    AU.tone(1200, 420, 0.18, 'sine', 0.12);
+    AU.noise(0.1, 1800, 2.2, 0.1, 0, 500);
+  },
+  sail: function () {
+    AU.noise(0.32, 1100, 1.8, 0.12, 0, 2200);
+    AU.tone(440, 440, 0.26, 'sine', 0.1);
+    AU.tone(659, 659, 0.26, 'triangle', 0.09, 0.06);
+    AU.tone(987, 987, 0.3, 'sine', 0.08, 0.12);
+  },
+  win: function () {
+    AU.duckMusic(1.1);
+    var n = [523.25, 659.25, 783.99, 987.77, 1174.66];
+    for (var i = 0; i < n.length; i++) {
+      AU.tone(n[i], n[i], 0.34, 'triangle', 0.14, i * 0.075);
+    }
+  },
+  ach: function () {
+    AU.duckMusic(0.8);
+    AU.tone(783.99, 783.99, 0.18, 'sine', 0.15, 0);
+    AU.tone(987.77, 987.77, 0.2, 'sine', 0.15, 0.09);
+    AU.tone(1174.66, 1174.66, 0.22, 'triangle', 0.16, 0.18);
+    AU.tone(1567.98, 1567.98, 0.38, 'sine', 0.15, 0.27);
+  },
+  fail: function () {
+    AU.duckMusic(0.6);
+    AU.tone(330, 247, 0.22, 'triangle', 0.16, 0);
+    AU.tone(247, 185, 0.25, 'triangle', 0.16, 0.18);
+    AU.tone(185, 130, 0.38, 'sawtooth', 0.13, 0.36);
+  },
+  warn: function () {
+    AU.tone(587, 587, 0.09, 'sine', 0.11, 0);
+    AU.tone(440, 440, 0.14, 'sine', 0.1, 0.11);
+  },
+  undo: function () { AU.tone(620, 380, 0.11, 'triangle', 0.12); },
+  hint: function () {
+    AU.tone(523.25, 523.25, 0.16, 'sine', 0.12, 0);
+    AU.tone(659.25, 659.25, 0.18, 'sine', 0.12, 0.08);
+    AU.tone(783.99, 783.99, 0.26, 'triangle', 0.13, 0.16);
+  }
+};
+
+/* ===================================================================== CANVAS ART, ORBIT VISUALS & SVG PATCHES */
+var V = { w: 360, h: 360, dpr: 2, cx: 180, cy: 180, maxR: 150, earth: 40, k: 16, rings: [] };
+var P = [];
+var FLOATS = [];
+var SHOCKS = [];
+var TRAILS = [];
+var STARS = [];
+var roInst = null;
+
+var RING_COL = ['#38bdf8', '#60a5fa', '#818cf8', '#a78bfa'];
+
+function initStars() {
+  if (STARS.length) return;
+  for (var i = 0; i < 85; i++) {
+    STARS.push({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.5 + Math.random() * 1.4,
+      ph: Math.random() * 6.28,
+      sp: 0.8 + Math.random() * 1.6,
+      tint: i % 9 === 0 ? '#bae6fd' : (i % 13 === 0 ? '#fde68a' : '#e2e8f0')
+    });
+  }
+}
+
+function computeRings(n) {
+  var maxR = V.maxR || 150;
+  var out = [];
+  if (n <= 3) {
+    out = [maxR * 0.46, maxR * 0.70, maxR * 0.94];
+  } else {
+    for (var i = 0; i < n; i++) {
+      out.push(maxR * (0.45 + i * (0.50 / (n - 1))));
+    }
+  }
+  return out;
+}
+
+function ringRad(r) {
+  var rs = V.rings;
+  if (!rs || !rs.length) return V.earth * 1.6;
+  var n = rs.length;
+  var d0 = (n > 1) ? (rs[1] - rs[0]) : (rs[0] * 0.45);
+  var dLast = (n > 1) ? (rs[n - 1] - rs[n - 2]) : d0;
+  if (r <= 0) return Math.max(V.earth * 0.85, rs[0] + r * d0);
+  if (r >= n - 1) return rs[n - 1] + (r - (n - 1)) * dLast;
+  var lo = Math.floor(r);
+  var f = r - lo;
+  return rs[lo] + (rs[lo + 1] - rs[lo]) * f;
+}
+
+function ang(s) {
+  var N = (typeof KL !== 'undefined' && KL.N) ? KL.N : 12;
+  return -Math.PI / 2 - (s / N) * Math.PI * 2;
+}
+
+function pos(r, s) {
+  var a = ang(s);
+  var rad = ringRad(r);
+  return { x: V.cx + Math.cos(a) * rad, y: V.cy + Math.sin(a) * rad };
+}
+
+function angLerp(s0, s1, u) {
+  var N = (typeof KL !== 'undefined' && KL.N) ? KL.N : 12;
+  var ds = ((s1 - s0) % N + N) % N;
+  if (ds === 0 && Math.abs(s1 - s0) > 0.1) ds = 0;
+  return (s0 + ds * u) % N;
+}
+
+function layout() {
+  initStars();
+  var cv = document.getElementById('cv');
+  if (cv && cv.parentElement) {
+    var box = cv.parentElement.getBoundingClientRect();
+    var w = Math.max(240, Math.floor(box.width));
+    var h = Math.max(240, Math.floor(box.height));
+    var dpr = Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    V.w = w;
+    V.h = h;
+    V.dpr = dpr;
+    V.cx = w * 0.5;
+    V.cy = h * 0.5;
+    V.maxR = Math.min(w, h) * 0.435;
+    V.earth = V.maxR * 0.27;
+    V.k = Math.max(10, Math.min(18, Math.min(w, h) * 0.041));
+    var nRings = (typeof G !== 'undefined' && G.st && G.st.rings) ? G.st.rings : 3;
+    V.rings = computeRings(nRings);
+  }
+  var tcv = document.getElementById('title-cv');
+  if (tcv && tcv.parentElement) {
+    var tb = tcv.parentElement.getBoundingClientRect();
+    var tw = Math.max(240, Math.floor(tb.width));
+    var th = Math.max(240, Math.floor(tb.height));
+    var tdpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+    if (tcv.width !== Math.round(tw * tdpr) || tcv.height !== Math.round(th * tdpr)) {
+      tcv.width = Math.round(tw * tdpr);
+      tcv.height = Math.round(th * tdpr);
+    }
+  }
+  if (!roInst && typeof ResizeObserver !== 'undefined') {
+    var bd = document.querySelector('.board');
+    if (bd) {
+      roInst = new ResizeObserver(function () { layout(); });
+      roInst.observe(bd);
+    }
+  }
+}
+
+function burst(x, y, col, n, spd, sz) {
+  n = n || 14;
+  spd = spd || 95;
+  sz = sz || 2.8;
+  for (var i = 0; i < n; i++) {
+    var a = Math.random() * 6.283;
+    var v = spd * (0.35 + Math.random() * 0.75);
+    P.push({
+      x: x, y: y,
+      vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+      col: col || '#fbbf24',
+      life: 0, max: 0.45 + Math.random() * 0.35,
+      sz: sz * (0.7 + Math.random() * 0.6)
+    });
+  }
+}
+
+function shock(x, y, col, maxR) {
+  SHOCKS.push({ x: x, y: y, col: col || '#fb7185', life: 0, max: 0.5, maxR: maxR || 46 });
+}
+
+function floatTxt(x, y, txt, col) {
+  FLOATS.push({ x: x, y: y, txt: txt, col: col || '#f8fafc', life: 0, max: 1.05 });
+}
+
+function addTrail(x, y, col) {
+  TRAILS.push({ x: x, y: y, col: col || '#38bdf8', life: 0, max: 0.36 });
+  if (TRAILS.length > 160) TRAILS.shift();
+}
+
+function stepFX(dt) {
+  for (var i = P.length - 1; i >= 0; i--) {
+    var p = P[i];
+    p.life += dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= 0.94;
+    p.vy *= 0.94;
+    if (p.life >= p.max) P.splice(i, 1);
+  }
+  for (var j = FLOATS.length - 1; j >= 0; j--) {
+    FLOATS[j].life += dt;
+    FLOATS[j].y -= 26 * dt;
+    if (FLOATS[j].life >= FLOATS[j].max) FLOATS.splice(j, 1);
+  }
+  for (var k = SHOCKS.length - 1; k >= 0; k--) {
+    SHOCKS[k].life += dt;
+    if (SHOCKS[k].life >= SHOCKS[k].max) SHOCKS.splice(k, 1);
+  }
+  for (var l = TRAILS.length - 1; l >= 0; l--) {
+    TRAILS[l].life += dt;
+    if (TRAILS[l].life >= TRAILS[l].max) TRAILS.splice(l, 1);
+  }
+}
+
+function drawStars(ctx, w, h, tm) {
+  initStars();
+  var bg = ctx.createRadialGradient(w * 0.5, h * 0.46, w * 0.05, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+  bg.addColorStop(0, '#0f1b38');
+  bg.addColorStop(0.55, '#091024');
+  bg.addColorStop(1, '#040712');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle nebula wash
+  ctx.save();
+  ctx.globalAlpha = 0.14;
+  var nb1 = ctx.createRadialGradient(w * 0.22, h * 0.25, 4, w * 0.22, h * 0.25, w * 0.42);
+  nb1.addColorStop(0, '#38bdf8');
+  nb1.addColorStop(1, 'transparent');
+  ctx.fillStyle = nb1;
+  ctx.fillRect(0, 0, w, h);
+  var nb2 = ctx.createRadialGradient(w * 0.82, h * 0.78, 4, w * 0.82, h * 0.78, w * 0.45);
+  nb2.addColorStop(0, '#818cf8');
+  nb2.addColorStop(1, 'transparent');
+  ctx.fillStyle = nb2;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+
+  for (var i = 0; i < STARS.length; i++) {
+    var st = STARS[i];
+    var a = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(tm * st.sp + st.ph));
+    ctx.globalAlpha = a;
+    ctx.fillStyle = st.tint;
+    ctx.beginPath();
+    ctx.arc(st.x * w, st.y * h, st.r, 0, 6.283);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawEarth(ctx, cx, cy, R, tm, burnGlow) {
+  // Atmospheric corona
+  var atm = ctx.createRadialGradient(cx, cy, R * 0.82, cx, cy, R * 1.48);
+  atm.addColorStop(0, burnGlow ? 'rgba(251,146,60,0.42)' : 'rgba(56,189,248,0.34)');
+  atm.addColorStop(0.55, burnGlow ? 'rgba(249,115,22,0.16)' : 'rgba(14,165,233,0.12)');
+  atm.addColorStop(1, 'rgba(14,165,233,0)');
+  ctx.fillStyle = atm;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 1.48, 0, 6.283);
+  ctx.fill();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, 6.283);
+  ctx.clip();
+
+  // Ocean gradient (sunlit top-left to night bottom-right)
+  var oc = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.35, R * 0.1, cx, cy, R * 1.18);
+  oc.addColorStop(0, '#38bdf8');
+  oc.addColorStop(0.5, '#0369a1');
+  oc.addColorStop(1, '#081b38');
+  ctx.fillStyle = oc;
+  ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+  // Drifting stylized continents
+  var drift = (tm * 0.045) % 6.283;
+  ctx.fillStyle = 'rgba(52, 211, 153, 0.56)';
+  var blobs = [
+    { x: -0.35, y: -0.22, rx: 0.32, ry: 0.2, rot: 0.3 },
+    { x: 0.28, y: 0.08, rx: 0.28, ry: 0.34, rot: -0.2 },
+    { x: -0.18, y: 0.42, rx: 0.26, ry: 0.14, rot: 0.1 },
+    { x: 0.55, y: -0.38, rx: 0.22, ry: 0.18, rot: -0.4 }
+  ];
+  for (var b = 0; b < blobs.length; b++) {
+    var bl = blobs[b];
+    var ox = ((bl.x + Math.sin(drift + b) * 0.25)) * R;
+    var oy = bl.y * R;
+    ctx.save();
+    ctx.translate(cx + ox, cy + oy);
+    ctx.rotate(bl.rot);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, bl.rx * R, bl.ry * R, 0, 0, 6.283);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Night-side terminator + city lights
+  var sh = ctx.createLinearGradient(cx - R * 0.6, cy - R * 0.6, cx + R * 0.9, cy + R * 0.9);
+  sh.addColorStop(0, 'rgba(255,255,255,0.06)');
+  sh.addColorStop(0.5, 'rgba(4,10,24,0)');
+  sh.addColorStop(1, 'rgba(3,7,18,0.68)');
+  ctx.fillStyle = sh;
+  ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+  ctx.fillStyle = 'rgba(253, 224, 71, 0.72)';
+  var cities = [[0.32, 0.22], [0.46, 0.12], [0.18, 0.46], [0.54, 0.35], [0.28, 0.62]];
+  for (var c = 0; c < cities.length; c++) {
+    ctx.beginPath();
+    ctx.arc(cx + cities[c][0] * R, cy + cities[c][1] * R, Math.max(1, R * 0.032), 0, 6.283);
+    ctx.fill();
+  }
+
+  // Cloud wisps
+  ctx.strokeStyle = 'rgba(241, 245, 249, 0.28)';
+  ctx.lineWidth = Math.max(1.2, R * 0.06);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(cx - R * 0.15, cy - R * 0.1, R * 0.78, -2.5 + Math.sin(tm * 0.2) * 0.1, -1.3);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx + R * 0.1, cy + R * 0.15, R * 0.65, 0.5, 1.45);
+  ctx.stroke();
+
+  // Polar aurora rim
+  var aur = ctx.createLinearGradient(cx - R * 0.5, cy - R, cx + R * 0.5, cy - R * 0.65);
+  aur.addColorStop(0, 'rgba(52,211,153,0)');
+  aur.addColorStop(0.5, 'rgba(52,211,153,0.45)');
+  aur.addColorStop(1, 'rgba(56,189,248,0)');
+  ctx.strokeStyle = aur;
+  ctx.lineWidth = Math.max(1.5, R * 0.08);
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 0.9, -Math.PI * 0.72, -Math.PI * 0.28);
+  ctx.stroke();
+
+  ctx.restore();
+
+  // Crisp Earth rim
+  ctx.strokeStyle = burnGlow ? 'rgba(251, 146, 60, 0.85)' : 'rgba(125, 211, 252, 0.6)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, 6.283);
+  ctx.stroke();
+}
+
+function drawSat(ctx, x, y, k, tm, worried, sel, ghost) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (ghost) ctx.globalAlpha = 0.34;
+  if (sel) {
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, k * 1.15 + Math.sin(tm * 5) * 1.5, 0, 6.283);
+    ctx.stroke();
+  }
+  // Solar wings
+  ctx.fillStyle = worried ? '#f43f5e' : '#0284c7';
+  ctx.strokeStyle = worried ? '#fecdd3' : '#7dd3fc';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.roundRect(-k * 1.05, -k * 0.26, k * 0.65, k * 0.52, 2);
+  ctx.roundRect(k * 0.4, -k * 0.26, k * 0.65, k * 0.52, 2);
+  ctx.fill();
+  ctx.stroke();
+  // Solar grid line
+  ctx.strokeStyle = 'rgba(224, 242, 254, 0.45)';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(-k * 0.72, -k * 0.26); ctx.lineTo(-k * 0.72, k * 0.26);
+  ctx.moveTo(k * 0.72, -k * 0.26); ctx.lineTo(k * 0.72, k * 0.26);
+  ctx.stroke();
+
+  // Bus body
+  ctx.fillStyle = worried ? '#ffe4e6' : '#e2e8f0';
+  ctx.strokeStyle = worried ? '#fb7185' : '#334155';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.roundRect(-k * 0.38, -k * 0.38, k * 0.76, k * 0.76, 3);
+  ctx.fill();
+  ctx.stroke();
+
+  // Dish antenna
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.arc(0, -k * 0.56, k * 0.22, 0.35, Math.PI - 0.35);
+  ctx.stroke();
+
+  // Telemetry LED or alert eyes
+  if (worried && !ghost) {
+    ctx.fillStyle = '#e11d48';
+    ctx.beginPath();
+    ctx.arc(-k * 0.14, -k * 0.04, k * 0.09, 0, 6.283);
+    ctx.arc(k * 0.14, -k * 0.04, k * 0.09, 0, 6.283);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = (Math.sin(tm * 4) > 0) ? '#34d399' : '#059669';
+    ctx.beginPath();
+    ctx.arc(0, 0, k * 0.12, 0, 6.283);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawSta(ctx, x, y, k, tm, worried, sel, ghost) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (ghost) ctx.globalAlpha = 0.34;
+  var r = k * 1.18;
+  if (sel) {
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.25 + Math.sin(tm * 5) * 1.5, 0, 6.283);
+    ctx.stroke();
+  }
+  // Golden twin double-arrays
+  ctx.fillStyle = worried ? '#f43f5e' : '#eab308';
+  ctx.strokeStyle = '#fef08a';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.roundRect(-r * 1.18, -r * 0.62, r * 0.52, r * 0.45, 2);
+  ctx.roundRect(-r * 1.18, r * 0.17, r * 0.52, r * 0.45, 2);
+  ctx.roundRect(r * 0.66, -r * 0.62, r * 0.52, r * 0.45, 2);
+  ctx.roundRect(r * 0.66, r * 0.17, r * 0.52, r * 0.45, 2);
+  ctx.fill();
+  ctx.stroke();
+  // Truss backbone
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(-r * 0.72, -r * 0.1, r * 1.44, r * 0.2);
+  // Central pressurized module
+  ctx.fillStyle = worried ? '#fecdd3' : '#f8fafc';
+  ctx.strokeStyle = worried ? '#e11d48' : '#38bdf8';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.roundRect(-r * 0.32, -r * 0.48, r * 0.64, r * 0.96, 4);
+  ctx.fill();
+  ctx.stroke();
+  // Cupola viewport
+  ctx.fillStyle = worried ? '#e11d48' : '#0ea5e9';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.17, 0, 6.283);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawDeb(ctx, x, y, k, tm, o, sel, ghost) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (ghost) ctx.globalAlpha = 0.32;
+
+  // Eccentric halo
+  if (o.e >= 0 && !ghost) {
+    ctx.strokeStyle = 'rgba(167, 139, 250, ' + (0.45 + 0.35 * Math.sin(tm * 4)) + ')';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.arc(0, 0, k * 0.96, 0, 6.283);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  if (sel) {
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, k * 1.12 + Math.sin(tm * 5) * 1.5, 0, 6.283);
+    ctx.stroke();
+  }
+
+  // Drag sail kite if deployed (o.g means drag sail active)
+  if (o.g) {
+    ctx.fillStyle = 'rgba(244, 114, 182, 0.36)';
+    ctx.strokeStyle = '#f472b6';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(0, -k * 0.15);
+    ctx.lineTo(-k * 0.85, -k * 0.95);
+    ctx.lineTo(k * 0.85, -k * 0.95);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Tumbling jagged scrap
+  ctx.rotate((o.id * 1.3) + (ghost ? 0 : tm * 0.9));
+  ctx.fillStyle = (o.e >= 0) ? '#c084fc' : '#fb7185';
+  ctx.strokeStyle = (o.e >= 0) ? '#f3e8ff' : '#ffe4e6';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(-k * 0.56, -k * 0.25);
+  ctx.lineTo(k * 0.1, -k * 0.58);
+  ctx.lineTo(k * 0.58, -k * 0.08);
+  ctx.lineTo(k * 0.28, k * 0.54);
+  ctx.lineTo(-k * 0.38, k * 0.42);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawTug(ctx, x, y, k, tm, o, sel, ghost, capSoon) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (ghost) ctx.globalAlpha = 0.34;
+  var r = k * 1.05;
+  if (sel) {
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.28 + Math.sin(tm * 5) * 1.6, 0, 6.283);
+    ctx.stroke();
+  }
+  if (capSoon && !ghost) {
+    ctx.strokeStyle = 'rgba(52, 211, 153, ' + (0.5 + 0.45 * Math.sin(tm * 7)) + ')';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.42, 0, 6.283);
+    ctx.stroke();
+  }
+
+  // Ion thruster glow
+  if (!ghost) {
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+    ctx.beginPath();
+    ctx.arc(0, r * 0.72, r * 0.25, 0, 6.283);
+    ctx.fill();
+  }
+
+  // Articulated capture pincers
+  ctx.strokeStyle = capSoon ? '#34d399' : '#fcd34d';
+  ctx.lineWidth = 2.1;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.42, -r * 0.35);
+  ctx.lineTo(-r * 0.62, -r * 0.88);
+  ctx.lineTo(-r * 0.25, -r * 0.96);
+  ctx.moveTo(r * 0.42, -r * 0.35);
+  ctx.lineTo(r * 0.62, -r * 0.88);
+  ctx.lineTo(r * 0.25, -r * 0.96);
+  ctx.stroke();
+
+  // Main armored tug hull
+  ctx.fillStyle = '#f59e0b';
+  ctx.strokeStyle = '#fef3c7';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 0.72);
+  ctx.lineTo(r * 0.64, -r * 0.15);
+  ctx.lineTo(r * 0.48, r * 0.65);
+  ctx.lineTo(-r * 0.48, r * 0.65);
+  ctx.lineTo(-r * 0.64, -r * 0.15);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Cargo hold pips showing captured debris count vs cap
+  var cap = (typeof G !== 'undefined' && G.st && G.st.cap) ? G.st.cap : 2;
+  var c = o.c || 0;
+  var gap = r * 0.34;
+  var x0 = -((cap - 1) * gap) * 0.5;
+  for (var i = 0; i < cap; i++) {
+    ctx.fillStyle = (i < c) ? '#fb7185' : '#451a03';
+    ctx.strokeStyle = '#fef3c7';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(x0 + i * gap, r * 0.14, r * 0.14, 0, 6.283);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawOnOrbitMedallion(ctx, x, y, kind, tm, capHighlight, pulseTut) {
+  var r = 16;
+  ctx.save();
+  ctx.translate(x, y);
+  var pulse = pulseTut ? (1 + 0.12 * Math.sin(tm * 7)) : (1 + 0.05 * Math.sin(tm * 4));
+  ctx.scale(pulse, pulse);
+
+  var fillCol = '#0f172a';
+  var rimCol = '#38bdf8';
+  var glowCol = 'rgba(56, 189, 248, 0.38)';
+  if (kind === 'dump') {
+    fillCol = '#450a0a';
+    rimCol = '#fb923c';
+    glowCol = 'rgba(251, 146, 60, 0.48)';
+  } else if (capHighlight) {
+    fillCol = '#064e3b';
+    rimCol = '#34d399';
+    glowCol = 'rgba(52, 211, 153, 0.5)';
+  }
+
+  // Outer aura
+  ctx.fillStyle = glowCol;
+  ctx.beginPath();
+  ctx.arc(0, 0, r + 5, 0, 6.283);
+  ctx.fill();
+
+  // Medallion body
+  ctx.fillStyle = fillCol;
+  ctx.strokeStyle = rimCol;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, 6.283);
+  ctx.fill();
+  ctx.stroke();
+
+  // Glyph
+  ctx.fillStyle = rimCol;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if (kind === 'dump') {
+    ctx.font = 'bold 15px system-ui, sans-serif';
+    ctx.fillText('🔥', 0, 1);
+  } else if (kind === 'up') {
+    ctx.beginPath();
+    ctx.moveTo(0, -7);
+    ctx.lineTo(7, 5);
+    ctx.lineTo(-7, 5);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(0, 7);
+    ctx.lineTo(7, -5);
+    ctx.lineTo(-7, -5);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawRings(ctx, st, tm) {
+  var N = (typeof KL !== 'undefined' && KL.N) ? KL.N : 12;
+  var SPD = (typeof KL !== 'undefined' && KL.SPEED) ? KL.SPEED : [3, 2, 1, 0];
+
+  // Clock spokes
+  for (var s = 0; s < N; s++) {
+    var a = ang(s);
+    var r0 = V.earth * 1.15;
+    var r1 = V.rings[V.rings.length - 1] + 8;
+    ctx.strokeStyle = (s % 3 === 0) ? 'rgba(148, 163, 184, 0.22)' : 'rgba(148, 163, 184, 0.1)';
+    ctx.lineWidth = (s % 3 === 0) ? 1.2 : 0.8;
+    ctx.beginPath();
+    ctx.moveTo(V.cx + Math.cos(a) * r0, V.cy + Math.sin(a) * r0);
+    ctx.lineTo(V.cx + Math.cos(a) * r1, V.cy + Math.sin(a) * r1);
+    ctx.stroke();
+  }
+
+  // Highlight tug spokes when laser/sail available
+  if (st && (st.laser > 0 || st.sail > 0)) {
+    for (var ti = 0; ti < st.objs.length; ti++) {
+      var o = st.objs[ti];
+      if (o.t !== 'tug') continue;
+      var ta = ang(o.s);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(V.cx + Math.cos(ta) * V.earth * 1.1, V.cy + Math.sin(ta) * V.earth * 1.1);
+      ctx.lineTo(V.cx + Math.cos(ta) * (V.rings[V.rings.length - 1] + 10), V.cy + Math.sin(ta) * (V.rings[V.rings.length - 1] + 10));
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Orbit rings + animated direction chevrons
+  for (var r = 0; r < V.rings.length; r++) {
+    var rad = V.rings[r];
+    var col = RING_COL[r % RING_COL.length];
+    ctx.strokeStyle = col;
+    ctx.globalAlpha = (r === 3) ? 0.38 : 0.34;
+    ctx.lineWidth = (r === 3) ? 1.8 : 1.5;
+    if (r === 3) ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.arc(V.cx, V.cy, rad, 0, 6.283);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    var spd = SPD[r] || 0;
+    if (spd > 0) {
+      var nChev = spd + 1;
+      for (var c = 0; c < nChev; c++) {
+        var ca = -tm * (0.35 * spd) + (c / nChev) * 6.283;
+        var cxp = V.cx + Math.cos(ca) * rad;
+        var cyp = V.cy + Math.sin(ca) * rad;
+        ctx.save();
+        ctx.translate(cxp, cyp);
+        // counter-clockwise tangent angle is ca - PI/2
+        ctx.rotate(ca - Math.PI / 2);
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = 0.62;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-4, -3.5);
+        ctx.lineTo(3, 0);
+        ctx.lineTo(-4, 3.5);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // Compact ring-speed legend in bottom-left margin
+  drawLegend(ctx, st ? st.rings : 3);
+}
+
+function drawLegend(ctx, nRings) {
+  var SPD = (typeof KL !== 'undefined' && KL.SPEED) ? KL.SPEED : [3, 2, 1, 0];
+  var lbl = (typeof t === 'function') ? t('legend_hdr') : 'SLOTS/TURN';
+  ctx.save();
+  ctx.font = '700 10px system-ui, sans-serif';
+  ctx.fillStyle = 'rgba(148, 163, 184, 0.78)';
+  ctx.textAlign = 'left';
+  ctx.fillText(lbl, 10, V.h - 24);
+  var x = 10;
+  for (var r = 0; r < nRings; r++) {
+    var col = RING_COL[r % RING_COL.length];
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(x + 4, V.h - 11, 4, 0, 6.283);
+    ctx.fill();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '700 11px system-ui, sans-serif';
+    var tx = '+' + (SPD[r] || 0);
+    ctx.fillText(tx, x + 11, V.h - 7);
+    x += 34;
+  }
+  ctx.restore();
+}
+
+function drawBoard(tm) {
+  var cv = document.getElementById('cv');
+  if (!cv) return;
+  var ctx = cv.getContext('2d');
+  if (!ctx) return;
+  var st = (typeof G !== 'undefined') ? G.st : null;
+  if (!st) return;
+
+  V.rings = computeRings(st.rings);
+  ctx.save();
+  ctx.scale(V.dpr, V.dpr);
+  drawStars(ctx, V.w, V.h, tm);
+  drawRings(ctx, st, tm);
+
+  var selO = (typeof G !== 'undefined' && G.sel != null && typeof KL !== 'undefined') ? KL.byId(st, G.sel) : null;
+  var burnGlow = !!(selO && selO.t === 'tug' && selO.r === 0 && selO.c > 0);
+  drawEarth(ctx, V.cx, V.cy, V.earth, tm, burnGlow);
+
+  // Orbit motion trails
+  for (var tr = 0; tr < TRAILS.length; tr++) {
+    var pt = TRAILS[tr];
+    ctx.globalAlpha = (1 - pt.life / pt.max) * 0.45;
+    ctx.fillStyle = pt.col;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 2.6, 0, 6.283);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Next-turn forecast ghosts & collision warnings
+  var fc = (typeof G !== 'undefined' && !G.anim) ? G.fc : null;
+  var worriedIds = {};
+  var capTugIds = {};
+  if (fc && fc.booms) {
+    for (var b = 0; b < fc.booms.length; b++) {
+      var bm = fc.booms[b];
+      if (bm.ids) for (var q = 0; q < bm.ids.length; q++) worriedIds[bm.ids[q]] = true;
+      var bp = pos(bm.r, bm.s);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 113, 133, ' + (0.55 + 0.4 * Math.sin(tm * 8)) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(bp.x, bp.y, V.k * 1.1, 0, 6.283);
+      ctx.stroke();
+      ctx.fillStyle = '#fb7185';
+      ctx.font = '800 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('⚠', bp.x, bp.y - V.k * 1.45);
+      ctx.restore();
+    }
+  }
+  if (fc && fc.caps) {
+    for (var c = 0; c < fc.caps.length; c++) {
+      capTugIds[fc.caps[c].tug] = true;
+    }
+  }
+
+  // Draw forecast ghosts
+  if (fc && fc.state && fc.state.objs) {
+    for (var gi = 0; gi < fc.state.objs.length; gi++) {
+      var go = fc.state.objs[gi];
+      var curO = (typeof KL !== 'undefined') ? KL.byId(st, go.id) : null;
+      var gp = pos(go.r, go.s);
+      if (curO && (curO.r !== go.r || curO.s !== go.s)) {
+        var cp = pos(curO.r, curO.s);
+        ctx.save();
+        ctx.strokeStyle = (go.t === 'deb') ? 'rgba(251,113,133,0.22)' : 'rgba(56,189,248,0.22)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cp.x, cp.y);
+        ctx.lineTo(gp.x, gp.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (go.t === 'sat') drawSat(ctx, gp.x, gp.y, V.k * 0.8, tm, false, false, true);
+      else if (go.t === 'sta') drawSta(ctx, gp.x, gp.y, V.k * 0.8, tm, false, false, true);
+      else if (go.t === 'tug') drawTug(ctx, gp.x, gp.y, V.k * 0.8, tm, go, false, true, false);
+      else if (go.t === 'deb') drawDeb(ctx, gp.x, gp.y, V.k * 0.8, tm, go, false, true);
+    }
+  }
+
+  // Resolve current object positions (interpolated when G.anim is running)
+  var anim = (typeof G !== 'undefined') ? G.anim : null;
+  var drawList = [];
+  for (var i = 0; i < st.objs.length; i++) {
+    var o = st.objs[i];
+    var r = o.r;
+    var s = o.s;
+    if (anim && anim.from && anim.from[o.id]) {
+      var fr = anim.from[o.id];
+      var u = Math.min(1, anim.t / anim.dur);
+      var eu = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      r = fr.r + (o.r - fr.r) * eu;
+      s = angLerp(fr.s, o.s, eu);
+      var tp = pos(r, s);
+      if (Math.random() < 0.45) {
+        addTrail(tp.x, tp.y, o.t === 'tug' ? '#fbbf24' : (o.t === 'deb' ? '#fb7185' : '#38bdf8'));
+      }
+    }
+    var p = pos(r, s);
+    drawList.push({ o: o, p: p });
+  }
+
+  // Draw laser beam flashes from anim
+  if (anim && anim.beams) {
+    var bu = 1 - Math.min(1, anim.t / anim.dur);
+    for (var bi = 0; bi < anim.beams.length; bi++) {
+      var bm0 = anim.beams[bi];
+      ctx.save();
+      ctx.strokeStyle = 'rgba(45, 212, 191, ' + bu + ')';
+      ctx.lineWidth = 3.5 * bu + 1;
+      ctx.beginPath();
+      ctx.moveTo(bm0.x1, bm0.y1);
+      ctx.lineTo(bm0.x2, bm0.y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Draw objects (debris first, friendly craft on top)
+  drawList.sort(function (a, b) {
+    var pa = a.o.t === 'deb' ? 0 : 1;
+    var pb = b.o.t === 'deb' ? 0 : 1;
+    return pa - pb;
+  });
+
+  for (var d = 0; d < drawList.length; d++) {
+    var it = drawList[d];
+    var obj = it.o;
+    var p0 = it.p;
+    var isSel = (selO && selO.id === obj.id);
+    if (obj.t === 'deb') drawDeb(ctx, p0.x, p0.y, V.k, tm, obj, isSel, false);
+    else if (obj.t === 'sat') drawSat(ctx, p0.x, p0.y, V.k, tm, !!worriedIds[obj.id], isSel, false);
+    else if (obj.t === 'sta') drawSta(ctx, p0.x, p0.y, V.k, tm, !!worriedIds[obj.id], isSel, false);
+    else if (obj.t === 'tug') drawTug(ctx, p0.x, p0.y, V.k, tm, obj, isSel, false, !!capTugIds[obj.id]);
+
+    // Hint target reticle
+    if (typeof G !== 'undefined' && G.hint && G.hint.id === obj.id) {
+      ctx.save();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.arc(p0.x, p0.y, V.k * 1.48 + Math.sin(tm * 8) * 2.5, 0, 6.283);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Interactive direct-tap on-orbit medallions (▲ Raise / ▼ Lower / 🔥 Deorbit)
+  if (typeof G !== 'undefined') G.hitActs = [];
+  if (selO && st.status === 'play' && !st.ap && !anim && typeof KL !== 'undefined') {
+    var leg = KL.legal(st);
+    var pCraft = pos(selO.r, selO.s);
+    for (var li = 0; li < leg.length; li++) {
+      var la = leg[li];
+      if (la.id !== selO.id) continue;
+      if (la.k !== 'up' && la.k !== 'down' && la.k !== 'dump') continue;
+      var targetR = la.k === 'up' ? selO.r + 1 : (la.k === 'down' ? selO.r - 1 : -0.55);
+      var mp = pos(targetR, selO.s);
+      mp.x = Math.max(24, Math.min(V.w - 24, mp.x));
+      mp.y = Math.max(24, Math.min(V.h - 24, mp.y));
+
+      // Guide beam from selected craft to arrow
+      ctx.save();
+      ctx.strokeStyle = la.k === 'dump' ? 'rgba(251, 146, 60, 0.55)' : 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(pCraft.x, pCraft.y);
+      ctx.lineTo(mp.x, mp.y);
+      ctx.stroke();
+      ctx.restore();
+
+      // Check if tug would capture debris immediately at targetR
+      var capHL = false;
+      if (selO.t === 'tug' && la.k !== 'dump') {
+        for (var oi = 0; oi < st.objs.length; oi++) {
+          var ob = st.objs[oi];
+          if (ob.t === 'deb' && ob.r === targetR && ob.s === selO.s && selO.c < st.cap) {
+            capHL = true;
+            break;
+          }
+        }
+      }
+      var tutPulse = (typeof G !== 'undefined' && G.hint && G.hint.id === selO.id && G.hint.k === la.k);
+      drawOnOrbitMedallion(ctx, mp.x, mp.y, la.k, tm, capHL, tutPulse);
+      if (typeof G !== 'undefined') G.hitActs.push({ k: la.k, x: mp.x, y: mp.y, r: 28 });
+    }
+  }
+
+  // Shockwaves, sparks & floating text
+  for (var si = 0; si < SHOCKS.length; si++) {
+    var sh0 = SHOCKS[si];
+    var u0 = sh0.life / sh0.max;
+    ctx.strokeStyle = sh0.col;
+    ctx.globalAlpha = 1 - u0;
+    ctx.lineWidth = 2.6 * (1 - u0) + 0.5;
+    ctx.beginPath();
+    ctx.arc(sh0.x, sh0.y, sh0.maxR * u0, 0, 6.283);
+    ctx.stroke();
+  }
+  for (var pi = 0; pi < P.length; pi++) {
+    var pt0 = P[pi];
+    ctx.globalAlpha = Math.max(0, 1 - pt0.life / pt0.max);
+    ctx.fillStyle = pt0.col;
+    ctx.beginPath();
+    ctx.arc(pt0.x, pt0.y, pt0.sz, 0, 6.283);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  for (var fi = 0; fi < FLOATS.length; fi++) {
+    var fl = FLOATS[fi];
+    var fa = Math.max(0, 1 - fl.life / fl.max);
+    ctx.save();
+    ctx.globalAlpha = fa;
+    ctx.font = '800 13px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(4, 7, 18, 0.85)';
+    ctx.strokeText(fl.txt, fl.x, fl.y);
+    ctx.fillStyle = fl.col;
+    ctx.fillText(fl.txt, fl.x, fl.y);
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function drawTitle(tm) {
+  var cv = document.getElementById('title-cv');
+  if (!cv) return;
+  var ctx = cv.getContext('2d');
+  if (!ctx) return;
+  var dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+  var w = cv.width / dpr;
+  var h = cv.height / dpr;
+  if (w < 10 || h < 10) return;
+
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  drawStars(ctx, w, h, tm);
+
+  var cx = w * 0.5;
+  var cy = h * 0.44;
+  var maxR = Math.min(w, h) * 0.44;
+  var earthR = maxR * 0.28;
+  var rings = [maxR * 0.50, maxR * 0.74, maxR * 0.96];
+
+  for (var r = 0; r < rings.length; r++) {
+    ctx.strokeStyle = RING_COL[r];
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rings[r], 0, 6.283);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  drawEarth(ctx, cx, cy, earthR, tm, false);
+
+  // Orbiting craft showcase
+  var a1 = -tm * 0.55;
+  var a2 = -tm * 0.34 + 2.1;
+  var a3 = -tm * 0.18 + 4.3;
+  drawTug(ctx, cx + Math.cos(a1) * rings[0], cy + Math.sin(a1) * rings[0], 14, tm, { id: 1, c: 1 }, false, false, true);
+  drawSat(ctx, cx + Math.cos(a2) * rings[1], cy + Math.sin(a2) * rings[1], 14, tm, false, false, false);
+  drawDeb(ctx, cx + Math.cos(a3) * rings[2], cy + Math.sin(a3) * rings[2], 13, tm, { id: 2, g: 0, e: 1 }, false, false);
+  drawDeb(ctx, cx + Math.cos(a1 + 2.7) * rings[0], cy + Math.sin(a1 + 2.7) * rings[0], 12, tm, { id: 3, g: 0, e: -1 }, false, false);
+  ctx.restore();
+}
+
+function paintIntro(cv, step, tm) {
+  if (!cv) return;
+  var box = cv.getBoundingClientRect();
+  var w = Math.max(220, Math.floor(box.width || 300));
+  var h = Math.max(150, Math.floor(box.height || 190));
+  var dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+  var ctx = cv.getContext('2d');
+  if (!ctx) return;
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  drawStars(ctx, w, h, tm);
+
+  var cx = w * 0.5;
+  var cy = h * 0.52;
+  var mR = Math.min(w, h) * 0.44;
+
+  if (step === 0) {
+    // Chapter 1: Kepler's Racetrack (+3, +2, +1, 0)
+    var rds = [mR * 0.46, mR * 0.72, mR * 0.96];
+    for (var i = 0; i < rds.length; i++) {
+      ctx.strokeStyle = RING_COL[i];
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rds[i], 0, 6.283);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    drawEarth(ctx, cx, cy, mR * 0.25, tm, false);
+    var spds = [3, 2, 1];
+    for (var j = 0; j < 3; j++) {
+      var a = -tm * spds[j] * 0.48 - j * 1.1;
+      var px = cx + Math.cos(a) * rds[j];
+      var py = cy + Math.sin(a) * rds[j];
+      ctx.strokeStyle = RING_COL[j];
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rds[j], a, a + 0.48);
+      ctx.stroke();
+      drawSat(ctx, px, py, 11, tm, false, j === 0, false);
+      ctx.fillStyle = RING_COL[j];
+      ctx.font = '800 11px system-ui, sans-serif';
+      ctx.fillText('+' + spds[j], px + 11, py - 9);
+    }
+  } else if (step === 1) {
+    // Chapter 2: Kessler Cascade Collision
+    ctx.strokeStyle = 'rgba(251, 113, 133, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, mR * 0.72, 0, 6.283);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    drawEarth(ctx, cx - mR * 0.4, cy + mR * 0.45, mR * 0.28, tm, false);
+    var phase = (tm * 0.55) % 1;
+    var bx = cx + mR * 0.08;
+    var by = cy - mR * 0.1;
+    if (phase < 0.48) {
+      var d = (0.48 - phase) * 95;
+      drawDeb(ctx, bx - d, by - 12, 12, tm, { id: 1, g: 0, e: -1 }, false, false);
+      drawSat(ctx, bx + d, by + 12, 12, tm, true, false, false);
+    } else {
+      var u = (phase - 0.48) / 0.52;
+      ctx.strokeStyle = 'rgba(251, 113, 133, ' + (1 - u) + ')';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(bx, by, 14 + u * 55, 0, 6.283);
+      ctx.stroke();
+      drawDeb(ctx, bx - u * 44, by - u * 26, 10, tm, { id: 2, g: 0, e: -1 }, false, false);
+      drawDeb(ctx, bx + u * 48, by + u * 20, 10, tm, { id: 3, g: 0, e: 1 }, false, false);
+      ctx.fillStyle = '#fb7185';
+      ctx.font = '800 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⚠ CASCADE!', bx, by - 18);
+    }
+  } else {
+    // Chapter 3: Tugs, Arrows, Lasers & Deorbit Burn
+    drawEarth(ctx, cx, cy + mR * 0.22, mR * 0.34, tm, true);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy + mR * 0.22, mR * 0.68, -2.8, -0.35);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy + mR * 0.22, mR * 1.02, -2.7, -0.45);
+    ctx.stroke();
+
+    var tx = cx - mR * 0.34;
+    var ty = cy - mR * 0.34;
+    drawTug(ctx, tx, ty, 13, tm, { id: 1, c: 1 }, true, false, true);
+    drawOnOrbitMedallion(ctx, tx, ty - 34, 'up', tm, true, true);
+    drawDeb(ctx, tx + 68, ty - 28, 12, tm, { id: 2, g: 0, e: -1 }, false, false);
+    // Laser beam
+    ctx.strokeStyle = 'rgba(45, 212, 191, ' + (0.45 + 0.45 * Math.sin(tm * 6)) + ')';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(tx + 12, ty - 4);
+    ctx.lineTo(tx + 62, ty - 26);
+    ctx.stroke();
+    drawOnOrbitMedallion(ctx, cx + mR * 0.36, cy - mR * 0.08, 'dump', tm, false, false);
+  }
+  ctx.restore();
+}
+
+var ICONS = {
+  tug: '<path d="M12 3l6 6-2 9H8L6 9l6-6z" fill="#fbbf24"/><circle cx="12" cy="12" r="2.2" fill="#0f172a"/>',
+  phase: '<circle cx="12" cy="12" r="9" fill="none" stroke="#38bdf8" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="#60a5fa" stroke-width="2"/><circle cx="12" cy="3" r="2.2" fill="#fbbf24"/>',
+  orbit: '<circle cx="12" cy="12" r="9" fill="none" stroke="#38bdf8" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#60a5fa" stroke-width="1.8"/><circle cx="12" cy="3" r="2.3" fill="#fbbf24"/><circle cx="17" cy="12" r="2" fill="#34d399"/>',
+  dodge: '<path d="M4 17L12 5l8 12" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="15" r="2.6" fill="#fb7185"/>',
+  ecc: '<ellipse cx="12" cy="12" rx="9" ry="5" transform="rotate(-25 12 12)" fill="none" stroke="#c084fc" stroke-width="2"/><polygon points="15,6 19,9 15,12" fill="#fb7185"/>',
+  cascade: '<circle cx="12" cy="12" r="3" fill="#fb7185"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M5 19l3-3" stroke="#fda4af" stroke-width="2" stroke-linecap="round"/>',
+  boom: '<polygon points="12,2 14.5,8.5 21,6.5 16,12 21,17.5 14.5,15.5 12,22 9.5,15.5 3,17.5 8,12 3,6.5 9.5,8.5" fill="#fb7185"/><circle cx="12" cy="12" r="3" fill="#fde047"/>',
+  claw: '<path d="M7 18l-3-7 4-6M17 18l3-7-4-6M8 18h8" fill="none" stroke="#fbbf24" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="9" r="2.6" fill="#34d399"/>',
+  dump: '<path d="M12 2c3 4 6 7 6 11a6 6 0 11-12 0c0-3 2-5 4-7 0 2 1 3 2 3 0-3 0-5 0-7z" fill="#fb923c"/>',
+  iss: '<rect x="9" y="5" width="6" height="14" rx="2" fill="#e2e8f0"/><rect x="2" y="7" width="5" height="10" rx="1" fill="#eab308"/><rect x="17" y="7" width="5" height="10" rx="1" fill="#eab308"/><line x1="7" y1="12" x2="17" y2="12" stroke="#94a3b8" stroke-width="2"/>',
+  station: '<rect x="9" y="5" width="6" height="14" rx="2" fill="#f8fafc"/><rect x="2" y="6" width="5" height="12" rx="1" fill="#fbbf24"/><rect x="17" y="6" width="5" height="12" rx="1" fill="#fbbf24"/><line x1="7" y1="12" x2="17" y2="12" stroke="#38bdf8" stroke-width="2"/>',
+  geo: '<circle cx="12" cy="12" r="9" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="4" fill="#38bdf8"/><circle cx="19" cy="6" r="2.4" fill="#fbbf24"/>',
+  laser: '<circle cx="5" cy="12" r="3" fill="#fbbf24"/><line x1="8" y1="12" x2="21" y2="12" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round"/><polygon points="21,8 23,12 21,16" fill="#99f6e4"/>',
+  sail: '<path d="M5 19L19 5L15 19Z" fill="#f472b6" opacity="0.85"/><line x1="5" y1="19" x2="5" y2="4" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>',
+  net: '<path d="M5 6h14l-7 13z" fill="none" stroke="#38bdf8" stroke-width="2"/><line x1="8" y1="12" x2="16" y2="12" stroke="#7dd3fc" stroke-width="1.5"/><line x1="12" y1="6" x2="12" y2="19" stroke="#7dd3fc" stroke-width="1.5"/>',
+  magnet: '<path d="M6 5v7a6 6 0 0012 0V5" fill="none" stroke="#fb7185" stroke-width="3.2" stroke-linecap="round"/><line x1="6" y1="5" x2="6" y2="8" stroke="#e2e8f0" stroke-width="3.2"/><line x1="18" y1="5" x2="18" y2="8" stroke="#e2e8f0" stroke-width="3.2"/>',
+  frags: '<polygon points="6,4 10,7 7,11 4,8" fill="#fb7185"/><polygon points="15,5 20,8 17,12 13,9" fill="#c084fc"/><polygon points="9,14 14,15 12,20 7,18" fill="#fda4af"/>',
+  air: '<path d="M3 9c4-3 10-3 14 0s4 4 4 4M3 15c4-3 10-3 14 0" fill="none" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round"/><circle cx="19" cy="14" r="2.2" fill="#fde047"/>',
+  k: '<circle cx="12" cy="12" r="9.5" fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 2"/><path d="M9 6v12M16 6l-5 6 5 6" fill="none" stroke="#fde047" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  sat: '<rect x="9" y="8" width="6" height="8" rx="1" fill="#e2e8f0"/><rect x="2" y="9" width="5" height="6" rx="1" fill="#38bdf8"/><rect x="17" y="9" width="5" height="6" rx="1" fill="#38bdf8"/>',
+  broom: '<line x1="4" y1="20" x2="15" y2="9" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/><polygon points="13,7 21,3 17,11" fill="#38bdf8"/>',
+  shield: '<path d="M12 2l8 3v6c0 5.5-3.4 9.8-8 11-4.6-1.2-8-5.5-8-11V5l8-3z" fill="#38bdf8"/><circle cx="12" cy="11" r="3" fill="#0f172a"/>',
+  swarm: '<circle cx="7" cy="7" r="2.4" fill="#fb7185"/><circle cx="17" cy="8" r="2.4" fill="#c084fc"/><circle cx="12" cy="16" r="2.8" fill="#fbbf24"/><circle cx="6" cy="17" r="2" fill="#38bdf8"/>',
+  storm: '<polygon points="13,2 6,13 11,13 10,22 18,10 13,10" fill="#fde047"/>',
+  star: '<polygon points="12,2 15,9 22,9.5 16.5,14.5 18.2,21.5 12,17.8 5.8,21.5 7.5,14.5 2,9.5 9,9" fill="#fbbf24"/>'
+};
+
+function iconSvg(name, size) {
+  var body = ICONS[name] || ICONS.sat;
+  var sz = size || 22;
+  return '<svg viewBox="0 0 24 24" width="' + sz + '" height="' + sz + '" aria-hidden="true">' + body + '</svg>';
+}
+
+function patchSVG(n, hue, icon, unlocked, stars) {
+  var bg = unlocked ? ('hsl(' + (hue || 205) + ', 55%, 18%)') : '#0f172a';
+  var rim = unlocked ? ('hsl(' + (hue || 205) + ', 82%, 58%)') : '#334155';
+  var body = unlocked
+    ? (ICONS[icon] || ICONS.sat)
+    : '<rect x="7" y="10" width="10" height="8" rx="2" fill="#475569"/><path d="M9 10V7a3 3 0 016 0v3" fill="none" stroke="#64748b" stroke-width="2"/>';
+  var stStr = '';
+  if (unlocked && stars > 0) {
+    for (var s = 0; s < 3; s++) {
+      var x = 22 + s * 10;
+      stStr += '<circle cx="' + x + '" cy="54" r="3" fill="' + (s < stars ? '#fbbf24' : '#334155') + '"/>';
+    }
+  }
+  return '<svg viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">' +
+    '<circle cx="32" cy="32" r="29" fill="' + bg + '" stroke="' + rim + '" stroke-width="3"/>' +
+    '<circle cx="32" cy="32" r="24" fill="none" stroke="' + rim + '" stroke-width="1" stroke-dasharray="2 3" opacity="0.5"/>' +
+    '<g transform="translate(16, 13) scale(1.33)">' + body + '</g>' +
+    '<text x="32" y="13" text-anchor="middle" font-size="8" font-weight="800" fill="' + (unlocked ? '#e2e8f0' : '#64748b') + '" font-family="system-ui,sans-serif">#' + (n + 1) + '</text>' +
+    stStr +
+    '</svg>';
+}
+
+/* ===================================================================== KESSLER v2.0 GAME CONTROLLER */
+var G = {
+  scr: 'title',
+  lvl: 0,
+  curDef: null,
+  dailyYmd: '',
+  st: null,
+  fc: null,
+  hist: [],
+  sel: null,
+  anim: null,
+  hitActs: [],
+  hint: null,
+  tutStep: 0,
+  tutList: [],
+  tutIdx: 0,
+  tipMode: null,
+  introStep: 0,
+  noUndoRun: true,
+  bannerTm: 0,
+  toastTm: 0,
+  achQueue: [],
+  achShowing: false,
+  resetArm: false,
+  resetTm: 0,
+  lastT: 0
+};
+
+function $(id) { return document.getElementById(id); }
+
+function showToast(msg) {
+  var el = $('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(G.toastTm);
+  G.toastTm = setTimeout(function () { el.classList.remove('on'); }, 2400);
+}
+
+function showBanner(msg) {
+  var el = $('banner');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(G.bannerTm);
+  G.bannerTm = setTimeout(function () { el.classList.remove('on'); }, 1150);
+}
+
+function showTip(txt, mode, subTxt) {
+  var el = $('tip');
+  if (!el) return;
+  $('tip-txt').textContent = txt;
+  $('tip-sub').textContent = subTxt || (mode === 'tut' ? t('tip_tap_hide') : t('tip_tap_cont'));
+  G.tipMode = mode || 'tool';
+  el.classList.add('on');
+}
+
+function showCurrentTut() {
+  if (!G.tutList || G.tutIdx < 0 || G.tutIdx >= G.tutList.length) return;
+  var item = G.tutList[G.tutIdx];
+  var txt = typeof item === 'string' ? item : (item && item.t ? item.t : '');
+  if (!txt) return;
+  var curTurn = G.st ? G.st.turn : 1;
+  if (item && typeof item === 'object' && item.turn && item.turn > curTurn) return;
+  var nxt = (G.tutIdx + 1 < G.tutList.length) ? G.tutList[G.tutIdx + 1] : null;
+  var hasMoreNow = !!(nxt && (!nxt.turn || nxt.turn <= curTurn));
+  showTip(txt, 'tut', hasMoreNow ? t('tip_tap_cont') : t('tip_tap_hide'));
+}
+
+function hideTip() {
+  var el = $('tip');
+  if (el) el.classList.remove('on');
+  G.tipMode = null;
+}
+
+function nextAchToast() {
+  if (G.achShowing || !G.achQueue.length) return;
+  var id = G.achQueue.shift();
+  var def = null;
+  for (var i = 0; i < ACH.length; i++) if (ACH[i].id === id) { def = ACH[i]; break; }
+  if (!def) { nextAchToast(); return; }
+  G.achShowing = true;
+  $('at-ico').textContent = def.icon;
+  $('at-k').textContent = t('ach_unlock_k');
+  $('at-n').textContent = t('ach_' + def.id + '_n');
+  $('ach-toast').classList.add('on');
+  SFX.ach();
+  setTimeout(function () {
+    $('ach-toast').classList.remove('on');
+    setTimeout(function () {
+      G.achShowing = false;
+      nextAchToast();
+    }, 280);
+  }, 2600);
+}
+
+function grantAch(id) {
+  if (!SV.d.ach) SV.d.ach = {};
+  if (SV.d.ach[id]) return false;
+  SV.d.ach[id] = Date.now();
+  G.achQueue.push(id);
+  nextAchToast();
+  return true;
+}
+
+function checkAchs(winInfo) {
+  var changed = false;
+  var clr = clearedCount();
+  var s3 = 0;
+  for (var i = 0; i < KL.LEVELS.length; i++) {
+    if ((SV.d.stars[i] || 0) >= 3) s3++;
+  }
+  if (clr >= 1) changed = grantAch('first_clear') || changed;
+  if (s3 >= 1) changed = grantAch('star3_1') || changed;
+  if (s3 >= 5) changed = grantAch('star3_5') || changed;
+  if (s3 >= KL.LEVELS.length) changed = grantAch('star3_all') || changed;
+  if (winInfo && !winInfo.isDaily && winInfo.lvl >= 2 && G.noUndoRun) changed = grantAch('no_undo') || changed;
+  if ((SV.d.stats.burnedTotal || 0) >= 5) changed = grantAch('burn_5') || changed;
+  if ((SV.d.stats.laserUsed || 0) >= 1) changed = grantAch('use_laser') || changed;
+  if ((SV.d.stats.sailUsed || 0) >= 1) changed = grantAch('use_sail') || changed;
+  if ((SV.d.stars[6] || 0) > 0) changed = grantAch('clear_iss') || changed;
+  if ((SV.d.stars[7] || 0) > 0) changed = grantAch('clear_geo') || changed;
+  if (clr >= KL.LEVELS.length) changed = grantAch('clear_all') || changed;
+  if (dailyUnlocked()) {
+    if (grantAch('daily_unlock')) {
+      changed = true;
+      showToast(t('unlock_daily_toast'));
+    }
+  }
+  if (Object.keys(SV.d.daily || {}).length >= 1) changed = grantAch('daily_win') || changed;
+  if ((SV.d.bestStreak || 0) >= 3) changed = grantAch('streak_3') || changed;
+  if (Object.keys(SV.d.facts || {}).length >= 10) changed = grantAch('patches_10') || changed;
+  if (changed) SV.save();
+}
+
+function ringName(r, maxRings) {
+  if (r === 3 && maxRings >= 4) return t('ring_geo');
+  if (r === 0) return t('ring_lo');
+  if (r === 1) return maxRings >= 4 ? t('ring_mlo') : t('ring_mo');
+  if (r === 2) return maxRings >= 4 ? t('ring_mo') : t('ring_hi');
+  return t('ring_hi');
+}
+
+function spdText(r) {
+  var sp = KL.SPEED[r] || 0;
+  return sp === 1 ? t('slot_unit_1') : t('slot_unit_n', { n: sp });
+}
+
+function go(scr) {
+  G.scr = scr;
+  var scrs = document.querySelectorAll('.scr');
+  for (var i = 0; i < scrs.length; i++) scrs[i].classList.remove('on');
+  var tgt = $('scr-' + scr);
+  if (tgt) tgt.classList.add('on');
+
+  if (scr === 'title') refreshTitle();
+  else if (scr === 'levels') renderLevels();
+  else if (scr === 'album') renderAlbum();
+  else if (scr === 'ach') renderAchs();
+  else if (scr === 'intro') renderIntro();
+  if (scr === 'game' || scr === 'title') layout();
+}
+
+function refreshTitle() {
+  var rk = getRank(SV.d);
+  var dName = SV.d.name || t('director_default');
+  $('b-rank-pill').textContent = rk.rank.icon + ' ' + t(rk.rank.key) + ' · ' + dName;
+  $('t-sub').textContent = t('app_sub');
+
+  var clr = clearedCount();
+  var stLine = (SV.d.streak > 0 ? t('streak_line', { streak: SV.d.streak }) : '') +
+    t('missions_cleared_line', { done: clr, total: KL.LEVELS.length });
+  $('t-stats').textContent = stLine;
+
+  $('b-play').textContent = t('play_missions');
+  $('b-album').textContent = '🎖️ ' + t('patches_btn');
+  var achCnt = Object.keys(SV.d.ach || {}).length;
+  $('b-ach').textContent = '🏆 ' + t('trophies_btn') + ' (' + achCnt + '/' + ACH.length + ')';
+
+  var unlocked = dailyUnlocked();
+  var ymd = ymdOf();
+  var dRec = SV.d.daily && SV.d.daily[ymd];
+  var num = puzzleNum(ymd);
+  var bd = $('b-daily');
+  if (!unlocked) {
+    bd.classList.add('locked');
+    $('b-daily-main').textContent = t('daily_lock_title', { done: clr, req: DAILY_UNLOCK });
+    $('b-daily-sub').textContent = t('daily_lock_sub', { req: DAILY_UNLOCK, done: clr });
+  } else {
+    bd.classList.remove('locked');
+    $('b-daily-main').textContent = t('daily_puzzle');
+    $('b-daily-sub').textContent = dRec
+      ? t('daily_sub_done', { num: num, turns: dRec.turns, stars: '★'.repeat(dRec.stars) })
+      : t('daily_sub_open', { num: num });
+  }
+
+  var audioOn = !!(SV.d.musicOn || SV.d.sfxOn);
+  $('b-mute').textContent = audioOn ? '🔊' : '🔇';
+  $('g-mute').textContent = audioOn ? '🔊' : '🔇';
+}
+
+function renderLevels() {
+  $('h-missions').textContent = t('missions_h1');
+  $('lvl-stars').textContent = '★ ' + totalStars() + '/' + (KL.LEVELS.length * 3);
+  var clr = clearedCount();
+  var unlocked = dailyUnlocked();
+  var ymd = ymdOf();
+  var dRec = SV.d.daily && SV.d.daily[ymd];
+  var num = puzzleNum(ymd);
+  var dc = $('b-daily2');
+  if (!unlocked) {
+    dc.classList.add('locked');
+    $('dc-title').textContent = t('daily_lock_title', { done: clr, req: DAILY_UNLOCK });
+    $('dc-sub').textContent = t('daily_lock_sub', { req: DAILY_UNLOCK, done: clr });
+    $('dc-badge').textContent = '🔒';
+  } else {
+    dc.classList.remove('locked');
+    $('dc-title').textContent = t('daily_puzzle');
+    $('dc-sub').textContent = dRec
+      ? t('daily_sub_done', { num: num, turns: dRec.turns, stars: '★'.repeat(dRec.stars) })
+      : t('daily_sub_open', { num: num });
+    $('dc-badge').textContent = dRec ? '✓' : '▶';
+  }
+
+  var grid = $('lvl-grid');
+  grid.innerHTML = '';
+  for (var i = 0; i < KL.LEVELS.length; i++) {
+    (function (idx) {
+      var lvl = KL.LEVELS[idx];
+      var stars = SV.d.stars[idx] || 0;
+      var open = (idx === 0) || (SV.d.stars[idx - 1] > 0) || (stars > 0);
+      var btn = document.createElement('button');
+      btn.className = 'lvl-card' + (stars > 0 ? ' done' : '') + (open ? '' : ' locked');
+      var stStr = stars > 0 ? ('★'.repeat(stars) + '☆'.repeat(3 - stars)) : (open ? '☆☆☆' : '🔒');
+      btn.innerHTML =
+        '<span class="lvl-num">#' + (idx + 1) + '</span>' +
+        iconSvg(lvl.icon, 26) +
+        '<span class="lvl-nm">' + (lvl.short || lvl.name) + '</span>' +
+        '<span class="lvl-st">' + stStr + '</span>';
+      btn.onclick = function () {
+        if (!open) { SFX.warn(); showToast(t('unlock_mission_toast')); return; }
+        SFX.click();
+        startLevel(idx);
+      };
+      grid.appendChild(btn);
+    })(i);
+  }
+}
+
+function renderAlbum() {
+  $('h-patches').textContent = t('patches_h1');
+  var earned = 0;
+  for (var i = 0; i < KL.LEVELS.length; i++) if (SV.d.facts[i]) earned++;
+  $('alb-cnt').textContent = earned + '/' + KL.LEVELS.length;
+
+  var grid = $('alb-grid');
+  grid.innerHTML = '';
+  for (var j = 0; j < KL.LEVELS.length; j++) {
+    (function (idx) {
+      var lvl = KL.LEVELS[idx];
+      var has = !!SV.d.facts[idx];
+      var stars = SV.d.stars[idx] || 0;
+      var btn = document.createElement('button');
+      btn.className = 'alb-item' + (has ? '' : ' locked');
+      btn.innerHTML =
+        patchSVG(idx, lvl.hue, lvl.icon, has, stars) +
+        '<span class="alb-nm">' + (has ? (lvl.short || lvl.name) : t('locked_lbl')) + '</span>';
+      btn.onclick = function () {
+        if (!has) {
+          SFX.warn();
+          showToast(t('unlock_patch_toast', { n: idx + 1 }));
+          return;
+        }
+        SFX.click();
+        openFactModal(idx, false);
+      };
+      grid.appendChild(btn);
+    })(j);
+  }
+}
+
+function renderAchs() {
+  $('h-trophies').textContent = t('trophies_h1');
+  var cnt = Object.keys(SV.d.ach || {}).length;
+  $('ach-cnt').textContent = cnt + '/' + ACH.length;
+
+  var rk = getRank(SV.d);
+  var dName = SV.d.name || t('director_default');
+  $('rk-ico').textContent = rk.rank.icon;
+  $('rk-title').textContent = t(rk.rank.key) + ' · ' + dName;
+  $('rk-sub').textContent = rk.stars + ' ★  ·  ' + cnt + '/' + ACH.length + ' 🏆';
+  $('rk-fill').style.width = rk.pct + '%';
+  $('rk-next').textContent = rk.next ? t('rank_next', { next: t(rk.next.key) }) : t('rank_max');
+
+  var list = $('ach-list');
+  list.innerHTML = '';
+  for (var i = 0; i < ACH.length; i++) {
+    var a = ACH[i];
+    var on = !!(SV.d.ach && SV.d.ach[a.id]);
+    var row = document.createElement('div');
+    row.className = 'ach-row' + (on ? ' on' : '');
+    row.innerHTML =
+      '<div class="ach-ico">' + a.icon + '</div>' +
+      '<div class="ach-mid"><div class="ach-n">' + t('ach_' + a.id + '_n') + '</div>' +
+      '<div class="ach-d">' + t('ach_' + a.id + '_d') + '</div></div>' +
+      '<div class="ach-tag">' + (on ? t('done_tag') : t('cat_' + a.cat)) + '</div>';
+    list.appendChild(row);
+  }
+}
+
+function startIntro(fromBoot) {
+  G.introFromBoot = !!fromBoot;
+  G.introStep = 0;
+  $('intro-name').value = SV.d.name || '';
+  go('intro');
+}
+
+function renderIntro() {
+  var st = G.introStep;
+  var dots = document.querySelectorAll('#scr-intro .dot');
+  for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('on', i === st);
+  $('b-intro-skip').textContent = t('intro_skip');
+  $('intro-k').textContent = t('intro_' + st + '_k');
+  $('intro-t').textContent = t('intro_' + st + '_t');
+  $('intro-p').textContent = t('intro_' + st + '_p');
+  $('lbl-intro-name').textContent = t('intro_name_lbl');
+  $('intro-name').placeholder = t('intro_name_ph');
+  $('intro-name-wrap').style.display = (st === 2) ? 'flex' : 'none';
+  $('b-intro-prev').textContent = t('intro_back');
+  $('b-intro-prev').style.visibility = (st === 0) ? 'hidden' : 'visible';
+  var lastBtn = (clearedCount() === 0 && G.introFromBoot) ? t('intro_start') : t('intro_done');
+  $('b-intro-next').textContent = (st === 2) ? lastBtn : t('intro_next');
+}
+
+function finishIntro(launchM1) {
+  var nm = cleanName($('intro-name').value);
+  if (nm || SV.d.name) SV.d.name = nm;
+  SV.d.introSeen = true;
+  SV.save();
+  if (launchM1 && clearedCount() === 0 && G.introFromBoot) startLevel(0);
+  else go('title');
+}
+
+function startLevel(idx) {
+  var def = KL.LEVELS[idx];
+  if (!def) return;
+  beginPlay(idx, def, '');
+}
+
+function startDaily() {
+  if (!dailyUnlocked()) {
+    SFX.warn();
+    buzz(18);
+    showToast(t('daily_lock_toast', { req: DAILY_UNLOCK, done: clearedCount() }));
+    return;
+  }
+  var ymd = ymdOf();
+  if (SV.d.dailyDef && SV.d.dailyDef.ymd === ymd && SV.d.dailyDef.def) {
+    beginPlay(-1, SV.d.dailyDef.def, ymd);
+    return;
+  }
+  $('load-txt').textContent = t('plotting_orbits');
+  $('loading').classList.add('on');
+  setTimeout(function () {
+    try {
+      var def = KL.daily(ymd, 45000);
+      if (!def) throw new Error('daily gen failed');
+      SV.d.dailyDef = { ymd: ymd, def: def };
+      SV.save();
+      $('loading').classList.remove('on');
+      beginPlay(-1, def, ymd);
+    } catch (e) {
+      $('loading').classList.remove('on');
+      showToast(t('daily_fail_msg'));
+    }
+  }, 40);
+}
+
+function beginPlay(lvlIdx, def, ymd) {
+  G.lvl = lvlIdx;
+  G.curDef = def;
+  G.dailyYmd = ymd || '';
+  G.st = KL.init(def);
+  G.fc = KL.forecast(G.st);
+  G.hist = [];
+  G.sel = null;
+  G.anim = null;
+  G.hitActs = [];
+  G.hint = null;
+  G.tutStep = 0;
+  G.tutList = [];
+  G.tutIdx = 0;
+  G.noUndoRun = true;
+  hideTip();
+  P = []; FLOATS = []; SHOCKS = []; TRAILS = [];
+
+  go('game');
+  refreshGameUI();
+
+  if (lvlIdx === 0) {
+    G.tutStep = 1;
+    showTip(t('tut_l1_1'), 'tut');
+  } else if (def.tut && !SV.d.seenTut['lvl_' + lvlIdx]) {
+    G.tutList = Array.isArray(def.tut) ? def.tut : [def.tut];
+    G.tutIdx = 0;
+    showCurrentTut();
+    SV.d.seenTut['lvl_' + lvlIdx] = true;
+    SV.save();
+  } else if (G.st.laser > 0 && !SV.d.seenTut.laser) {
+    showTip(t('tip_laser'), 'tool');
+    SV.d.seenTut.laser = true;
+    SV.save();
+  } else if (G.st.sail > 0 && !SV.d.seenTut.sail) {
+    showTip(t('tip_sail'), 'tool');
+    SV.d.seenTut.sail = true;
+    SV.save();
+  }
+}
+
+function refreshGameUI() {
+  var st = G.st;
+  if (!st) return;
+  var title = (G.lvl === -1)
+    ? t('daily_n', { n: puzzleNum(G.dailyYmd) })
+    : (t('mission_n', { n: G.lvl + 1 }) + ' · ' + (G.curDef.short || G.curDef.name));
+  $('g-lvl').textContent = title;
+  $('g-turn').textContent = t('turn_lbl', { cur: st.turn, max: st.maxTurns });
+
+  var deb = KL.debrisLeft(st);
+  $('g-goal').textContent = st.goal === 'survive'
+    ? t('goal_survive', { n: Math.max(0, st.maxTurns - st.turn + 1) })
+    : t('goal_clear', { n: deb });
+
+  $('ch-fuel').textContent = t('fuel_lbl') + ' ' + st.fuel;
+  $('ch-laser').style.display = st.laser > 0 ? 'inline-flex' : 'none';
+  $('ch-laser').textContent = t('laser_lbl') + ' ' + st.laser;
+  $('ch-sail').style.display = st.sail > 0 ? 'inline-flex' : 'none';
+  $('ch-sail').textContent = t('sail_lbl') + ' ' + st.sail;
+
+  $('act-tools').classList.toggle('on', st.laser > 0 || st.sail > 0);
+  $('b-undo').textContent = '↶ ' + t('btn_undo');
+  $('b-down').textContent = '▼ ' + t('btn_lower');
+  $('b-up').textContent = '▲ ' + t('btn_raise');
+  $('b-dump').textContent = '🔥 ' + t('btn_deorbit');
+  $('b-laser').textContent = '⚡ ' + t('btn_laser');
+  $('b-sail').textContent = '⛵ ' + t('btn_sail');
+  $('b-end').textContent = '⏭ ' + t('btn_end');
+
+  var leg = (st.status === 'play' && !G.anim) ? KL.legal(st) : [];
+  var selO = (G.sel != null) ? KL.byId(st, G.sel) : null;
+  function hasAct(k) {
+    if (!selO) return false;
+    for (var i = 0; i < leg.length; i++) if (leg[i].k === k && leg[i].id === selO.id) return true;
+    return false;
+  }
+
+  $('b-undo').disabled = !G.hist.length || !!G.anim;
+  $('b-up').disabled = !hasAct('up');
+  $('b-down').disabled = !hasAct('down');
+  $('b-dump').disabled = !hasAct('dump');
+  $('b-laser').disabled = !hasAct('laser');
+  $('b-sail').disabled = !hasAct('sail');
+  $('b-end').disabled = st.status !== 'play' || !!G.anim;
+
+  var warn = G.fc && G.fc.booms && G.fc.booms.length > 0;
+  var capSoon = G.fc && G.fc.caps && G.fc.caps.length > 0;
+  $('b-end').classList.toggle('danger', !!warn);
+
+  // Pulse hint target buttons
+  var hk = G.hint ? G.hint.k : '';
+  $('b-up').classList.toggle('pulse', hk === 'up');
+  $('b-down').classList.toggle('pulse', hk === 'down');
+  $('b-dump').classList.toggle('pulse', hk === 'dump');
+  $('b-laser').classList.toggle('pulse', hk === 'laser');
+  $('b-sail').classList.toggle('pulse', hk === 'sail');
+  $('b-end').classList.toggle('pulse', hk === 'end');
+
+  var info = $('g-info');
+  info.className = '';
+  if (G.hint) {
+    info.className = 'hint';
+    info.textContent = t('hint_' + (hk === 'end' ? 'wait' : hk));
+  } else if (selO) {
+    var rn = ringName(selO.r, st.rings);
+    var sp = spdText(selO.r);
+    if (selO.t === 'tug') {
+      var msgT = t('info_tug', { ring: rn, spd: sp, c: selO.c, cap: st.cap });
+      if (selO.r === 0 && selO.c > 0) msgT += t('info_tug_deorbit');
+      info.textContent = msgT;
+    } else if (selO.t === 'sta') {
+      info.textContent = t('info_sta', { ring: rn, spd: sp });
+    } else if (selO.t === 'sat') {
+      info.textContent = t('info_sat', { ring: rn, spd: sp });
+    } else if (selO.t === 'deb') {
+      var dMsg = (selO.e >= 0) ? t('info_deb_ecc') : t('info_deb');
+      if (selO.g) dMsg += t('info_deb_sail');
+      else if (st.laser > 0 || st.sail > 0) {
+        dMsg += (KL.shooter(st, selO) ? ((st.laser > 0 ? t('info_deb_laser') : '') + (st.sail > 0 ? t('info_deb_sail_tool') : '')) : t('info_deb_spoke'));
+      } else {
+        dMsg += rn + ' · ' + sp;
+      }
+      info.textContent = dMsg;
+    }
+    if (warn) info.className = 'warn';
+  } else if (warn) {
+    info.className = 'warn';
+    info.textContent = t('info_warn');
+  } else if (capSoon) {
+    info.className = 'good';
+    info.textContent = t('info_cap');
+  } else if (st.ap) {
+    info.textContent = t('info_burn_used');
+  } else {
+    info.textContent = t('info_tap');
+  }
+}
+
+function doAct(kind) {
+  var st = G.st;
+  if (!st || st.status !== 'play' || G.anim) return;
+  AU.unlock();
+  var o = G.sel != null ? KL.byId(st, G.sel) : null;
+  if (!o) {
+    SFX.warn();
+    showToast(t('err_sel_first'));
+    return;
+  }
+  if ((kind === 'up' || kind === 'down' || kind === 'dump') && st.ap) {
+    SFX.warn();
+    showToast(t('err_ap_used'));
+    return;
+  }
+
+  var leg = KL.legal(st);
+  var found = null;
+  for (var i = 0; i < leg.length; i++) {
+    if (leg[i].k === kind && leg[i].id === o.id) { found = leg[i]; break; }
+  }
+  if (!found) {
+    SFX.warn();
+    if (kind === 'laser' || kind === 'sail') {
+      var tKey = kind.toUpperCase();
+      if ((kind === 'laser' ? st.laser : st.sail) <= 0) showToast(t('err_no_charges', { tool: tKey }));
+      else if (o.t === 'deb' && kind === 'sail' && o.g) showToast(t('err_has_sail'));
+      else if (o.t === 'tug') showToast(t('err_sel_deb', { tool: tKey }));
+      else showToast(t('err_need_spoke', { tool: tKey }));
+    } else if (o.t === 'deb') {
+      showToast((st.laser > 0 || st.sail > 0) ? t('err_deb_tools') : t('err_deb_tug'));
+    } else if (st.fuel < KL.costOf(o)) {
+      showToast(t('err_no_fuel'));
+    } else if (kind === 'up' && o.r >= st.rings - 1) {
+      showToast(t('err_max_ring'));
+    } else if (kind === 'down' && o.t === 'tug' && o.r === 0) {
+      showToast(t('err_min_tug'));
+    } else if (kind === 'down' && o.r === 0) {
+      showToast(t('err_min_burn'));
+    }
+    return;
+  }
+
+  G.hint = null;
+  if (G.lvl === 0 && G.tutStep === 2) hideTip();
+
+  G.hist.push(KL.clone(st));
+  var fromMap = {};
+  for (var j = 0; j < st.objs.length; j++) {
+    var ob = st.objs[j];
+    fromMap[ob.id] = { r: ob.r, s: ob.s };
+  }
+
+  var next = KL.act(st, found);
+  if (!next) { G.hist.pop(); return; }
+
+  if (kind === 'laser') { SV.d.stats.laserUsed = (SV.d.stats.laserUsed || 0) + 1; SV.save(); }
+  if (kind === 'sail') { SV.d.stats.sailUsed = (SV.d.stats.sailUsed || 0) + 1; SV.save(); }
+
+  var beams = [];
+  var cp = pos(o.r, o.s);
+  if (kind === 'up' || kind === 'down') {
+    SFX.thrust();
+    buzz(14);
+    burst(cp.x, cp.y, '#38bdf8', 10, 80, 2.4);
+  } else if (kind === 'dump') {
+    SFX.burn();
+    buzz([18, 25, 32]);
+    showBanner(t('banner_burn'));
+    var ep = pos(-0.4, o.s);
+    burst(ep.x, ep.y, '#fb923c', 18, 110, 3);
+    shock(ep.x, ep.y, '#fb923c', 44);
+  } else if (kind === 'sail') {
+    SFX.sail();
+    buzz(14);
+    showBanner(t('banner_sail'));
+    burst(cp.x, cp.y, '#f472b6', 14, 75, 2.5);
+  } else if (kind === 'laser') {
+    SFX.laser();
+    buzz(18);
+  }
+
+  for (var ei = 0; ei < next.ev.length; ei++) {
+    var ev = next.ev[ei];
+    if (ev.k === 'cap') {
+      var capPos = pos(ev.r, ev.s);
+      SFX.zap();
+      buzz([12, 18, 16]);
+      showBanner(t('banner_cap'));
+      burst(capPos.x, capPos.y, '#34d399', 16, 95, 2.8);
+      floatTxt(capPos.x, capPos.y - 10, '+1', '#34d399');
+      if (!SV.d.seenTut.cap) {
+        SV.d.seenTut.cap = true;
+        SV.save();
+        showToast(t('msg_captured'));
+      }
+    } else if (ev.k === 'dump') {
+      SV.d.stats.burnedTotal = (SV.d.stats.burnedTotal || 0) + (ev.n || 1);
+      SV.save();
+      floatTxt(cp.x, cp.y, '🔥 -' + ev.n, '#fb923c');
+    } else if (ev.k === 'laser') {
+      var shObj = KL.byId(st, ev.from);
+      if (shObj) {
+        var sp0 = pos(shObj.r, shObj.s);
+        var dp0 = pos(ev.fr, o.s);
+        beams.push({ x1: sp0.x, y1: sp0.y, x2: dp0.x, y2: dp0.y });
+        burst(dp0.x, dp0.y, '#2dd4bf', 14, 90, 2.6);
+      }
+    }
+  }
+
+  G.st = next;
+  G.anim = { from: fromMap, dur: 0.24, t: 0, beams: beams };
+  refreshGameUI();
+
+  if (G.lvl === 4 && !SV.d.seenTut.deorbit) {
+    var newO = KL.byId(next, o.id);
+    if (newO && newO.t === 'tug' && newO.c > 0) {
+      SV.d.seenTut.deorbit = true;
+      SV.save();
+      showTip(t('tut_l5_2'), 'tut');
+    }
+  }
+}
+
+function endTurn() {
+  var st = G.st;
+  if (!st || st.status !== 'play' || G.anim) return;
+  AU.unlock();
+  G.hint = null;
+  G.hist.push(KL.clone(st));
+  var fromMap = {};
+  for (var i = 0; i < st.objs.length; i++) {
+    fromMap[st.objs[i].id] = { r: st.objs[i].r, s: st.objs[i].s };
+  }
+
+  var next = KL.endTurn(st);
+  SFX.whoosh();
+  for (var ei = 0; ei < next.ev.length; ei++) {
+    var ev = next.ev[ei];
+    if (ev.k === 'cap') {
+      var p = pos(ev.r, ev.s);
+      SFX.zap();
+      buzz(16);
+      showBanner(t('banner_cap'));
+      burst(p.x, p.y, '#34d399', 16, 95, 2.8);
+      floatTxt(p.x, p.y - 10, '+1', '#34d399');
+    } else if (ev.k === 'burn') {
+      SV.d.stats.burnedTotal = (SV.d.stats.burnedTotal || 0) + 1;
+      SV.save();
+      var bp = pos(0, 0);
+      SFX.burn();
+      showBanner(t('banner_burn'));
+      burst(V.cx, V.cy, '#fb923c', 16, 95, 2.8);
+    } else if (ev.k === 'boom') {
+      var kp = pos(ev.r, ev.s);
+      SFX.boom();
+      buzz([35, 30, 55]);
+      shock(kp.x, kp.y, '#fb7185', 56);
+      burst(kp.x, kp.y, '#fb7185', 22, 130, 3.2);
+      floatTxt(kp.x, kp.y, '💥', '#fb7185');
+    }
+  }
+
+  G.st = next;
+  if (G.sel != null && !KL.byId(next, G.sel)) G.sel = null;
+  G.anim = { from: fromMap, dur: 0.40, t: 0, beams: [] };
+  refreshGameUI();
+}
+
+function undo() {
+  if (!G.hist.length || G.anim) return;
+  AU.unlock();
+  G.st = G.hist.pop();
+  G.noUndoRun = false;
+  G.hint = null;
+  G.fc = KL.forecast(G.st);
+  if (G.sel != null && !KL.byId(G.st, G.sel)) G.sel = null;
+  SFX.undo();
+  buzz(10);
+  refreshGameUI();
+}
+
+function finishAnim() {
+  G.anim = null;
+  G.fc = KL.forecast(G.st);
+  checkAchs();
+  refreshGameUI();
+  if (G.st.status === 'won') onWin();
+  else if (G.st.status === 'lost') onLose();
+  else {
+    if (G.fc && G.fc.booms && G.fc.booms.length > 0) SFX.warn();
+    if (G.tutList && G.tutList.length) {
+      for (var k = G.tutIdx + 1; k < G.tutList.length; k++) {
+        var it = G.tutList[k];
+        if (it && it.turn && it.turn === G.st.turn) {
+          G.tutIdx = k;
+          showCurrentTut();
+          break;
+        }
+      }
+    }
+  }
+}
+
+function solveFromState(s0, limit) {
+  if (!s0 || s0.status !== 'play') return { ok: false, reason: 'not_play', nodes: 0 };
+  limit = limit || 120000;
+  var nodes = 0;
+  var root = KL.clone(s0);
+  var layer = [root], wins = [];
+  for (var t = root.turn; t <= root.maxTurns; t++) {
+    var next = new Map();
+    for (var i = 0; i < layer.length; i++) {
+      var s = layer[i];
+      var acts = [null].concat(KL.legal(s));
+      for (var j = 0; j < acts.length; j++) {
+        var a = acts[j];
+        var s1 = a ? KL.act(s, a) : s;
+        if (++nodes > limit) return { ok: false, reason: 'limit', nodes: nodes };
+        if (s1.status === 'won') { wins.push({ st: s1, par: s, a: a, eot: false }); continue; }
+        var s2 = KL.endTurn(s1);
+        if (s2.status === 'won') { wins.push({ st: s2, par: s, a: a, eot: true }); continue; }
+        if (s2.status !== 'play') continue;
+        var fullK = KL.key(s2);
+        var pk = fullK.slice(fullK.indexOf('|') + 1);
+        var old = next.get(pk);
+        if (!old || old.fuel < s2.fuel) {
+          s2._p = s;
+          s2._a = a;
+          next.set(pk, s2);
+        }
+      }
+    }
+    if (wins.length) {
+      var best = wins[0];
+      for (var w = 1; w < wins.length; w++) {
+        if (wins[w].st.fuel > best.st.fuel) best = wins[w];
+      }
+      var path = [{ a: best.a, eot: best.eot }];
+      var cur = best.par;
+      while (cur._p) {
+        path.unshift({ a: cur._a, eot: true });
+        cur = cur._p;
+      }
+      return { ok: true, turns: t, fuelUsed: root.fuel - best.st.fuel, path: path, nodes: nodes };
+    }
+    layer = Array.from(next.values());
+    if (!layer.length) break;
+  }
+  return { ok: false, reason: 'unsolvable', nodes: nodes };
+}
+
+function giveHint() {
+  var st = G.st;
+  if (!st || st.status !== 'play' || G.anim) return;
+  AU.unlock();
+  if (st.ap) {
+    G.hint = { id: null, k: 'end' };
+    SFX.hint();
+    buzz(10);
+    refreshGameUI();
+    return;
+  }
+  var res = solveFromState(st, 120000);
+  if (!res || !res.ok || !res.path || !res.path.length) {
+    G.hint = null;
+    SFX.warn();
+    $('g-info').className = 'warn';
+    $('g-info').textContent = t('hint_none');
+    return;
+  }
+  var step = res.path[0];
+  if (!step || !step.a) {
+    G.hint = { id: null, k: 'end' };
+    SFX.hint();
+    buzz(10);
+    refreshGameUI();
+    return;
+  }
+  G.sel = step.a.id;
+  G.hint = { id: step.a.id, k: step.a.k };
+  SFX.hint();
+  buzz(10);
+  refreshGameUI();
+}
+
+function openFactModal(idx, onCloseToGame) {
+  var lvl = KL.LEVELS[idx];
+  if (!lvl) return;
+  $('m-kicker').textContent = t('mission_n', { n: idx + 1 });
+  $('m-title').textContent = (lvl.fact && lvl.fact.title) ? lvl.fact.title : lvl.name;
+  $('m-stars').innerHTML = patchSVG(idx, lvl.hue, lvl.icon, true, SV.d.stars[idx] || 0);
+  $('m-body').textContent = (lvl.fact && lvl.fact.text) ? lvl.fact.text : '';
+  $('m-extra').style.display = 'none';
+  var acts = $('m-acts');
+  acts.innerHTML = '';
+  var b = document.createElement('button');
+  b.className = 'btn-pri';
+  b.textContent = onCloseToGame ? t('continue_btn') : t('close_btn');
+  b.onclick = function () { SFX.click(); $('modal').classList.remove('on'); };
+  acts.appendChild(b);
+  $('modal').classList.add('on');
+}
+
+function makeModalBtn(cls, label, fn) {
+  var b = document.createElement('button');
+  b.className = cls;
+  b.textContent = label;
+  b.onclick = function () {
+    SFX.click();
+    $('modal').classList.remove('on');
+    fn();
+  };
+  return b;
+}
+
+function onWin() {
+  var st = G.st;
+  var def = G.curDef;
+  var turns = st.turn;
+  var used = st.fuel0 - st.fuel;
+  var stars = def.goal === 'survive'
+    ? (used <= def.par ? 3 : (used <= def.par + 2 ? 2 : 1))
+    : (turns <= def.par ? 3 : (turns <= def.par + 1 ? 2 : 1));
+  SFX.win();
+  buzz([15, 25, 40]);
+
+  var acts = $('m-acts');
+  acts.innerHTML = '';
+
+  if (G.lvl === -1) {
+    var prevRec = SV.d.daily[G.dailyYmd];
+    if (!prevRec || stars > prevRec.stars || (stars === prevRec.stars && turns < prevRec.turns)) {
+      SV.d.daily[G.dailyYmd] = { stars: stars, turns: turns };
+    }
+    if (SV.d.lastDaily !== Number(G.dailyYmd)) {
+      if (SV.d.lastDaily === Number(prevYmd(G.dailyYmd))) SV.d.streak = (SV.d.streak || 0) + 1;
+      else SV.d.streak = 1;
+      SV.d.lastDaily = Number(G.dailyYmd);
+      SV.d.bestStreak = Math.max(SV.d.bestStreak || 0, SV.d.streak);
+    }
+    SV.save();
+    checkAchs({ isDaily: true, stars: stars });
+
+    var num = puzzleNum(G.dailyYmd);
+    $('m-kicker').textContent = t('daily_n', { n: num });
+    $('m-title').textContent = st.goal === 'survive' ? t('win_survive') : t('win_clear');
+    $('m-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    var detail = st.goal === 'survive'
+      ? t('win_detail_survive', { turns: turns, used: used, par: def.par })
+      : t('win_detail_clear', { turns: turns, par: def.par, fuel: st.fuel });
+    if (st.burned > 0) detail += t('burned_msg', { n: st.burned });
+    $('m-body').textContent = detail;
+    $('m-extra').style.display = 'block';
+    $('m-extra').textContent = t('daily_next_note', { streak: SV.d.streak });
+
+    acts.appendChild(makeModalBtn('btn-ghost', t('btn_retry'), startDaily));
+    acts.appendChild(makeModalBtn('btn-pri', t('btn_share'), function () {
+      var shareTxt = 'KESSLER ' + t('daily_n', { n: num }) + '\n' +
+        '★'.repeat(stars) + '☆'.repeat(3 - stars) + ' · ' + turns + 't\n' +
+        '🔥 ' + SV.d.streak;
+      copyText(shareTxt, t('copied_msg'), t('copy_fail_msg'));
+      $('modal').classList.add('on');
+    }));
+    acts.appendChild(makeModalBtn('btn-ghost', t('btn_missions'), function () { go('levels'); }));
+    acts.appendChild(makeModalBtn('btn-ghost', t('btn_title'), function () { go('title'); }));
+  } else {
+    var idx = G.lvl;
+    SV.d.stars[idx] = Math.max(SV.d.stars[idx] || 0, stars);
+    if (SV.d.best[idx] === undefined || turns < SV.d.best[idx]) SV.d.best[idx] = turns;
+    var newFact = !SV.d.facts[idx];
+    SV.d.facts[idx] = true;
+    SV.save();
+    checkAchs({ isDaily: false, lvl: idx, stars: stars });
+
+    $('m-kicker').textContent = t('mission_n', { n: idx + 1 }) + (newFact ? ' · ' + t('patch_new') : '');
+    $('m-title').textContent = st.goal === 'survive' ? t('win_survive') : t('win_clear');
+    $('m-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    var d2 = st.goal === 'survive'
+      ? t('win_detail_survive', { turns: turns, used: used, par: def.par })
+      : t('win_detail_clear', { turns: turns, par: def.par, fuel: st.fuel });
+    if (st.burned > 0) d2 += t('burned_msg', { n: st.burned });
+    $('m-body').textContent = d2;
+    $('m-extra').style.display = 'block';
+    $('m-extra').textContent = stars === 3
+      ? t('star_perfect')
+      : (def.goal === 'survive'
+        ? t('star_hint_survive', { par: def.par })
+        : t('star_hint_clear', { par: def.par, par2: def.par + 1 }));
+
+    acts.appendChild(makeModalBtn('btn-ghost', t('btn_retry'), function () { startLevel(idx); }));
+    if (idx + 1 < KL.LEVELS.length) {
+      acts.appendChild(makeModalBtn('btn-pri', t('btn_next'), function () { startLevel(idx + 1); }));
+    }
+    acts.appendChild(makeModalBtn('btn-ghost', t('btn_missions'), function () { go('levels'); }));
+    acts.appendChild(makeModalBtn('btn-ghost', t('btn_title'), function () { go('title'); }));
+  }
+  $('modal').classList.add('on');
+}
+
+function onLose() {
+  var st = G.st;
+  SFX.fail();
+  buzz([40, 30, 50]);
+  var isTime = st.reason === 'time';
+  $('m-kicker').textContent = t('fail_kicker');
+  $('m-title').textContent = isTime ? t('fail_time') : t('fail_boom');
+  $('m-stars').textContent = '';
+  $('m-body').textContent = t('reason_' + (st.reason || 'time'));
+  $('m-extra').style.display = 'block';
+  $('m-extra').textContent = isTime ? t('fail_hint_time') : t('fail_hint_boom');
+  var acts = $('m-acts');
+  acts.innerHTML = '';
+  if (G.hist.length > 0) {
+    acts.appendChild(makeModalBtn('btn-pri', t('btn_undo_act'), undo));
+  }
+  acts.appendChild(makeModalBtn(G.hist.length > 0 ? 'btn-ghost' : 'btn-pri', t('btn_restart'), function () {
+    if (G.lvl === -1) startDaily();
+    else startLevel(G.lvl);
+  }));
+  acts.appendChild(makeModalBtn('btn-ghost', t('btn_missions'), function () { go('levels'); }));
+  $('modal').classList.add('on');
+}
+
+function copyText(txt, okMsg, failMsg) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        showToast(okMsg);
+      }, function () { fallbackCopy(txt, okMsg, failMsg); });
+      return;
+    }
+  } catch (e) {}
+  fallbackCopy(txt, okMsg, failMsg);
+}
+
+function fallbackCopy(txt, okMsg, failMsg) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast(ok ? okMsg : failMsg);
+  } catch (e) {
+    showToast(failMsg);
+  }
+}
+
+function openHelp() {
+  $('help-k').textContent = t('help_kicker');
+  $('help-t').textContent = t('help_title');
+  var icons = ['🚀', '👆', '🔥', '⚠️', '💡'];
+  var box = $('help-rules');
+  box.innerHTML = '';
+  for (var i = 0; i < 5; i++) {
+    var row = document.createElement('div');
+    row.className = 'rule-row';
+    row.innerHTML = '<div class="rule-ico">' + icons[i] + '</div>' +
+      '<div><div class="rule-t">' + t('help_r' + i + '_t') + '</div>' +
+      '<div class="rule-d">' + t('help_r' + i + '_d') + '</div></div>';
+    box.appendChild(row);
+  }
+  $('b-help-intro').textContent = t('help_replay_tut');
+  $('b-help-close').textContent = t('help_close');
+  $('md-help').classList.add('on');
+}
+
+function renderSettings() {
+  $('set-t').textContent = t('set_title');
+  $('lbl-set-name').textContent = t('set_name_lbl');
+  $('set-name').value = SV.d.name || '';
+  $('set-name').placeholder = t('intro_name_ph');
+  $('lbl-set-lang').textContent = t('set_lang_lbl');
+
+  var lbtns = document.querySelectorAll('#md-settings .lbtn');
+  for (var i = 0; i < lbtns.length; i++) {
+    lbtns[i].classList.toggle('on', lbtns[i].getAttribute('data-lang') === SV.d.lang);
+  }
+
+  $('lbl-set-audio').textContent = t('set_audio_lbl');
+  $('b-mus-tog').textContent = t('set_music') + ': ' + (SV.d.musicOn ? t('set_on') : t('set_off'));
+  $('b-mus-tog').classList.toggle('on', !!SV.d.musicOn);
+  $('sl-mus').value = Math.round((SV.d.musicVol || 0) * 100);
+
+  $('b-sfx-tog').textContent = t('set_sfx') + ': ' + (SV.d.sfxOn ? t('set_on') : t('set_off'));
+  $('b-sfx-tog').classList.toggle('on', !!SV.d.sfxOn);
+  $('sl-sfx').value = Math.round((SV.d.sfxVol || 0) * 100);
+
+  $('b-hap').textContent = t('set_hap', { v: SV.d.hapticsOn ? t('set_on') : t('set_off') });
+  $('b-hap').classList.toggle('on', !!SV.d.hapticsOn);
+
+  $('lbl-set-help').textContent = t('set_help_lbl');
+  $('b-set-intro').textContent = t('set_replay_intro');
+  $('b-set-manual').textContent = t('set_manual');
+
+  $('lbl-set-cloud').textContent = t('set_cloud_lbl');
+  var provEl = $('set-provs');
+  provEl.innerHTML = '';
+  for (var p = 0; p < KL_CLOUD.providers.length; p++) {
+    var pr = KL_CLOUD.providers[p];
+    var sp = document.createElement('span');
+    sp.className = 'prov';
+    sp.textContent = t(pr.statusKey);
+    provEl.appendChild(sp);
+  }
+  updateSaveStatus();
+  $('set-sync-ta').placeholder = t('set_sync_ph');
+  $('b-save-now').textContent = t('set_save_now');
+  $('b-copy-code').textContent = t('set_copy_code');
+  $('b-load-code').textContent = t('set_load_code');
+  $('b-backup').textContent = t('set_backup');
+  $('b-restore').textContent = t('set_restore');
+  $('b-reset').textContent = G.resetArm ? t('set_reset_arm') : t('set_reset');
+  $('b-set-done').textContent = t('set_done');
+}
+
+function updateSaveStatus() {
+  var st = $('set-save-stat');
+  if (!st) return;
+  if (SV.storageBlocked) st.textContent = t('no_storage_toast');
+  else if (SV.d.lastSaved > 0) {
+    try {
+      var tmStr = new Date(SV.d.lastSaved).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      st.textContent = t('save_auto') + ' · ' + t('save_last', { time: tmStr });
+    } catch (e) {
+      st.textContent = t('save_local');
+    }
+  } else {
+    st.textContent = t('save_auto');
+  }
+}
+
+function openSettings() {
+  G.resetArm = false;
+  clearTimeout(G.resetTm);
+  renderSettings();
+  $('md-settings').classList.add('on');
+}
+
+function applyLang() {
+  try { document.documentElement.lang = SV.d.lang; } catch (e) {}
+  refreshTitle();
+  if (G.scr === 'levels') renderLevels();
+  if (G.scr === 'album') renderAlbum();
+  if (G.scr === 'ach') renderAchs();
+  if (G.scr === 'intro') renderIntro();
+  if (G.scr === 'game') refreshGameUI();
+  if ($('md-settings').classList.contains('on')) renderSettings();
+}
+
+function toggleGlobalMute() {
+  AU.unlock();
+  var anyOn = SV.d.musicOn || SV.d.sfxOn;
+  SV.d.musicOn = !anyOn;
+  SV.d.sfxOn = !anyOn;
+  SV.save();
+  AU.applyAudioSettings();
+  refreshTitle();
+  if ($('md-settings').classList.contains('on')) renderSettings();
+  SFX.click();
+}
+
+function wireEvents() {
+  document.addEventListener('pointerdown', function () { AU.unlock(); }, { passive: true });
+  document.addEventListener('visibilitychange', function () {
+    AU.setAudioPaused(document.hidden);
+    if (document.hidden) SV.save();
+  });
+  window.addEventListener('pagehide', function () {
+    AU.setAudioPaused(true);
+    SV.save();
+  });
+
+  // Title controls
+  $('b-rank-pill').onclick = function () { SFX.click(); go('ach'); };
+  $('b-help-t').onclick = function () { SFX.click(); openHelp(); };
+  $('b-set-t').onclick = function () { SFX.click(); openSettings(); };
+  $('b-mute').onclick = toggleGlobalMute;
+  $('b-play').onclick = function () { SFX.click(); go('levels'); };
+  $('b-daily').onclick = startDaily;
+  $('b-album').onclick = function () { SFX.click(); go('album'); };
+  $('b-ach').onclick = function () { SFX.click(); go('ach'); };
+
+  // Intro controls
+  $('b-intro-skip').onclick = function () { SFX.click(); finishIntro(false); };
+  $('b-intro-prev').onclick = function () {
+    if (G.introStep > 0) { SFX.click(); G.introStep--; renderIntro(); }
+  };
+  $('b-intro-next').onclick = function () {
+    SFX.click();
+    if (G.introStep < 2) { G.introStep++; renderIntro(); }
+    else finishIntro(true);
+  };
+
+  // Subscreen backs & levels daily card
+  $('b-lvl-back').onclick = function () { SFX.click(); go('title'); };
+  $('b-alb-back').onclick = function () { SFX.click(); go('title'); };
+  $('b-ach-back').onclick = function () { SFX.click(); go('title'); };
+  $('b-daily2').onclick = startDaily;
+
+  // Game HUD & actions
+  $('b-g-back').onclick = function () { SFX.click(); go('levels'); };
+  $('g-hint').onclick = giveHint;
+  $('g-help').onclick = function () { SFX.click(); openHelp(); };
+  $('g-mute').onclick = toggleGlobalMute;
+  $('b-g-rst').onclick = function () {
+    SFX.click();
+    if (G.lvl === -1) startDaily();
+    else startLevel(G.lvl);
+  };
+  $('b-up').onclick = function () { doAct('up'); };
+  $('b-down').onclick = function () { doAct('down'); };
+  $('b-dump').onclick = function () { doAct('dump'); };
+  $('b-laser').onclick = function () { doAct('laser'); };
+  $('b-sail').onclick = function () { doAct('sail'); };
+  $('b-undo').onclick = undo;
+  $('b-end').onclick = endTurn;
+  $('tip').onclick = function () {
+    SFX.click();
+    if (G.tipMode === 'tut' && G.tutList && G.tutIdx + 1 < G.tutList.length) {
+      var nxt = G.tutList[G.tutIdx + 1];
+      var curTurn = G.st ? G.st.turn : 1;
+      if (nxt && (!nxt.turn || nxt.turn <= curTurn)) {
+        G.tutIdx++;
+        showCurrentTut();
+        return;
+      }
+    }
+    hideTip();
+  };
+
+  // Board canvas direct-tap interactions
+  $('cv').addEventListener('pointerdown', function (e) {
+    AU.unlock();
+    if (G.anim || !G.st || G.st.status !== 'play') return;
+    var rect = $('cv').getBoundingClientRect();
+    var mx = e.clientX - rect.left;
+    var my = e.clientY - rect.top;
+
+    // 1. Interactive direct-tap on-orbit medallions (▲ Raise / ▼ Lower / 🔥 Deorbit)
+    for (var i = 0; i < G.hitActs.length; i++) {
+      var ha = G.hitActs[i];
+      if (Math.hypot(mx - ha.x, my - ha.y) <= ha.r) {
+        doAct(ha.k);
+        return;
+      }
+    }
+
+    // 2. Tap craft or debris on orbit rings
+    var hitR = Math.max(26, V.k * 2.1);
+    var best = null;
+    var bestD = hitR;
+    for (var j = 0; j < G.st.objs.length; j++) {
+      var o = G.st.objs[j];
+      var p = pos(o.r, o.s);
+      var d = Math.hypot(mx - p.x, my - p.y);
+      if (d <= bestD) { bestD = d; best = o; }
+    }
+    if (best) {
+      G.hint = null;
+      G.sel = best.id;
+      SFX.sel();
+      buzz(8);
+      if (G.lvl === 0 && G.tutStep === 1 && best.t === 'tug') {
+        G.tutStep = 2;
+        showTip(t('tut_l1_2'), 'tut');
+      }
+      refreshGameUI();
+    } else {
+      G.hint = null;
+      G.sel = null;
+      refreshGameUI();
+    }
+  });
+
+  // Help Modal
+  $('b-help-close').onclick = function () { SFX.click(); $('md-help').classList.remove('on'); };
+  $('b-help-intro').onclick = function () {
+    SFX.click();
+    $('md-help').classList.remove('on');
+    startIntro(false);
+  };
+
+  // Settings Modal
+  $('b-set-done').onclick = function () {
+    SFX.click();
+    SV.d.name = cleanName($('set-name').value);
+    SV.save();
+    $('md-settings').classList.remove('on');
+    applyLang();
+  };
+  $('set-name').addEventListener('input', function () {
+    SV.d.name = cleanName($('set-name').value);
+    SV.save();
+    refreshTitle();
+  });
+  var lbtns = document.querySelectorAll('#md-settings .lbtn');
+  for (var li = 0; li < lbtns.length; li++) {
+    (function (btn) {
+      btn.onclick = function () {
+        var lg = btn.getAttribute('data-lang');
+        if (I18N[lg]) {
+          SV.d.lang = lg;
+          SV.save();
+          SFX.click();
+          applyLang();
+        }
+      };
+    })(lbtns[li]);
+  }
+  $('b-mus-tog').onclick = function () {
+    AU.unlock();
+    SV.d.musicOn = !SV.d.musicOn;
+    SV.save();
+    AU.applyAudioSettings();
+    renderSettings();
+    refreshTitle();
+    SFX.click();
+  };
+  $('b-sfx-tog').onclick = function () {
+    AU.unlock();
+    SV.d.sfxOn = !SV.d.sfxOn;
+    SV.save();
+    AU.applyAudioSettings();
+    renderSettings();
+    refreshTitle();
+    SFX.click();
+  };
+  $('sl-mus').addEventListener('input', function () {
+    AU.unlock();
+    SV.d.musicVol = Math.max(0, Math.min(1, Number($('sl-mus').value) / 100));
+    if (SV.d.musicVol > 0.01 && !SV.d.musicOn) SV.d.musicOn = true;
+    SV.save();
+    AU.applyAudioSettings();
+    renderSettings();
+    refreshTitle();
+  });
+  $('sl-sfx').addEventListener('input', function () {
+    AU.unlock();
+    SV.d.sfxVol = Math.max(0, Math.min(1, Number($('sl-sfx').value) / 100));
+    if (SV.d.sfxVol > 0.01 && !SV.d.sfxOn) SV.d.sfxOn = true;
+    SV.save();
+    AU.applyAudioSettings();
+    renderSettings();
+    refreshTitle();
+  });
+  $('b-hap').onclick = function () {
+    SV.d.hapticsOn = !SV.d.hapticsOn;
+    SV.save();
+    buzz(12);
+    SFX.click();
+    renderSettings();
+  };
+  $('b-set-intro').onclick = function () {
+    SFX.click();
+    $('md-settings').classList.remove('on');
+    startIntro(false);
+  };
+  $('b-set-manual').onclick = function () {
+    SFX.click();
+    $('md-settings').classList.remove('on');
+    openHelp();
+  };
+  $('b-save-now').onclick = function () {
+    SFX.click();
+    SV.d.name = cleanName($('set-name').value);
+    var ok = SV.save();
+    KL_CLOUD.syncNativePush(SV.d);
+    updateSaveStatus();
+    showToast(ok ? t('saved_toast') : t('no_storage_toast'));
+  };
+  $('b-copy-code').onclick = function () {
+    SFX.click();
+    var code = KL_CLOUD.exportCode(SV.d);
+    $('set-sync-ta').value = code;
+    copyText(code, t('code_copied'), t('copy_fail_msg'));
+  };
+  $('b-load-code').onclick = function () {
+    var res = KL_CLOUD.importCode($('set-sync-ta').value);
+    if (!res.ok) {
+      SFX.warn();
+      showToast(t(res.errKey));
+      return;
+    }
+    SV.d = res.data;
+    SV.save();
+    AU.applyAudioSettings();
+    applyLang();
+    renderSettings();
+    checkAchs();
+    SFX.win();
+    showToast(t('loaded_toast', { name: SV.d.name || t('director_default'), done: clearedCount() }));
+  };
+  $('b-backup').onclick = function () {
+    SFX.click();
+    var json = KL_CLOUD.exportJson(SV.d);
+    try {
+      var blob = new Blob([json], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'kessler_backup.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast(t('dl_toast'));
+    } catch (e) {
+      copyText(json, t('backup_copied'), t('copy_fail_msg'));
+    }
+  };
+  $('b-restore').onclick = function () { SFX.click(); $('set-file').click(); };
+  $('set-file').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var res = KL_CLOUD.importJson(rd.result);
+      if (!res.ok) {
+        SFX.warn();
+        showToast(t(res.errKey));
+        return;
+      }
+      SV.d = res.data;
+      SV.save();
+      AU.applyAudioSettings();
+      applyLang();
+      renderSettings();
+      checkAchs();
+      SFX.win();
+      showToast(t('restored_toast', { name: SV.d.name || t('director_default') }));
+    };
+    rd.readAsText(f);
+    e.target.value = '';
+  });
+  $('b-reset').onclick = function () {
+    if (!G.resetArm) {
+      G.resetArm = true;
+      SFX.warn();
+      renderSettings();
+      clearTimeout(G.resetTm);
+      G.resetTm = setTimeout(function () {
+        G.resetArm = false;
+        if ($('md-settings').classList.contains('on')) renderSettings();
+      }, 3200);
+      return;
+    }
+    G.resetArm = false;
+    clearTimeout(G.resetTm);
+    SV.d = freshSave();
+    SV.d.introSeen = true;
+    SV.save();
+    AU.applyAudioSettings();
+    applyLang();
+    renderSettings();
+    SFX.undo();
+    showToast(t('reset_toast'));
+  };
+}
+
+function loop(now) {
+  var tm = now * 0.001;
+  var dt = G.lastT ? Math.min(0.05, tm - G.lastT) : 0.016;
+  G.lastT = tm;
+
+  stepFX(dt);
+  if (G.anim) {
+    G.anim.t += dt;
+    if (G.anim.t >= G.anim.dur) finishAnim();
+  }
+  if (G.scr === 'title') drawTitle(tm);
+  else if (G.scr === 'intro') paintIntro($('intro-cv'), G.introStep, tm);
+  else if (G.scr === 'game') drawBoard(tm);
+
+  requestAnimationFrame(loop);
+}
+
+function boot() {
+  SV.load();
+  layout();
+  wireEvents();
+  applyLang();
+  checkAchs();
+  if (!SV.d.introSeen) startIntro(true);
+  else go('title');
+  requestAnimationFrame(loop);
+}
+
+window.KESSLER_UI = {
+  go: go,
+  startLevel: startLevel,
+  startDaily: startDaily,
+  act: doAct,
+  endTurn: endTurn,
+  undo: undo,
+  giveHint: giveHint,
+  openSettings: openSettings,
+  openHelp: openHelp,
+  getState: function () {
+    return {
+      scr: G.scr,
+      lvl: G.lvl,
+      st: G.st,
+      dailyUnlocked: dailyUnlocked(),
+      cleared: clearedCount()
+    };
+  }
+};
+
+boot();
+
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
