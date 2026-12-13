@@ -7,7 +7,7 @@ Pocket-sized mobile & desktop space puzzle games hosted on GitHub Pages — zero
 ## Live Links
 - **Arcade Hub:** https://victorocks.github.io/space-arcade/
 - **Feature Insights:** https://victorocks.github.io/space-arcade/?insights (or tap **📊** in the Arcade Hub header)
-- **Stardust (Cosmic Merge — Classic, Daily, Low-G, 90s Rush):** https://victorocks.github.io/space-arcade/stardust/
+- **Stardust (Cosmic Merge — Classic, Daily, Tidal Shift, 90s Rush):** https://victorocks.github.io/space-arcade/stardust/
 - **Kessler (Orbital Debris Puzzle — 20 Missions, Solar Flares, Practice & Custom Boards):** https://victorocks.github.io/space-arcade/kessler/
 - **Slingshot (Gravity-Assist Golf — 12 Missions, Daily Orbit, Tutorial):** https://victorocks.github.io/space-arcade/slingshot/
 

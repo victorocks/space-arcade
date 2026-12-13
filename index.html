@@ -389,7 +389,7 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
         <p class="g-desc">Drop drifting dust, comets, and moons into the accretion chamber. Fuse matching worlds up to Jupiter and ignite a glowing Star!</p>
         <div class="chips">
           <span class="chip">Daily Challenge</span>
-          <span class="chip">Low-G &amp; 90s Rush</span>
+          <span class="chip">Tidal Shift &amp; 90s Rush</span>
           <span class="chip">16 Trophies</span>
           <span class="chip">Offline PWA</span>
         </div>
@@ -834,6 +834,7 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
     sd_session: 'Stardust Sessions',
     sd_play_classic: 'Stardust Classic Runs',
     sd_play_daily: 'Stardust Daily Runs',
+    sd_play_tide: 'Stardust Tidal Runs',
     sd_play_lowg: 'Stardust Low-G Runs',
     sd_play_rush: 'Stardust 90s Rush Runs',
     sd_drop: 'Stardust Orb Drops',
@@ -908,9 +909,10 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
     var sdEl = document.getElementById('sdLive');
     if (sdEl && sd) {
       var sdPills = [];
-      var bestSd = Math.max(sd.highScore || 0, sd.lowgBest || 0, sd.rushBest || 0);
+      var bestSd = Math.max(sd.best || 0, sd.highScore || 0, sd.tideBest || 0, sd.lowgBest || 0, sd.rushBest || 0);
+      var stSd = sd.streak || sd.dailyStreak || 0;
       if (bestSd > 0) sdPills.push('🏆 Best ' + bestSd.toLocaleString('en-US'));
-      if (sd.dailyStreak > 0) sdPills.push('🔥 ' + sd.dailyStreak + 'd streak');
+      if (stSd > 0) sdPills.push('🔥 ' + stSd + 'd streak');
       if (sdPills.length) {
         sdEl.style.display = 'flex';
         sdEl.innerHTML = sdPills.map(function (t) { return '<span class="chip live">' + t + '</span>'; }).join('');
@@ -959,9 +961,9 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
     trkPill.textContent = d.optOut ? 'Tracking OFF' : 'Tracking ON';
     trkPill.classList.toggle('off', !!d.optOut);
 
-    var sdC = ev.sd_play_classic || 0, sdD = ev.sd_play_daily || 0, sdL = ev.sd_play_lowg || 0, sdR = ev.sd_play_rush || 0;
-    document.getElementById('kpiSdVal').textContent = String(sdC + sdD + sdL + sdR);
-    document.getElementById('kpiSdSub').textContent = 'Cl ' + sdC + ' · Da ' + sdD + ' · LG ' + sdL + ' · 90s ' + sdR;
+    var sdC = ev.sd_play_classic || 0, sdD = ev.sd_play_daily || 0, sdT = ev.sd_play_tide || 0, sdL = ev.sd_play_lowg || 0, sdR = ev.sd_play_rush || 0;
+    document.getElementById('kpiSdVal').textContent = String(sdC + sdD + sdT + sdL + sdR);
+    document.getElementById('kpiSdSub').textContent = 'Cl ' + sdC + ' · Da ' + sdD + ' · Td ' + sdT + ' · 90s ' + sdR + (sdL ? ' · LG ' + sdL : '');
 
     var klM = ev.kl_mission_start || 0, klP = ev.kl_practice_start || 0, klD = ev.kl_daily_start || 0;
     document.getElementById('kpiKlVal').textContent = String(klM + klP + klD);
@@ -1118,7 +1120,7 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
 
   document.getElementById('chalSd').addEventListener('click', function () {
     var sd = safeJsonLs('stardust_v1') || {};
-    var sc = Math.max(sd.highScore || 0, 5000);
+    var sc = Math.max(sd.best || 0, sd.highScore || 0, sd.tideBest || 0, sd.rushBest || 0, 5000);
     var nm = encodeURIComponent(String(sd.name || 'Pilot').replace(/[<>]/g, '').slice(0, 14) || 'Pilot');
     var tok = 'sd.' + nm + '.' + sc + '.classic';
     if (window.SA_TRACK) window.SA_TRACK.event('hub', 'challenge_share', 'sd');

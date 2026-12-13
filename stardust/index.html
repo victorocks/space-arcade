@@ -267,7 +267,7 @@ svg{display:block}
       <button class="btn primary big" id="btnPlay">PLAY</button>
       <button class="btn daily" id="btnDaily"><span class="d1">Daily Challenge #<b id="dNum">1</b> <span id="dStreak"></span></span><span class="d2" id="dGoal"></span></button>
       <div class="mode-row">
-        <button class="btn mode-sm" id="btnLowG">🌙 Low-G</button>
+        <button class="btn mode-sm" id="btnTide">🌊 Tidal Shift</button>
         <button class="btn mode-sm" id="btnRush">⏱ 90s Rush</button>
       </div>
       <div class="menu-row">
@@ -451,7 +451,7 @@ var PF = (function () {
   }
   function createWorld(o) {
     o = o || {};
-    return { W: o.W || 340, H: o.H || 560, g: o.g || 1500, iters: o.iters || 8,
+    return { W: o.W || 340, H: o.H || 560, g: o.g || 975, gx: o.gx || 0, iters: o.iters || 8,
       maxV: 1100, restV: 6, bodies: [], nid: 1, time: 0 };
   }
   function addBody(w, x, y, tier, wild) {
@@ -513,6 +513,7 @@ var PF = (function () {
       b.px = b.x; b.py = b.y;
       b.contact = 0; b.floor = false; b.wall = 0;
       if (b.sleep) { b.vx = b.vy = b.ivx = b.ivy = 0; continue; } // sleeping: no gravity creep
+      if (w.gx) b.vx += w.gx * dt;
       b.vy += w.g * dt;
       v2 = b.vx * b.vx + b.vy * b.vy;
       if (v2 > maxV2) { f = maxV / Math.sqrt(v2); b.vx *= f; b.vy *= f; }
@@ -683,39 +684,75 @@ var PF = (function () {
     wake(w);
     return { type: 'supernova', id: st.id, x: st.x, y: st.y, r: st.r, cleared: cleared };
   }
-  function predictDrop(w, x, r, tier, wild) {
+  function predictDrop(w, x, r, tier, wild, startY) {
     var cx = Math.max(r, Math.min(w.W - r, x));
-    var bestY = w.H - r, hitBody = null, i, b;
-    for (i = 0; i < w.bodies.length; i++) {
-      b = w.bodies[i];
-      if (b.dead) continue;
-      var sum = r + b.r, dx = cx - b.x;
-      if (dx <= -sum || dx >= sum) continue;
-      var cy = b.y - Math.sqrt(Math.max(0, sum * sum - dx * dx));
-      if (cy < bestY) { bestY = cy; hitBody = b; }
+    var y0 = typeof startY === 'number' ? startY : 42;
+    var bestY = w.H - r, hitBody = null, i, b, px = cx, py = y0, path = null;
+    if (!w.gx) {
+      for (i = 0; i < w.bodies.length; i++) {
+        b = w.bodies[i];
+        if (b.dead) continue;
+        var sum = r + b.r, dx = cx - b.x;
+        if (dx <= -sum || dx >= sum) continue;
+        var cy = b.y - Math.sqrt(Math.max(0, sum * sum - dx * dx));
+        if (cy < bestY) { bestY = cy; hitBody = b; }
+      }
+      px = cx; py = bestY;
+    } else {
+      path = [[px, py]];
+      var vx = 0, vy = 80, pdt = 1 / 120, maxV = w.maxV || 1100, maxV2 = maxV * maxV;
+      for (var stp = 0; stp < 240; stp++) {
+        vx += w.gx * pdt;
+        vy += w.g * pdt;
+        var sp2 = vx * vx + vy * vy;
+        if (sp2 > maxV2) { var sc = maxV / Math.sqrt(sp2); vx *= sc; vy *= sc; }
+        var nx = px + vx * pdt, ny = py + vy * pdt;
+        if (nx < r) { nx = r; vx = 0; }
+        else if (nx > w.W - r) { nx = w.W - r; vx = 0; }
+        var collided = null, bestD = 1e9, hitX = nx, hitY = ny;
+        for (i = 0; i < w.bodies.length; i++) {
+          b = w.bodies[i];
+          if (b.dead) continue;
+          var ssum = r + b.r, cdx = nx - b.x, cdy = ny - b.y;
+          if (cdx * cdx + cdy * cdy <= ssum * ssum) {
+            var odx = px - b.x, ody = py - b.y, dist = Math.hypot(odx, ody);
+            var ux = dist > 1e-4 ? odx / dist : (cdx >= 0 ? 1 : -1), uy = dist > 1e-4 ? ody / dist : -1;
+            var cx2 = Math.max(r, Math.min(w.W - r, b.x + ux * ssum));
+            var cy2 = Math.max(0, Math.min(w.H - r, b.y + uy * ssum));
+            var stepDist = Math.hypot(cx2 - px, cy2 - py);
+            if (!collided || stepDist < bestD) { bestD = stepDist; collided = b; hitX = cx2; hitY = cy2; }
+          }
+        }
+        if (collided) { px = hitX; py = hitY; hitBody = collided; path.push([px, py]); break; }
+        if (ny >= w.H - r) { px = nx; py = w.H - r; path.push([px, py]); break; }
+        px = nx; py = ny;
+        if ((stp & 3) === 3) path.push([px, py]);
+      }
+      if (path[path.length - 1][0] !== px || path[path.length - 1][1] !== py) path.push([px, py]);
     }
     var match = !!(hitBody && hitBody.tier < STAR_TIER && (wild || hitBody.wild || hitBody.tier === tier));
-    var bx = cx, by = bestY, hasBounce = false;
-    if (hitBody && Math.abs(cx - hitBody.x) > 2) {
-      var ndx = cx - hitBody.x, ndy = bestY - hitBody.y;
+    var bx = px, by = py, hasBounce = false;
+    if (hitBody && Math.abs(px - hitBody.x) > 2) {
+      var ndx = px - hitBody.x, ndy = py - hitBody.y;
       var nd = Math.hypot(ndx, ndy);
       if (nd > 1) {
-        var nx = ndx / nd, ny = ndy / nd;
-        var rx = -2 * ny * nx, ry = 1 - 2 * ny * ny;
-        bx = Math.max(r, Math.min(w.W - r, cx + nx * 24 + rx * 18));
-        by = Math.max(0, Math.min(w.H - r, bestY + ry * 12 + 12));
+        var rnx = ndx / nd, rny = ndy / nd;
+        var rx = -2 * rny * rnx, ry = 1 - 2 * rny * rny;
+        bx = Math.max(r, Math.min(w.W - r, px + rnx * 24 + rx * 18));
+        by = Math.max(0, Math.min(w.H - r, py + ry * 12 + 12));
         hasBounce = true;
       }
     }
     return {
-      x: cx, y: bestY,
+      x: px, y: py,
       hit: hitBody ? 'body' : 'floor',
       hitTier: hitBody ? hitBody.tier : -1,
       match: match,
-      bx: bx, by: by, hasBounce: hasBounce
+      bx: bx, by: by, hasBounce: hasBounce,
+      path: path
     };
   }
-  return { R: R, MAXT: MAXT, STAR_TIER: STAR_TIER, mulberry32: mulberry32, createWorld: createWorld, addBody: addBody, step: step, pulse: pulse, rayTop: rayTop, starAt: starAt, detonateStar: detonateStar, predictDrop: predictDrop };
+  return { R: R, MAXT: MAXT, STAR_TIER: STAR_TIER, mulberry32: mulberry32, createWorld: createWorld, addBody: addBody, step: step, wake: wake, pulse: pulse, rayTop: rayTop, starAt: starAt, detonateStar: detonateStar, predictDrop: predictDrop };
 })();
 // ==PHYSICS_END==
 
@@ -1033,7 +1070,7 @@ function freshStore() {
     musicOn: true, musicVol: 55, sfxOn: true, sfxVol: 80, hapticsOn: true, facesOn: true, aimGuideOn: true,
     introSeen: false, codex: [], ach: {}, highScores: [],
     stats: { runs: 0, drops: 0, merges: 0, stars: 0, bestCombo: 0, pulsesUsed: 0, bestStreak: 0 },
-    tut: false, streak: 0, lastDaily: 0, dailyBest: {}, lowgBest: 0, rushBest: 0, pulseTip: false, wildTip: 0, games: 0, firstFact: false, savedAt: 0
+    tut: false, streak: 0, lastDaily: 0, dailyBest: {}, tideBest: 0, lowgBest: 0, rushBest: 0, pulseTip: false, wildTip: 0, games: 0, firstFact: false, savedAt: 0
   };
 }
 function cleanName(v) {
@@ -1062,7 +1099,7 @@ function sanitizeStore(o, target) {
     for (var ak in o.ach) if (Object.prototype.hasOwnProperty.call(o.ach, ak) && o.ach[ak]) st.ach[ak] = Number(o.ach[ak]) || 1;
   }
   st.highScores = [];
-  var MODES = { classic: 1, daily: 1, lowg: 1, rush: 1 };
+  var MODES = { classic: 1, daily: 1, tide: 1, lowg: 1, rush: 1 };
   if (Array.isArray(o.highScores)) {
     for (var hi = 0; hi < o.highScores.length; hi++) {
       var h = o.highScores[hi];
@@ -1089,6 +1126,7 @@ function sanitizeStore(o, target) {
   st.tut = !!o.tut; st.pulseTip = !!o.pulseTip; st.firstFact = !!o.firstFact;
   if (Number.isFinite(Number(o.streak))) st.streak = Math.max(0, Math.floor(Number(o.streak)));
   if (Number.isFinite(Number(o.lastDaily))) st.lastDaily = Math.max(0, Math.floor(Number(o.lastDaily)));
+  if (Number.isFinite(Number(o.tideBest))) st.tideBest = Math.max(0, Math.floor(Number(o.tideBest)));
   if (Number.isFinite(Number(o.lowgBest))) st.lowgBest = Math.max(0, Math.floor(Number(o.lowgBest)));
   if (Number.isFinite(Number(o.rushBest))) st.rushBest = Math.max(0, Math.floor(Number(o.rushBest)));
   if (Number.isFinite(Number(o.wildTip))) st.wildTip = Math.max(0, Math.floor(Number(o.wildTip)));
@@ -1117,7 +1155,7 @@ function save() {
   catch (e) { return false; }
 }
 function recordHighScore(entry) {
-  var MODES = { classic: 1, daily: 1, lowg: 1, rush: 1 };
+  var MODES = { classic: 1, daily: 1, tide: 1, lowg: 1, rush: 1 };
   var rec = {
     name: cleanName(entry.name || store.name),
     score: Math.max(0, Math.floor(Number(entry.score) || 0)),
@@ -1170,7 +1208,7 @@ var PF_CLOUD = (function () {
       hapticsOn: p.hapticsOn, facesOn: p.facesOn, aimGuideOn: p.aimGuideOn, introSeen: p.introSeen,
       codex: p.codex, ach: p.ach, highScores: p.highScores, stats: p.stats,
       tut: p.tut, streak: p.streak, lastDaily: p.lastDaily, dailyBest: p.dailyBest,
-      lowgBest: p.lowgBest, rushBest: p.rushBest,
+      tideBest: p.tideBest, lowgBest: p.lowgBest, rushBest: p.rushBest,
       pulseTip: p.pulseTip, wildTip: p.wildTip, games: p.games, firstFact: p.firstFact
     };
   }
@@ -1751,14 +1789,37 @@ function drawDropperBack(c) {
   c.fillStyle = bg; c.beginPath(); c.moveTo(x - 10, 10); c.lineTo(x + 10, 10); c.lineTo(x + r * .9, DROP_Y); c.lineTo(x - r * .9, DROP_Y); c.closePath(); c.fill();
   var yt = PF.rayTop(G.world, x), y0 = DROP_Y + r + 5;
   if (store.aimGuideOn && G.world && PF.predictDrop) {
-    var pr = PF.predictDrop(G.world, x, r, it.tier, it.wild);
+    var pr = PF.predictDrop(G.world, x, r, it.tier, it.wild, DROP_Y);
     var pCol = it.wild ? '#ff8cf0' : COL[it.tier];
     var landY = Math.max(y0, pr.y);
     if (landY > y0) {
       c.setLineDash([2, 6]); c.lineCap = 'round';
       c.strokeStyle = pr.match ? 'rgba(109,255,158,.62)' : 'rgba(255,255,255,.45)';
       c.lineWidth = 2;
-      c.beginPath(); c.moveTo(pr.x, y0); c.lineTo(pr.x, landY); c.stroke(); c.setLineDash([]);
+      c.beginPath();
+      if (pr.path && pr.path.length > 1) {
+        var started = false;
+        for (var pi = 0; pi < pr.path.length; pi++) {
+          var pt = pr.path[pi];
+          if (pt[1] < y0) continue;
+          if (!started) {
+            if (pi > 0) {
+              var pv = pr.path[pi - 1], den = pt[1] - pv[1];
+              var f = den > 1e-4 ? (y0 - pv[1]) / den : 0;
+              c.moveTo(pv[0] + (pt[0] - pv[0]) * f, y0);
+            } else {
+              c.moveTo(pt[0], pt[1]);
+            }
+            started = true;
+          }
+          if (pt[1] <= landY) c.lineTo(pt[0], pt[1]);
+        }
+        if (!started) c.moveTo(x, y0);
+        c.lineTo(pr.x, landY);
+      } else {
+        c.moveTo(pr.x, y0); c.lineTo(pr.x, landY);
+      }
+      c.stroke(); c.setLineDash([]);
     }
     // Landing footprint ring + height tick
     c.strokeStyle = pr.match ? '#6dff9e' : hexA(pCol, 0.42);
@@ -1851,16 +1912,39 @@ function render() {
   var sx = 0, sy = 0; if (G.shake > 0) { sx = (Math.random() * 2 - 1) * G.shake; sy = (Math.random() * 2 - 1) * G.shake; }
   c.drawImage(chCv, Math.round(sx * s * dpr), Math.round(sy * s * dpr));
   c.setTransform(dpr * s, 0, 0, dpr * s, dpr * (ox + sx * s), dpr * (oy + sy * s));
-  // soft chamber stardust motes & epoch floor glow
+  // soft chamber stardust motes & epoch floor glow (+ tidal plasma drift when gx != 0)
   if (G.state !== 'title') {
     var ec = COL[Math.min(11, G.maxTier || 0)];
     var fg2 = c.createLinearGradient(0, H - 80, 0, H);
     fg2.addColorStop(0, hexA(ec, 0)); fg2.addColorStop(1, hexA(ec, 0.14));
     c.fillStyle = fg2; c.fillRect(2, H - 80, W - 4, 78);
+    var tgx = G.world && G.world.gx ? G.world.gx : 0;
+    if (tgx) {
+      var eg = tgx > 0
+        ? c.createLinearGradient(W - 50, 0, W - 2, 0)
+        : c.createLinearGradient(2, 0, 50, 0);
+      if (tgx > 0) {
+        eg.addColorStop(0, 'rgba(70,240,255,0)');
+        eg.addColorStop(1, 'rgba(70,240,255,0.16)');
+        c.fillStyle = eg; c.fillRect(W - 50, 6, 48, H - 10);
+      } else {
+        eg.addColorStop(0, 'rgba(70,240,255,0.16)');
+        eg.addColorStop(1, 'rgba(70,240,255,0)');
+        c.fillStyle = eg; c.fillRect(2, 6, 48, H - 10);
+      }
+      var dir = tgx > 0 ? 1 : -1;
+      c.strokeStyle = 'rgba(110,235,255,0.24)'; c.lineWidth = 1.4; c.lineCap = 'round';
+      for (var wi = 0; wi < 7; wi++) {
+        var wy = 56 + ((wi * 63 + Math.sin(T * 1.3 + wi) * 6) % (H - 80));
+        var wx = (((wi * 97 + dir * T * 135) % (W - 28)) + (W - 28)) % (W - 28) + 14;
+        c.beginPath(); c.moveTo(wx, wy); c.lineTo(wx + dir * 24, wy); c.stroke();
+      }
+    }
     for (var mi2 = 0; mi2 < MOTES.length; mi2++) {
       var mt2 = MOTES[mi2], my = ((mt2.y - T * mt2.vy) % H + H) % H;
+      var mx = tgx ? (((mt2.x + T * tgx * 0.18) % W + W) % W) : mt2.x;
       c.fillStyle = 'rgba(180,225,255,' + (0.14 + 0.1 * Math.sin(T * 2 + mt2.p)).toFixed(2) + ')';
-      circ(c, mt2.x, my, mt2.sz);
+      circ(c, mx, my, mt2.sz);
     }
   }
   drawDanger(c);
@@ -2047,10 +2131,23 @@ function paintNext() {
 var G = { mode: 'classic', state: 'title', world: null, score: 0, shown: 0, rng: Math.random, qn: 0, cur: null, next: null, next2: null, curT: 0, dropX: W / 2,
   cooldown: 0, combo: 0, comboT: 0, comboShow: 0, pulses: 0, maxTier: 0, merges: 0, danger: 0, near: false, warnT: 0, shake: 0, flash: 0,
   factQueue: [], factDelay: 0, goal: null, goalDone: false, dayKey: 0, dayNum: 0, stars: 0, bestCombo: 0, aiming: false, newBest: false,
-  drops: 0, blocked: false, prevVy: {}, sq: {}, starTap: null, chosenStarId: null, scoreRank: 0, magnetT: 0, rushT: 0, challenge: null, chalBeaten: false };
+  drops: 0, blocked: false, prevVy: {}, sq: {}, starTap: null, chosenStarId: null, scoreRank: 0, magnetT: 0, rushT: 0, tideIdx: 0, challenge: null, chalBeaten: false };
 var P = [], RINGS = [], POPS = [];
 var factFromGame = false, factTier = 0, codexFrom = 'title', achFrom = 'title', scoresFrom = 'title', settingsFrom = 'title';
 var introStep = 0, introReturn = 'title', pendingMode = null, resetArmed = false;
+
+var TIDE_PERIOD = 6;
+var TIDE_PHASES = [
+  { gx: 0, lbl: '🌊 Calm Orbit', next: 'Tide ▶', toast: '🌊 Calm Orbit — tide eased!' },
+  { gx: 260, lbl: '🌊 Tide ▶ Right', next: 'Tide ◀', toast: '🌊 Tidal pull ▶ RIGHT!' },
+  { gx: -260, lbl: '🌊 Tide ◀ Left', next: 'Calm', toast: '🌊 Tidal pull ◀ LEFT!' }
+];
+function updateTideBar() {
+  var ph = TIDE_PHASES[G.tideIdx] || TIDE_PHASES[0];
+  var rem = TIDE_PERIOD - (G.drops % TIDE_PERIOD);
+  $('goalTxt').textContent = ph.lbl;
+  $('goalSt').textContent = ph.next + ' in ' + rem;
+}
 
 function genItem(idx) {
   if ((idx + 1) % 25 === 0) return { tier: 2, wild: true };
@@ -2067,20 +2164,20 @@ function trkMeta(k, v, m) { try { if (window.SA_TRACK) window.SA_TRACK.setMeta(k
 
 function newGame(mode) {
   G.mode = mode;
-  G.world = PF.createWorld(mode === 'lowg' ? { W: W, H: H, g: 975 } : { W: W, H: H });
+  G.world = PF.createWorld({ W: W, H: H });
   G.score = 0; G.shown = 0; G.combo = 0; G.comboT = 0; G.comboShow = 0; G.pulses = 0; G.maxTier = 0; G.merges = 0; G.danger = 0; G.near = false;
   G.shake = 0; G.flash = 0; G.factQueue = []; G.factDelay = 0; G.goalDone = false; G.stars = 0; G.bestCombo = 0; G.cooldown = 0.35; G.dropX = W / 2;
   G.newBest = false; G.drops = 0; G.blocked = false; G.prevVy = {}; G.sq = {}; G.starTap = null; G.chosenStarId = null; G.scoreRank = 0;
-  G.magnetT = 0; G.rushT = mode === 'rush' ? 90 : 0; G.chalBeaten = false;
+  G.magnetT = 0; G.rushT = mode === 'rush' ? 90 : 0; G.tideIdx = 0; G.chalBeaten = false;
   P.length = 0; RINGS.length = 0; POPS.length = 0;
   if (mode === 'daily') {
     var d = dayInfo();
     G.dayKey = d.key; G.dayNum = d.num; G.rng = PF.mulberry32(d.key); G.goal = dailyGoal(d.key);
     var cs = curStreak();
     $('goalBar').classList.remove('hidden', 'done'); $('goalTxt').textContent = '🎯 Daily #' + d.num + ': ' + goalLabel(G.goal); $('goalSt').textContent = cs ? '🔥' + cs : '';
-  } else if (mode === 'lowg') {
+  } else if (mode === 'tide') {
     G.rng = PF.mulberry32((Math.random() * 4294967296) >>> 0); G.goal = null;
-    $('goalBar').classList.remove('hidden', 'done'); $('goalTxt').textContent = '🌙 Low-G · 0.65× Gravity'; $('goalSt').textContent = 'BEST ' + (store.lowgBest || 0).toLocaleString('en-US');
+    $('goalBar').classList.remove('hidden', 'done'); updateTideBar();
   } else if (mode === 'rush') {
     G.rng = PF.mulberry32((Math.random() * 4294967296) >>> 0); G.goal = null;
     $('goalBar').classList.remove('hidden', 'done'); $('goalTxt').textContent = '⏱ 90s Rush'; $('goalSt').textContent = '01:30';
@@ -2091,9 +2188,9 @@ function newGame(mode) {
   store.games = (store.games || 0) + 1;
   store.stats.runs = (store.stats.runs || 0) + 1;
   save();
-  trk(mode === 'daily' ? 'play_daily' : mode === 'lowg' ? 'play_lowg' : mode === 'rush' ? 'play_rush' : 'play_classic');
+  trk(mode === 'daily' ? 'play_daily' : mode === 'tide' ? 'play_tide' : mode === 'rush' ? 'play_rush' : 'play_classic');
   hideAll(); $('app').classList.remove('on-title'); G.state = 'play'; discQ.length = 0; nextDisc();
-  $('bestLbl').textContent = mode === 'daily' ? 'DAILY BEST' : mode === 'lowg' ? 'LOW-G BEST' : mode === 'rush' ? 'RUSH BEST' : 'BEST'; lastBest = -1; lastEpoch = '';
+  $('bestLbl').textContent = mode === 'daily' ? 'DAILY BEST' : mode === 'tide' ? 'TIDE BEST' : mode === 'rush' ? 'RUSH BEST' : 'BEST'; lastBest = -1; lastEpoch = '';
   if (!store.tut) $('tut').classList.remove('hidden');
   requestAnimationFrame(resize);
   updateHUD(true); updatePulse(); paintNext();
@@ -2115,6 +2212,19 @@ function drop() {
   if (it.wild) sfx.wild(); else sfx.drop(it.tier);
   if (!store.tut) { store.tut = true; save(); $('tut').classList.add('hidden'); }
   if (!it.wild) discover(it.tier, 1.0);
+  if (G.mode === 'tide' && G.world) {
+    var ni = Math.floor(G.drops / TIDE_PERIOD) % TIDE_PHASES.length;
+    if (ni !== G.tideIdx) {
+      G.tideIdx = ni;
+      G.world.gx = TIDE_PHASES[ni].gx;
+      PF.wake(G.world);
+      G.shake = Math.max(G.shake, 3.5);
+      sfx.power();
+      buzz(16);
+      toast(TIDE_PHASES[ni].toast);
+    }
+    updateTideBar();
+  }
 }
 function addScore(n) {
   G.score += n;
@@ -2306,6 +2416,8 @@ function gameOver() {
       store.stats.bestStreak = Math.max(store.stats.bestStreak || 0, store.streak);
     }
     $('goalSt').textContent = '🔥' + store.streak;
+  } else if (G.mode === 'tide') {
+    if (G.score > (store.tideBest || 0)) { store.tideBest = G.score; G.newBest = true; }
   } else if (G.mode === 'lowg') {
     if (G.score > (store.lowgBest || 0)) { store.lowgBest = G.score; G.newBest = true; }
   } else if (G.mode === 'rush') {
@@ -2323,6 +2435,7 @@ function showOver() {
   $('goScore').textContent = G.score.toLocaleString('en-US');
   $('goBest').textContent = G.mode === 'daily'
     ? 'DAILY BEST ' + (store.dailyBest[String(G.dayKey)] || 0).toLocaleString('en-US')
+    : G.mode === 'tide' ? 'TIDE BEST ' + (store.tideBest || 0).toLocaleString('en-US')
     : G.mode === 'lowg' ? 'LOW-G BEST ' + (store.lowgBest || 0).toLocaleString('en-US')
     : G.mode === 'rush' ? 'RUSH BEST ' + (store.rushBest || 0).toLocaleString('en-US')
     : 'BEST ' + store.best.toLocaleString('en-US');
@@ -2330,7 +2443,7 @@ function showOver() {
   if (G.newBest) { nb.textContent = G.scoreRank === 1 ? '🏆 #1 NEW BEST!' : 'NEW BEST!'; nb.classList.remove('hidden'); }
   else if (G.scoreRank >= 1 && G.scoreRank <= 10) { nb.textContent = '🏅 #' + G.scoreRank + ' HIGH SCORE'; nb.classList.remove('hidden'); }
   else nb.classList.add('hidden');
-  $('goTitle').textContent = G.mode === 'daily' ? 'Daily #' + G.dayNum + ' Complete' : G.mode === 'lowg' ? 'Low-G Complete' : G.mode === 'rush' ? '90s Rush Complete' : 'Game Over';
+  $('goTitle').textContent = G.mode === 'daily' ? 'Daily #' + G.dayNum + ' Complete' : G.mode === 'tide' ? 'Tidal Shift Complete' : G.mode === 'lowg' ? 'Low-G Complete' : G.mode === 'rush' ? '90s Rush Complete' : 'Game Over';
   $('goBigName').textContent = NAMES[G.maxTier];
   $('goStats').textContent = G.merges + (G.merges === 1 ? ' merge' : ' merges') + ' · best combo ×' + Math.max(1, G.bestCombo) + (G.stars ? ' · ' + G.stars + '⭐' : '');
   paintIcon($('goCv'), G.maxTier, 70, false);
@@ -2356,7 +2469,7 @@ function shareText() {
   var bt = G.maxTier, row = '', who = store.name && store.name !== 'Stargazer' ? ' (' + store.name + ')' : '';
   for (var i = 0; i < 12; i++) row += i <= bt ? (i === 11 ? '⭐' : '🟪') : '⬛';
   if (G.mode === 'daily') return 'STARDUST Daily #' + G.dayNum + who + ' ' + EMO[bt] + ' Biggest: ' + NAMES[bt] + '  Score ' + G.score + ' 🔥' + store.streak + '\n' + row + (G.goal ? '\n🎯 ' + goalLabel(G.goal) + ' ' + (G.goalDone ? '✅' : '❌') : '');
-  var ml = G.mode === 'lowg' ? ' [Low-G]' : (G.mode === 'rush' ? ' [90s Rush]' : '');
+  var ml = G.mode === 'tide' ? ' [Tidal Shift]' : G.mode === 'lowg' ? ' [Low-G]' : (G.mode === 'rush' ? ' [90s Rush]' : '');
   return 'STARDUST' + ml + who + ' ' + EMO[bt] + ' Biggest: ' + NAMES[bt] + '  Score ' + G.score + '\n' + row;
 }
 function copyText(txt, okMsg) {
@@ -2486,6 +2599,7 @@ function updateHUD(force) {
   }
   var mb = G.mode === 'daily' && G.state !== 'title'
     ? (store.dailyBest[String(G.dayKey)] || 0)
+    : G.mode === 'tide' && G.state !== 'title' ? (store.tideBest || 0)
     : G.mode === 'lowg' && G.state !== 'title' ? (store.lowgBest || 0)
     : G.mode === 'rush' && G.state !== 'title' ? (store.rushBest || 0)
     : store.best;
@@ -2647,7 +2761,7 @@ function showScores(from) {
       var row = document.createElement('div'); row.className = 'hs-row' + (idx === 0 ? ' top1' : '');
       var dt = new Date(h.date || Date.now());
       var ds = (dt.getMonth() + 1) + '/' + dt.getDate();
-      var modeTxt = h.mode === 'daily' ? ('Daily #' + (h.dayNum || '?')) : h.mode === 'lowg' ? 'Low-G' : h.mode === 'rush' ? '90s Rush' : 'Classic';
+      var modeTxt = h.mode === 'daily' ? ('Daily #' + (h.dayNum || '?')) : h.mode === 'tide' ? 'Tidal Shift' : h.mode === 'lowg' ? 'Low-G' : h.mode === 'rush' ? '90s Rush' : 'Classic';
       row.innerHTML = '<div class="hs-rk">#' + (idx + 1) + '</div><canvas class="hs-cv"></canvas><div class="hs-mid"><div class="hs-nm"></div><div class="hs-meta"></div></div><div class="hs-sc"></div>';
       row.querySelector('.hs-nm').textContent = (h.name || 'Stargazer') + ' · ' + NAMES[h.maxTier || 0];
       row.querySelector('.hs-meta').textContent = modeTxt + ' · ' + h.merges + ' merges · ×' + h.bestCombo + ' · ' + ds;
@@ -2842,7 +2956,7 @@ on('starBoom', triggerSupernova);
 on('starKeep', closeStarChoice);
 on('btnPlay', function () { sfx.click(); newGame('classic'); });
 on('btnDaily', function () { sfx.click(); newGame('daily'); });
-on('btnLowG', function () { sfx.click(); newGame('lowg'); });
+on('btnTide', function () { sfx.click(); newGame('tide'); });
 on('btnRush', function () { sfx.click(); newGame('rush'); });
 on('btnCodex', function () { sfx.click(); showCodex('title'); });
 on('btnAch', function () { sfx.click(); showAch('title'); });
