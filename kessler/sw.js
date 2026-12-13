@@ -1,7 +1,10 @@
-const CACHE = 'kessler-pwa-v8';
+const CACHE = 'kessler-pwa-v9';
 const ASSETS = [
   './',
   './index.html',
+  './store-ids.js',
+  './native-bridge.js',
+  './privacy.html',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',

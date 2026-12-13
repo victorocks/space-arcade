@@ -50,7 +50,11 @@ button:active{transform:scale(.96)}
 .t-icons{display:flex;gap:8px}
 .ibtn{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:12px;background:rgba(13,22,45,.82);border:1px solid var(--rim);font-size:18px;font-weight:700;backdrop-filter:blur(6px)}
 .t-hero{position:relative;z-index:2;text-align:center;margin:auto 0;padding:8px 0}
-.kl-crest{width:280px;max-width:88%;height:60px;margin:0 auto 2px;display:block;pointer-events:none;filter:drop-shadow(0 0 16px rgba(56,189,248,.42))}
+.kl-emblem{width:108px;height:108px;margin:0 auto 4px;display:block;pointer-events:none;filter:drop-shadow(0 0 18px rgba(56,189,248,.48));animation:klFloat 5.5s ease-in-out infinite}
+.kl-emblem-sm{width:56px;height:56px;display:block;pointer-events:none;filter:drop-shadow(0 0 14px rgba(56,189,248,.45));animation:klFloat 2.4s ease-in-out infinite}
+.kl-brand-mini{width:26px;height:26px;display:block;flex-shrink:0;pointer-events:none;filter:drop-shadow(0 0 8px rgba(56,189,248,.38))}
+@keyframes klFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (max-height:680px){.kl-emblem{width:84px;height:84px}.t-hero h1{font-size:38px}}
 .t-hero h1{margin:0;font-size:44px;letter-spacing:6px;font-weight:900;background:linear-gradient(180deg,#ffffff 0%,#e0f2fe 46%,#38bdf8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(4,10,28,.94)) drop-shadow(0 0 22px rgba(56,189,248,.52))}
 .kl-rule{width:146px;height:2.5px;margin:7px auto 0;border-radius:999px;background:linear-gradient(90deg,transparent,#38bdf8 28%,#7dd3fc 58%,#fb7185 80%,#fbbf24 90%,transparent)}
 .t-hero p{margin:7px 0 0;font-size:14px;color:#cbd5e1;letter-spacing:.6px;font-weight:600}
@@ -151,8 +155,9 @@ button:active{transform:scale(.96)}
 #cv{display:block;width:100%;height:100%;touch-action:none}
 #banner{position:absolute;left:50%;top:14px;transform:translateX(-50%) scale(.9);background:rgba(13,22,45,.94);border:1px solid var(--gold);color:#fef08a;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:900;letter-spacing:.8px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;z-index:5}
 #banner.on{opacity:1;transform:translateX(-50%) scale(1)}
-#tip{position:absolute;left:12px;right:12px;bottom:10px;background:rgba(13,22,45,.95);border:1.5px solid var(--cyan);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.4;color:#f8fafc;box-shadow:0 8px 24px rgba(0,0,0,.6);display:none;z-index:6;cursor:pointer}
+#tip{position:absolute;left:12px;right:12px;bottom:10px;background:rgba(9,19,43,.985);border:1.5px solid var(--cyan);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.4;color:#f8fafc;box-shadow:0 8px 24px rgba(0,0,0,.68);display:none;z-index:6;cursor:pointer}
 #tip.on{display:block}
+#tip.top{top:10px;bottom:auto}
 .tip-sub{margin-top:4px;font-size:12px;color:var(--cyan);font-weight:700;text-align:right}
 #g-info{padding:6px 12px;min-height:38px;background:#0a1122;border-top:1px solid var(--rim);font-size:12px;line-height:1.35;font-weight:600;color:#cbd5e1;display:flex;align-items:center;flex-shrink:0}
 #g-info.warn{color:#fda4af;background:#1e0c18}
@@ -172,6 +177,8 @@ button:active{transform:scale(.96)}
 .abtn.laser{border-color:rgba(45,212,191,.45);color:#99f6e4}
 .abtn.sail{border-color:rgba(244,114,182,.45);color:#fbcfe8}
 .abtn.pulse{box-shadow:0 0 0 2px #fde047,0 0 14px rgba(253,224,71,.55)}
+@keyframes klTutPulse{0%,100%{box-shadow:0 0 0 2px #fde047,0 0 16px rgba(253,224,71,.72)}50%{box-shadow:0 0 0 3px #38bdf8,0 0 22px rgba(56,189,248,.92)}}
+.tut-hl{position:relative;z-index:7;animation:klTutPulse 1.15s ease-in-out infinite !important;border-color:#fde047 !important}
 
 /* Modals */
 .md-back{position:absolute;inset:0;background:rgba(4,7,18,.78);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
@@ -223,6 +230,57 @@ button:active{transform:scale(.96)}
 </head>
 <body>
 <div id="app" class="app">
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none">
+    <defs>
+      <radialGradient id="klf-atm" cx="50%" cy="50%" r="50%"><stop offset="58%" stop-color="#38bdf8" stop-opacity=".42"/><stop offset="82%" stop-color="#1d4ed8" stop-opacity=".16"/><stop offset="100%" stop-color="#1d4ed8" stop-opacity="0"/></radialGradient>
+      <radialGradient id="klf-e" cx="32%" cy="28%" r="76%"><stop offset="0%" stop-color="#93c5fd"/><stop offset="36%" stop-color="#2563eb"/><stop offset="76%" stop-color="#0f2862"/><stop offset="100%" stop-color="#061233"/></radialGradient>
+      <radialGradient id="klf-sh" cx="28%" cy="26%" r="76%"><stop offset="55%" stop-color="#020817" stop-opacity="0"/><stop offset="85%" stop-color="#020817" stop-opacity=".42"/><stop offset="100%" stop-color="#020817" stop-opacity=".68"/></radialGradient>
+      <linearGradient id="klf-hg" x1="18%" y1="86%" x2="88%" y2="14%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="56%" stop-color="#7dd3fc"/><stop offset="86%" stop-color="#fb923c"/><stop offset="100%" stop-color="#fb7185"/></linearGradient>
+      <linearGradient id="klf-tb" x1="0%" y1="70%" x2="100%" y2="15%"><stop offset="0%" stop-color="#0ea5e9" stop-opacity=".62"/><stop offset="100%" stop-color="#38bdf8" stop-opacity=".86"/></linearGradient>
+      <linearGradient id="klf-tf" x1="0%" y1="75%" x2="100%" y2="15%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="58%" stop-color="#a5f3fc"/><stop offset="85%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#fb7185"/></linearGradient>
+      <radialGradient id="klf-sg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fef08a" stop-opacity=".75"/><stop offset="44%" stop-color="#fb7185" stop-opacity=".38"/><stop offset="100%" stop-color="#fb7185" stop-opacity="0"/></radialGradient>
+      <clipPath id="klf-ec"><circle cx="256" cy="256" r="102"/></clipPath>
+    </defs>
+    <symbol id="kl-logo-f" viewBox="0 0 512 512">
+      <path d="M396 216A146 146 0 1 1 296 116" fill="none" stroke="#0ea5e9" stroke-width="24" stroke-linecap="round" opacity=".28"/>
+      <path d="M396 216A146 146 0 1 1 296 116" fill="none" stroke="url(#klf-hg)" stroke-width="10.5" stroke-linecap="round"/>
+      <path d="M392 204A146 146 0 1 1 286 113" fill="none" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round" opacity=".66"/>
+      <g transform="translate(256 256) rotate(-34)">
+        <path d="M0-66A184 66 0 0 0-184 0" fill="none" stroke="#0284c7" stroke-width="18" stroke-linecap="round" opacity=".28"/>
+        <path d="M0-66A184 66 0 0 0-184 0" fill="none" stroke="url(#klf-tb)" stroke-width="9" stroke-linecap="round"/>
+      </g>
+      <circle cx="256" cy="256" r="134" fill="url(#klf-atm)"/>
+      <circle cx="256" cy="256" r="102" fill="url(#klf-e)"/>
+      <g clip-path="url(#klf-ec)">
+        <path d="M188 188C210 166 248 168 258 194C264 212 246 228 232 238C218 248 228 274 242 290C252 302 238 326 218 332C194 316 178 278 176 244C174 218 178 198 188 188Z" fill="#38bdf8" opacity=".62"/>
+        <path d="M276 196C302 184 338 198 346 226C352 246 332 262 318 276C306 290 318 322 302 336C284 342 268 318 270 290C272 266 264 210 276 196Z" fill="#22d3ee" opacity=".52"/>
+        <path d="M168 222Q232 206 298 228" fill="none" stroke="#e0f2fe" stroke-width="5.5" stroke-linecap="round" opacity=".2"/>
+        <circle cx="256" cy="256" r="102" fill="url(#klf-sh)"/>
+      </g>
+      <circle cx="256" cy="256" r="102" fill="none" stroke="#7dd3fc" stroke-width="2.4" opacity=".82"/>
+      <g transform="translate(256 256) rotate(-34)">
+        <path d="M-184 0A184 66 0 0 0 0 66A184 66 0 0 0 168-27" fill="none" stroke="#38bdf8" stroke-width="22" stroke-linecap="round" opacity=".3"/>
+        <path d="M-184 0A184 66 0 0 0 0 66A184 66 0 0 0 168-27" fill="none" stroke="url(#klf-tf)" stroke-width="11" stroke-linecap="round"/>
+        <path d="M-178 12A184 66 0 0 0 0 66A184 66 0 0 0 160-32" fill="none" stroke="#f0f9ff" stroke-width="3.2" stroke-linecap="round" opacity=".76"/>
+      </g>
+      <circle cx="378" cy="144" r="76" fill="url(#klf-sg)"/>
+      <g stroke-linejoin="round">
+        <polygon points="318,122 342,102 336,128" fill="#fb7185" stroke="#ffe4e6" stroke-width="1.4"/>
+        <polygon points="346,92 368,68 370,98 352,106" fill="#f43f5e" stroke="#fecdd3" stroke-width="1.4"/>
+        <polygon points="378,86 408,68 398,102" fill="#fb923c" stroke="#fed7aa" stroke-width="1.4"/>
+        <polygon points="358,118 388,110 378,138 354,132" fill="#fde047"/>
+        <polygon points="398,118 438,106 418,142" fill="#fb7185" stroke="#ffe4e6" stroke-width="1.4"/>
+        <polygon points="390,152 426,146 412,174 384,168" fill="#f43f5e"/>
+        <polygon points="426,158 452,164 434,184" fill="#fbbf24"/>
+        <polygon points="392,184 420,192 408,212 386,202" fill="#fb923c"/>
+        <polygon points="338,148 356,142 350,162" fill="#fef08a"/>
+        <polygon points="406,56 420,48 416,64" fill="#fda4af"/>
+        <polygon points="444,126 458,122 450,138" fill="#fde047"/>
+        <line x1="368" y1="128" x2="436" y2="74" stroke="#fef08a" stroke-width="3" stroke-linecap="round" opacity=".84"/>
+        <line x1="386" y1="142" x2="450" y2="140" stroke="#fda4af" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
+      </g>
+    </symbol>
+  </svg>
 
   <!-- TITLE SCREEN -->
   <section id="scr-title" class="scr on">
@@ -236,33 +294,7 @@ button:active{transform:scale(.96)}
       </div>
     </div>
     <div class="t-hero">
-      <svg class="kl-crest" viewBox="0 0 320 64" aria-hidden="true">
-        <defs>
-          <linearGradient id="klCrestArc" x1="0%" y1="50%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
-            <stop offset="28%" stop-color="#38bdf8" stop-opacity=".95"/>
-            <stop offset="70%" stop-color="#7dd3fc" stop-opacity=".95"/>
-            <stop offset="90%" stop-color="#fb923c"/>
-            <stop offset="100%" stop-color="#fb7185"/>
-          </linearGradient>
-          <radialGradient id="klCrestEarth" cx="38%" cy="32%" r="72%">
-            <stop offset="0%" stop-color="#7dd3fc"/>
-            <stop offset="48%" stop-color="#2563eb"/>
-            <stop offset="100%" stop-color="#081a45"/>
-          </radialGradient>
-        </defs>
-        <path d="M40 52 Q146 2 222 24" fill="none" stroke="url(#klCrestArc)" stroke-width="3" stroke-linecap="round"/>
-        <path d="M74 56 Q160 18 240 44" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="5 7" opacity=".52"/>
-        <circle cx="160" cy="36" r="16" fill="url(#klCrestEarth)" stroke="#7dd3fc" stroke-width="1.2"/>
-        <path d="M150 31 Q158 26 164 33 Q159 40 151 37 Z" fill="#38bdf8" opacity=".68"/>
-        <path d="M124 44 A44 16 -22 1 0 198 22" fill="none" stroke="#7dd3fc" stroke-width="2.4" stroke-linecap="round"/>
-        <polygon points="214,16 226,10 223,22" fill="#fb7185"/>
-        <polygon points="229,21 244,17 236,30" fill="#fbbf24"/>
-        <polygon points="228,7 238,4 235,13" fill="#fda4af"/>
-        <polygon points="244,29 254,28 248,37" fill="#fde047"/>
-        <polygon points="62,38 66,34 65,42" fill="#7dd3fc" opacity=".85"/>
-        <polygon points="264,42 271,39 268,46" fill="#38bdf8" opacity=".8"/>
-      </svg>
+      <svg class="kl-emblem" viewBox="0 0 512 512" aria-hidden="true"><use href="#kl-logo-f"/></svg>
       <h1>KESSLER</h1>
       <div class="kl-rule" aria-hidden="true"></div>
       <p id="t-sub">Orbital debris clean-up</p>
@@ -285,10 +317,13 @@ button:active{transform:scale(.96)}
   <!-- STORY INTRO SCREEN -->
   <section id="scr-intro" class="scr">
     <div class="intro-top">
-      <div class="dots">
-        <span class="dot on" data-step="0"></span>
-        <span class="dot" data-step="1"></span>
-        <span class="dot" data-step="2"></span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <svg class="kl-brand-mini" viewBox="0 0 512 512" aria-hidden="true"><use href="#kl-logo-f"/></svg>
+        <div class="dots">
+          <span class="dot on" data-step="0"></span>
+          <span class="dot" data-step="1"></span>
+          <span class="dot" data-step="2"></span>
+        </div>
       </div>
       <button id="b-intro-skip" class="btn-ghost">Skip</button>
     </div>
@@ -425,8 +460,13 @@ button:active{transform:scale(.96)}
   <!-- FIELD MANUAL MODAL -->
   <div id="md-help" class="md-back" role="dialog" aria-modal="true">
     <div class="md-card">
-      <div id="help-k" class="md-k">ORBITAL HANDBOOK</div>
-      <h3 id="help-t" class="md-h">How to Play</h3>
+      <div style="display:flex;align-items:center;gap:10px">
+        <svg class="kl-brand-mini" viewBox="0 0 512 512" aria-hidden="true"><use href="#kl-logo-f"/></svg>
+        <div>
+          <div id="help-k" class="md-k">ORBITAL HANDBOOK</div>
+          <h3 id="help-t" class="md-h">How to Play</h3>
+        </div>
+      </div>
       <div id="help-rules" style="display:flex;flex-direction:column;gap:8px"></div>
       <div class="md-acts">
         <button id="b-help-intro" class="btn-ghost">Play Story Intro</button>
@@ -538,7 +578,7 @@ button:active{transform:scale(.96)}
   </div>
   <div id="toast"></div>
   <div id="loading">
-    <div>🛰️</div>
+    <svg class="kl-emblem-sm" viewBox="0 0 512 512" aria-hidden="true"><use href="#kl-logo-f"/></svg>
     <div id="load-txt">Plotting today's orbits…</div>
   </div>
 </div>
@@ -2301,6 +2341,39 @@ var KL_CLOUD = (function () {
     }
   }
 
+  function notifyAchievement(achId) {
+    for (var id in nativeAdapters) if (Object.prototype.hasOwnProperty.call(nativeAdapters, id)) {
+      try {
+        if (typeof nativeAdapters[id].unlockAchievement === 'function') nativeAdapters[id].unlockAchievement({ id: achId });
+      } catch (e) {}
+    }
+  }
+
+  function notifyScore(mode, val) {
+    for (var id in nativeAdapters) if (Object.prototype.hasOwnProperty.call(nativeAdapters, id)) {
+      try {
+        if (typeof nativeAdapters[id].submitScore === 'function') nativeAdapters[id].submitScore({ mode: mode, score: val });
+      } catch (e) {}
+    }
+  }
+
+  function pullNative(cb) {
+    for (var id in nativeAdapters) if (Object.prototype.hasOwnProperty.call(nativeAdapters, id)) {
+      try {
+        if (typeof nativeAdapters[id].pull === 'function') {
+          var p = nativeAdapters[id].pull();
+          if (p && typeof p.then === 'function') {
+            p.then(function (raw) {
+              if (!raw) return;
+              var res = typeof raw === 'string' ? importJson(raw) : { ok: true, data: sanitizeSave(raw) };
+              if (res && res.ok && res.data && typeof cb === 'function') cb(res.data);
+            }, function () {});
+          }
+        }
+      } catch (e) {}
+    }
+  }
+
   function encodePuzzle(def) {
     if (!def || !def.objs) return '';
     var p = {
@@ -2360,7 +2433,10 @@ var KL_CLOUD = (function () {
     decodePuzzle: decodePuzzle,
     providers: providers,
     registerNativeProvider: registerNativeProvider,
-    syncNativePush: syncNativePush
+    syncNativePush: syncNativePush,
+    notifyAchievement: notifyAchievement,
+    notifyScore: notifyScore,
+    pullNative: pullNative
   };
 })();
 var KL_PUZZLE = { encode: KL_CLOUD.encodePuzzle, decode: KL_CLOUD.decodePuzzle };
@@ -3262,6 +3338,13 @@ function drawOnOrbitMedallion(ctx, x, y, kind, tm, capHighlight, pulseTut, crash
   ctx.beginPath();
   ctx.arc(0, 0, r + 5, 0, 6.283);
   ctx.fill();
+  if (pulseTut) {
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 6 + Math.sin(tm * 7) * 2, 0, 6.283);
+    ctx.stroke();
+  }
 
   // Medallion body
   ctx.fillStyle = fillCol;
@@ -3370,8 +3453,11 @@ function drawRings(ctx, st, tm) {
   }
   ctx.globalAlpha = 1;
 
-  // Compact ring-speed legend in bottom-left margin
-  drawLegend(ctx, st ? st.rings : 3);
+  // Compact ring-speed legend in bottom-left margin (hidden when bottom tutorial banner covers that zone)
+  var tipEl = (typeof document !== 'undefined') ? document.getElementById('tip') : null;
+  if (!tipEl || !tipEl.classList.contains('on') || tipEl.classList.contains('top')) {
+    drawLegend(ctx, st ? st.rings : 3);
+  }
 }
 
 function drawLegend(ctx, nRings) {
@@ -3431,6 +3517,159 @@ function drawFuel(ctx, x, y, r, tm, ghost) {
     ctx.fillText('+2', 0, r * 0.04);
   }
   ctx.restore();
+}
+
+function drawTutChevron(ctx, px, py, k, tm) {
+  var above = py > 46;
+  var dir = above ? 1 : -1;
+  var bob = Math.sin(tm * 6.5) * 4;
+  var ay = Math.max(16, Math.min(V.h - 16, py - dir * (k * 2.1 + bob)));
+  var ax = Math.max(18, Math.min(V.w - 18, px));
+  ctx.save();
+  ctx.translate(ax, ay);
+  if (!above) ctx.scale(1, -1);
+  ctx.fillStyle = '#fde047';
+  ctx.strokeStyle = '#040712';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(0, 8);
+  ctx.lineTo(-9, -6);
+  ctx.lineTo(0, -2);
+  ctx.lineTo(9, -6);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawTutSpotlights(ctx, st, fc, drawList, tt, tm) {
+  if (!tt) return;
+  var pulse = 0.55 + 0.4 * Math.sin(tm * 6);
+  if (tt.ring != null && V.rings && V.rings.length) {
+    var ringIdxs = tt.ring === 'flare' ? [0, 1] : [tt.ring === 'geo' ? (st.rings - 1) : tt.ring];
+    var rCol = tt.ring === 'flare' ? ('rgba(251,191,36,' + (0.28 + pulse * 0.24) + ')') : ('rgba(56,189,248,' + (0.26 + pulse * 0.24) + ')');
+    var rRim = tt.ring === 'flare' ? '#fde047' : '#38bdf8';
+    for (var ri = 0; ri < ringIdxs.length; ri++) {
+      var idx = ringIdxs[ri];
+      if (idx < 0 || idx >= V.rings.length) continue;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(V.cx, V.cy, V.rings[idx], 0, 6.283);
+      ctx.strokeStyle = rCol;
+      ctx.lineWidth = 9;
+      ctx.stroke();
+      ctx.strokeStyle = rRim;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([7, 5]);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  if (tt.earth) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(V.cx, V.cy, V.earth * 1.24, 0, 6.283);
+    ctx.strokeStyle = 'rgba(251,146,60,' + (0.38 + pulse * 0.32) + ')';
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(V.cx, V.cy, V.earth * 1.38 + Math.sin(tm * 6) * 2, 0, 6.283);
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([5, 4]);
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (tt.spokeTug != null && typeof KL !== 'undefined') {
+    var tugO = KL.byId(st, tt.spokeTug);
+    if (!tugO) for (var i = 0; i < st.objs.length; i++) if (st.objs[i].t === 'tug') { tugO = st.objs[i]; break; }
+    if (tugO) {
+      var spIn = pos(0, tugO.s);
+      var spOut = pos(st.rings - 1 + 0.18, tugO.s);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(45,212,191,' + (0.55 + pulse * 0.35) + ')';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(spIn.x, spIn.y);
+      ctx.lineTo(spOut.x, spOut.y);
+      ctx.stroke();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  if (tt.ghosts && fc && fc.state && fc.state.objs && typeof KL !== 'undefined') {
+    for (var gi = 0; gi < fc.state.objs.length; gi++) {
+      var go = fc.state.objs[gi];
+      var curO = KL.byId(st, go.id);
+      if (!curO || (curO.r === go.r && curO.s === go.s)) continue;
+      if (tt.objs && tt.objs.length && tt.at === 'o2' && G.lvl === 2 && go.id !== 2) continue;
+      var gp = pos(go.r, go.s);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56,189,248,' + (0.45 + pulse * 0.4) + ')';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.arc(gp.x, gp.y, V.k * 1.24, 0, 6.283);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  if (tt.warn && fc && fc.booms) {
+    for (var b = 0; b < fc.booms.length; b++) {
+      var bp = pos(fc.booms[b].r, fc.booms[b].s);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251,113,133,' + (0.55 + pulse * 0.4) + ')';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(bp.x, bp.y, V.k * 1.48, 0, 6.283);
+      ctx.stroke();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.arc(bp.x, bp.y, V.k * 1.85 + Math.sin(tm * 7) * 2, 0, 6.283);
+      ctx.stroke();
+      ctx.restore();
+      drawTutChevron(ctx, bp.x, bp.y, V.k, tm);
+    }
+  }
+  if (tt.objs && tt.objs.length) {
+    var wave = (tm * 1.35) % 1;
+    for (var oi = 0; oi < tt.objs.length; oi++) {
+      var oid = tt.objs[oi];
+      for (var di = 0; di < drawList.length; di++) {
+        if (drawList[di].o.id !== oid) continue;
+        var pt = drawList[di].p;
+        ctx.save();
+        var g = ctx.createRadialGradient(pt.x, pt.y, V.k * 0.4, pt.x, pt.y, V.k * 2.2);
+        g.addColorStop(0, 'rgba(56,189,248,' + (0.28 + pulse * 0.14) + ')');
+        g.addColorStop(1, 'rgba(56,189,248,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, V.k * 2.2, 0, 6.283);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56,189,248,' + ((1 - wave) * 0.8) + ')';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, V.k * (1.2 + wave * 1.15), 0, 6.283);
+        ctx.stroke();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(tm * 1.8);
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, V.k * 1.56, 0, 6.283);
+        ctx.stroke();
+        ctx.restore();
+        drawTutChevron(ctx, pt.x, pt.y, V.k, tm);
+        break;
+      }
+    }
+  }
 }
 
 function drawBoard(tm) {
@@ -3611,6 +3850,10 @@ function drawBoard(tm) {
     }
   }
 
+  if (typeof G !== 'undefined' && G.tutTarget && !anim && st.status === 'play') {
+    drawTutSpotlights(ctx, st, fc, drawList, G.tutTarget, tm);
+  }
+
   // Interactive direct-tap on-orbit medallions (▲ Raise / ▼ Lower / 🔥 Deorbit)
   if (typeof G !== 'undefined') G.hitActs = [];
   if (selO && st.status === 'play' && !st.ap && !anim && typeof KL !== 'undefined') {
@@ -3648,7 +3891,8 @@ function drawBoard(tm) {
       ctx.stroke();
       ctx.restore();
 
-      var tutPulse = (typeof G !== 'undefined' && G.hint && G.hint.id === selO.id && G.hint.k === la.k);
+      var tutMed = !!(typeof G !== 'undefined' && G.tutTarget && G.tutTarget.medallion === la.k);
+      var tutPulse = (typeof G !== 'undefined' && G.hint && G.hint.id === selO.id && G.hint.k === la.k) || tutMed;
       drawOnOrbitMedallion(ctx, mp.x, mp.y, la.k, tm, capHL, tutPulse, crashHL);
       if (typeof G !== 'undefined') G.hitActs.push({ k: la.k, x: mp.x, y: mp.y, r: 28 });
     }
@@ -3752,14 +3996,13 @@ function drawTitle(tm) {
   drawStars(ctx, w, h, tm);
 
   var cx = w * 0.5;
-  var cy = h * 0.44;
-  var maxR = Math.min(w, h) * 0.44;
-  var earthR = maxR * 0.28;
-  var rings = [maxR * 0.50, maxR * 0.74, maxR * 0.96];
+  var cy = h * 0.42;
+  var maxR = Math.min(w, h) * 0.48;
+  var rings = [maxR * 0.62, maxR * 0.80, maxR * 0.97];
 
   for (var r = 0; r < rings.length; r++) {
     ctx.strokeStyle = RING_COL[r];
-    ctx.globalAlpha = 0.28;
+    ctx.globalAlpha = 0.22;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.arc(cx, cy, rings[r], 0, 6.283);
@@ -3767,16 +4010,14 @@ function drawTitle(tm) {
   }
   ctx.globalAlpha = 1;
 
-  drawEarth(ctx, cx, cy, earthR, tm, false);
-
-  // Orbiting craft showcase
-  var a1 = -tm * 0.55;
-  var a2 = -tm * 0.34 + 2.1;
+  // Orbiting craft showcase framing the Option F emblem
+  var a1 = -tm * 0.52;
+  var a2 = -tm * 0.32 + 2.1;
   var a3 = -tm * 0.18 + 4.3;
-  drawTug(ctx, cx + Math.cos(a1) * rings[0], cy + Math.sin(a1) * rings[0], 14, tm, { id: 1, c: 1 }, false, false, true);
-  drawSat(ctx, cx + Math.cos(a2) * rings[1], cy + Math.sin(a2) * rings[1], 14, tm, false, false, false);
-  drawDeb(ctx, cx + Math.cos(a3) * rings[2], cy + Math.sin(a3) * rings[2], 13, tm, { id: 2, g: 0, e: 1 }, false, false);
-  drawDeb(ctx, cx + Math.cos(a1 + 2.7) * rings[0], cy + Math.sin(a1 + 2.7) * rings[0], 12, tm, { id: 3, g: 0, e: -1 }, false, false);
+  drawTug(ctx, cx + Math.cos(a1) * rings[0], cy + Math.sin(a1) * rings[0], 13, tm, { id: 1, c: 1 }, false, false, true);
+  drawSat(ctx, cx + Math.cos(a2) * rings[1], cy + Math.sin(a2) * rings[1], 13, tm, false, false, false);
+  drawDeb(ctx, cx + Math.cos(a3) * rings[2], cy + Math.sin(a3) * rings[2], 12, tm, { id: 2, g: 0, e: 1 }, false, false);
+  drawDeb(ctx, cx + Math.cos(a1 + 2.7) * rings[0], cy + Math.sin(a1 + 2.7) * rings[0], 11, tm, { id: 3, g: 0, e: -1 }, false, false);
   ctx.restore();
 }
 
@@ -3968,6 +4209,7 @@ var G = {
   tutStep: 0,
   tutList: [],
   tutIdx: 0,
+  tutTarget: null,
   tipMode: null,
   introStep: 0,
   noUndoRun: true,
@@ -4000,13 +4242,110 @@ function showBanner(msg) {
   G.bannerTm = setTimeout(function () { el.classList.remove('on'); }, 1150);
 }
 
-function showTip(txt, mode, subTxt) {
+var TUT_DOM_IDS = ['b-up', 'b-down', 'b-dump', 'b-end', 'b-laser', 'b-sail', 'b-undo', 'g-turn', 'ch-fuel', 'ch-flare'];
+
+function resolveTutTarget(at) {
+  var res = { at: at, objs: [], ring: null, earth: false, warn: false, ghosts: false, spokeTug: null, medallion: null, domIds: [] };
+  if (!at || !G.st) return res;
+  var st = G.st;
+  function addObj(id) {
+    if (KL.byId(st, id) && res.objs.indexOf(id) < 0) res.objs.push(id);
+  }
+  if (/^o\d+$/.test(at)) {
+    addObj(parseInt(at.slice(1), 10));
+    if (G.lvl === 1) {
+      if (G.tutIdx === 0) { res.ring = 0; addObj(2); }
+      else if (G.tutIdx === 1) res.ghosts = true;
+      else if (G.tutIdx === 3) { res.medallion = 'up'; res.domIds.push('b-up'); }
+    } else if (G.lvl === 2) {
+      if (G.tutIdx === 0) res.ghosts = true;
+      else if (G.tutIdx === 2) { res.medallion = 'down'; res.domIds.push('b-down'); }
+    } else if (G.lvl === 3 && G.tutIdx === 0) {
+      addObj(2);
+    } else if (G.lvl === 5) {
+      addObj(1);
+    } else if (G.lvl === 6 && G.tutIdx === 0) {
+      res.domIds.push('ch-fuel');
+    } else if (G.lvl === 7) {
+      res.ring = 'geo';
+    } else if (G.lvl === 8 && G.tutIdx === 0) {
+      res.spokeTug = 1;
+    } else if (G.lvl === 11) {
+      for (var i = 0; i < st.objs.length; i++) if (st.objs[i].t === 'deb' && st.objs[i].e >= 0) addObj(st.objs[i].id);
+    }
+  } else if (at === 'warn') {
+    res.warn = true;
+  } else if (at === 'earth') {
+    res.earth = true;
+    res.ring = 0;
+    res.medallion = 'dump';
+    res.domIds.push('b-dump');
+  } else if (at === 'b-up') {
+    res.domIds.push('b-up');
+    res.medallion = 'up';
+    if (G.lvl === 0) addObj(2);
+  } else if (at === 'b-laser' || at === 'b-sail') {
+    res.domIds.push(at);
+    var shTug = null;
+    for (var j = 0; j < st.objs.length; j++) {
+      var db = st.objs[j];
+      if (db.t === 'deb' && KL.shooter(st, db)) { shTug = KL.shooter(st, db); break; }
+    }
+    if (!shTug) for (var k = 0; k < st.objs.length; k++) if (st.objs[k].t === 'tug') { shTug = st.objs[k]; break; }
+    if (shTug) {
+      res.spokeTug = shTug.id;
+      for (var m = 0; m < st.objs.length; m++) {
+        if (st.objs[m].t === 'deb' && st.objs[m].s === shTug.s) addObj(st.objs[m].id);
+      }
+    }
+  } else if (at === 'ch-flare') {
+    res.domIds.push('ch-flare');
+    res.ring = 'flare';
+  } else {
+    res.domIds.push(at);
+  }
+  return res;
+}
+
+function syncTutDomHighlight() {
+  for (var i = 0; i < TUT_DOM_IDS.length; i++) {
+    var el = $(TUT_DOM_IDS[i]);
+    if (el) el.classList.remove('tut-hl');
+  }
+  var tip = $('tip');
+  if (!G.tutTarget || G.scr !== 'game') {
+    if (tip) tip.classList.remove('top');
+    return;
+  }
+  for (var j = 0; j < G.tutTarget.domIds.length; j++) {
+    var tgt = $(G.tutTarget.domIds[j]);
+    if (tgt && tgt.style.display !== 'none') tgt.classList.add('tut-hl');
+  }
+  if (tip && tip.classList.contains('on')) {
+    var putTop = false;
+    if (G.st && V.rings && V.rings.length && G.tutTarget.objs.length) {
+      var o = KL.byId(G.st, G.tutTarget.objs[0]);
+      if (o) {
+        var p = pos(o.r, o.s);
+        if (p.y > V.h * 0.62) putTop = true;
+      }
+    } else if (G.tutTarget.warn && G.fc && G.fc.booms && G.fc.booms.length && V.rings && V.rings.length) {
+      var bp = pos(G.fc.booms[0].r, G.fc.booms[0].s);
+      if (bp.y > V.h * 0.62) putTop = true;
+    }
+    tip.classList.toggle('top', putTop);
+  }
+}
+
+function showTip(txt, mode, subTxt, at) {
   var el = $('tip');
   if (!el) return;
   $('tip-txt').textContent = txt;
   $('tip-sub').textContent = subTxt || (mode === 'tut' ? t('tip_tap_hide') : t('tip_tap_cont'));
   G.tipMode = mode || 'tool';
+  G.tutTarget = at ? resolveTutTarget(at) : null;
   el.classList.add('on');
+  syncTutDomHighlight();
 }
 
 function showCurrentTut() {
@@ -4018,13 +4357,19 @@ function showCurrentTut() {
   if (item && typeof item === 'object' && item.turn && item.turn > curTurn) return;
   var nxt = (G.tutIdx + 1 < G.tutList.length) ? G.tutList[G.tutIdx + 1] : null;
   var hasMoreNow = !!(nxt && (!nxt.turn || nxt.turn <= curTurn));
-  showTip(txt, 'tut', hasMoreNow ? t('tip_tap_cont') : t('tip_tap_hide'));
+  var at = (item && typeof item === 'object') ? item.at : null;
+  showTip(txt, 'tut', hasMoreNow ? t('tip_tap_cont') : t('tip_tap_hide'), at);
 }
 
 function hideTip() {
   var el = $('tip');
-  if (el) el.classList.remove('on');
+  if (el) {
+    el.classList.remove('on');
+    el.classList.remove('top');
+  }
   G.tipMode = null;
+  G.tutTarget = null;
+  syncTutDomHighlight();
 }
 
 function nextAchToast() {
@@ -4054,6 +4399,7 @@ function grantAch(id) {
   SV.d.ach[id] = Date.now();
   G.achQueue.push(id);
   nextAchToast();
+  if (typeof KL_CLOUD !== 'undefined' && KL_CLOUD.notifyAchievement) KL_CLOUD.notifyAchievement(id);
   return true;
 }
 
@@ -4407,7 +4753,7 @@ function beginPlay(lvlIdx, def, ymd) {
 
   if (lvlIdx === 0) {
     G.tutStep = 1;
-    showTip(t('tut_l1_1'), 'tut');
+    showTip(t('tut_l1_1'), 'tut', null, 'o1');
   } else if (lvlIdx >= 0 && def.tut && !SV.d.seenTut['lvl_' + lvlIdx]) {
     G.tutList = Array.isArray(def.tut) ? def.tut : [def.tut];
     G.tutIdx = 0;
@@ -4415,11 +4761,11 @@ function beginPlay(lvlIdx, def, ymd) {
     SV.d.seenTut['lvl_' + lvlIdx] = true;
     SV.save();
   } else if (G.st.laser > 0 && !SV.d.seenTut.laser) {
-    showTip(t('tip_laser'), 'tool');
+    showTip(t('tip_laser'), 'tool', null, 'b-laser');
     SV.d.seenTut.laser = true;
     SV.save();
   } else if (G.st.sail > 0 && !SV.d.seenTut.sail) {
-    showTip(t('tip_sail'), 'tool');
+    showTip(t('tip_sail'), 'tool', null, 'b-sail');
     SV.d.seenTut.sail = true;
     SV.save();
   }
@@ -4555,6 +4901,7 @@ function refreshGameUI() {
   } else {
     info.textContent = t('info_tap');
   }
+  syncTutDomHighlight();
 }
 
 function doAct(kind) {
@@ -4602,6 +4949,10 @@ function doAct(kind) {
 
   G.hint = null;
   if (G.lvl === 0 && G.tutStep === 2) hideTip();
+  else if (G.tipMode === 'tut' && G.tutList && G.tutList[G.tutIdx]) {
+    var tOn = G.tutList[G.tutIdx].on;
+    if (tOn === kind || (tOn === 'move' && (kind === 'up' || kind === 'down'))) hideTip();
+  }
 
   G.hist.push(KL.clone(st));
   var fromMap = {};
@@ -4704,7 +5055,7 @@ function doAct(kind) {
     if (newO && newO.t === 'tug' && newO.c > 0) {
       SV.d.seenTut.deorbit = true;
       SV.save();
-      showTip(t('tut_l5_2'), 'tut');
+      showTip(t('tut_l5_2'), 'tut', null, 'earth');
     }
   }
 }
@@ -4714,6 +5065,7 @@ function endTurn() {
   if (!st || st.status !== 'play' || G.anim) return;
   AU.unlock();
   G.hint = null;
+  if (G.tipMode === 'tut' && G.tutList && G.tutList[G.tutIdx] && G.tutList[G.tutIdx].on === 'end') hideTip();
   G.hist.push(KL.clone(st));
   var fromMap = {};
   for (var i = 0; i < st.objs.length; i++) {
@@ -4984,7 +5336,7 @@ function onWin() {
     var code = (typeof KL_PUZZLE !== 'undefined') ? KL_PUZZLE.encode(def) : '';
     var lnk = code ? makeShareLink('puzzle', code) : '';
     var msg = code + (lnk ? ('\n' + lnk) : '');
-    copyText(msg, t('board_copied'), t('copy_fail_msg'));
+    shareText(msg, 'KESSLER', t('board_copied'), t('copy_fail_msg'));
     $('modal').classList.add('on');
   };
 
@@ -5022,7 +5374,7 @@ function onWin() {
       var shareTxt = 'KESSLER ' + t('daily_n', { n: num }) + '\n' +
         '★'.repeat(stars) + '☆'.repeat(3 - stars) + ' · ' + turns + 't\n' +
         '🔥 ' + SV.d.streak;
-      copyText(shareTxt, t('copied_msg'), t('copy_fail_msg'));
+      shareText(shareTxt, 'KESSLER Daily', t('copied_msg'), t('copy_fail_msg'));
       $('modal').classList.add('on');
     }));
     acts.appendChild(makeModalBtn('btn-ghost', t('btn_challenge'), function () {
@@ -5031,7 +5383,7 @@ function onWin() {
       var chTok = 'kl.' + pName + '.' + stars + '.' + turns + '.d' + G.dailyYmd;
       var cUrl = makeShareLink('challenge', chTok);
       var txt = 'KESSLER ' + t('daily_n', { n: num }) + ': ' + '★'.repeat(stars) + ' · ' + turns + 't!' + (cUrl ? ('\n' + cUrl) : '');
-      copyText(txt, t('copied_msg'), t('copy_fail_msg'));
+      shareText(txt, 'KESSLER Challenge', t('copied_msg'), t('copy_fail_msg'));
       $('modal').classList.add('on');
     }));
     acts.appendChild(makeModalBtn('btn-ghost', t('share_board_btn'), shareBoardFn));
@@ -5093,11 +5445,19 @@ function onWin() {
       var chTok = 'kl.' + pName + '.' + stars + '.' + turns + '.m' + (idx + 1);
       var cUrl = makeShareLink('challenge', chTok);
       var txt = 'KESSLER ' + t('mission_n', { n: idx + 1 }) + ': ' + '★'.repeat(stars) + ' · ' + turns + 't!' + (cUrl ? ('\n' + cUrl) : '');
-      copyText(txt, t('copied_msg'), t('copy_fail_msg'));
+      shareText(txt, 'KESSLER Challenge', t('copied_msg'), t('copy_fail_msg'));
       $('modal').classList.add('on');
     }));
     acts.appendChild(makeModalBtn('btn-ghost', t('btn_missions'), function () { go('levels'); }));
     acts.appendChild(makeModalBtn('btn-ghost', t('btn_title'), function () { go('title'); }));
+  }
+  if (typeof KL_CLOUD !== 'undefined') {
+    if (KL_CLOUD.notifyScore) {
+      KL_CLOUD.notifyScore('stars', totalStars());
+      KL_CLOUD.notifyScore('rank_score', getRank().cur);
+      KL_CLOUD.notifyScore('streak', SV.d.bestStreak || 0);
+    }
+    if (KL_CLOUD.syncNativePush) KL_CLOUD.syncNativePush(SV.d);
   }
   $('modal').classList.add('on');
 }
@@ -5130,6 +5490,18 @@ function onLose() {
   acts.appendChild(makeModalBtn(G.hist.length > 0 ? 'btn-ghost' : 'btn-pri', t('btn_restart'), restartRun));
   acts.appendChild(makeModalBtn('btn-ghost', t('btn_missions'), function () { go('levels'); }));
   $('modal').classList.add('on');
+}
+
+function shareText(txt, title, okMsg, failMsg) {
+  if (typeof window !== 'undefined' && typeof window.KL_NATIVE_SHARE_TEXT === 'function') {
+    try {
+      Promise.resolve(window.KL_NATIVE_SHARE_TEXT({ title: title || 'KESSLER', text: txt })).then(function (ok) {
+        if (!ok) copyText(txt, okMsg, failMsg);
+      });
+      return;
+    } catch (e) {}
+  }
+  copyText(txt, okMsg, failMsg);
 }
 
 function copyText(txt, okMsg, failMsg) {
@@ -5398,7 +5770,7 @@ function wireEvents() {
       buzz(8);
       if (G.lvl === 0 && G.tutStep === 1 && best.t === 'tug') {
         G.tutStep = 2;
-        showTip(t('tut_l1_2'), 'tut');
+        showTip(t('tut_l1_2'), 'tut', null, 'b-up');
       }
       refreshGameUI();
     } else {
@@ -5687,6 +6059,30 @@ function boot() {
   requestAnimationFrame(loop);
 }
 
+window.KL_ON_PAUSE = function () {
+  AU.setAudioPaused(true);
+  SV.save();
+  if (typeof KL_CLOUD !== 'undefined' && KL_CLOUD.syncNativePush) KL_CLOUD.syncNativePush(SV.d);
+};
+
+window.KL_ON_RESUME = function () {
+  AU.setAudioPaused(false);
+};
+
+window.KL_HANDLE_BACK = function () {
+  var modals = ['md-help', 'md-settings', 'md-custom', 'modal'];
+  for (var i = 0; i < modals.length; i++) {
+    var m = $(modals[i]);
+    if (m && m.classList.contains('on')) {
+      m.classList.remove('on');
+      return true;
+    }
+  }
+  if (G.scr === 'game') { go('levels'); return true; }
+  if (G.scr === 'levels' || G.scr === 'album' || G.scr === 'ach' || G.scr === 'intro') { go('title'); return true; }
+  return false;
+};
+
 window.KESSLER_UI = {
   go: go,
   startLevel: startLevel,
@@ -5700,12 +6096,20 @@ window.KESSLER_UI = {
   giveHint: giveHint,
   openSettings: openSettings,
   openHelp: openHelp,
+  refreshTitle: refreshTitle,
+  refreshGameUI: refreshGameUI,
+  renderLevels: renderLevels,
+  renderAlbum: renderAlbum,
+  renderAchs: renderAchs,
+  sv: SV,
+  getG: function () { return G; },
   getState: function () {
     return {
       scr: G.scr,
       mode: G.mode,
       lvl: G.lvl,
       st: G.st,
+      tutTarget: G.tutTarget,
       dailyUnlocked: dailyUnlocked(),
       cleared: clearedCount()
     };
@@ -5716,6 +6120,8 @@ boot();
 
 })();
 </script>
+<script src="./store-ids.js"></script>
+<script src="./native-bridge.js"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
