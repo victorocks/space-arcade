@@ -213,7 +213,12 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
   font-weight:800;
   cursor:pointer;
 }
-.btn-chal{border-color:rgba(255,216,74,.45);color:#fef08a;background:rgba(255,216,74,.1)}
+.btn-chal{
+  flex:1 1 210px;
+  background:rgba(255,216,74,.1);
+  border-color:rgba(255,216,74,.45);
+  color:#fef08a;
+}
 .btn-chal:active{transform:scale(.97)}
 .tip-card{
   background:var(--panel);
@@ -397,7 +402,7 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
         <div class="cta-row">
           <a class="btn-link" id="playSd" href="./stardust/">▶ Play Stardust</a>
           <button class="btn-copy" type="button" data-path="./stardust/" data-name="STARDUST">Share</button>
-          <button class="btn-chal" id="chalSd" type="button">🏆 Challenge</button>
+          <button class="btn-chal" id="chalSd" type="button" style="display:none">⚔️ Dare a Friend</button>
         </div>
       </article>
 
@@ -420,7 +425,7 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
         <div class="cta-row">
           <a class="btn-link" id="playKl" href="./kessler/">▶ Play Kessler</a>
           <button class="btn-copy" type="button" data-path="./kessler/" data-name="KESSLER">Share</button>
-          <button class="btn-chal" id="chalKl" type="button">🏆 Challenge</button>
+          <button class="btn-chal" id="chalKl" type="button" style="display:none">⚔️ Dare a Friend</button>
         </div>
       </article>
 
@@ -443,7 +448,7 @@ html,body{margin:0;padding:0;min-height:100%;background:#040712;color:#eef3ff;fo
         <div class="cta-row">
           <a class="btn-link" id="playSl" href="./slingshot/">▶ Play Slingshot</a>
           <button class="btn-copy" type="button" data-path="./slingshot/" data-name="SLINGSHOT">Share</button>
-          <button class="btn-chal" id="chalSl" type="button">🏆 Challenge</button>
+          <button class="btn-chal" id="chalSl" type="button" style="display:none">⚔️ Dare a Friend</button>
         </div>
       </article>
     </section>
@@ -907,6 +912,7 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
   function renderLiveCards() {
     var sd = safeJsonLs('stardust_v1');
     var sdEl = document.getElementById('sdLive');
+    var chalSdBtn = document.getElementById('chalSd');
     if (sdEl && sd) {
       var sdPills = [];
       var bestSd = Math.max(sd.best || 0, sd.highScore || 0, sd.tideBest || 0, sd.lowgBest || 0, sd.rushBest || 0);
@@ -917,13 +923,19 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
         sdEl.style.display = 'flex';
         sdEl.innerHTML = sdPills.map(function (t) { return '<span class="chip live">' + t + '</span>'; }).join('');
       }
+      if (chalSdBtn && bestSd > 0) {
+        chalSdBtn.style.display = '';
+        chalSdBtn.textContent = '⚔️ Dare a Friend: Beat ' + bestSd.toLocaleString('en-US');
+        chalSdBtn.title = 'Copies a challenge link with your Stardust high score for a friend to beat';
+      }
     }
 
     var kl = safeJsonLs('kessler_save_v1');
     var klEl = document.getElementById('klLive');
+    var chalKlBtn = document.getElementById('chalKl');
     if (klEl && kl && kl.stars) {
-      var klDone = 0, klStars = 0;
-      Object.keys(kl.stars).forEach(function (k) { if (kl.stars[k] > 0) { klDone++; klStars += kl.stars[k]; } });
+      var klDone = 0, klStars = 0, klBestL = 0;
+      Object.keys(kl.stars).forEach(function (k) { if (kl.stars[k] > 0) { klDone++; klStars += kl.stars[k]; if ((+k + 1) > klBestL) klBestL = +k + 1; } });
       var klPills = [];
       if (klDone > 0) klPills.push('🛰️ ' + klDone + '/20 cleared · ★' + klStars);
       if (kl.streak > 0) klPills.push('🔥 ' + kl.streak + 'd streak');
@@ -931,19 +943,30 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
         klEl.style.display = 'flex';
         klEl.innerHTML = klPills.map(function (t) { return '<span class="chip live">' + t + '</span>'; }).join('');
       }
+      if (chalKlBtn && klDone > 0) {
+        chalKlBtn.style.display = '';
+        chalKlBtn.textContent = '⚔️ Dare a Friend: Mission ' + klBestL;
+        chalKlBtn.title = 'Copies a challenge link to beat your Mission ' + klBestL + ' clear';
+      }
     }
 
     var sl = safeJsonLs('slingshot1');
     var slEl = document.getElementById('slLive');
+    var chalSlBtn = document.getElementById('chalSl');
     if (slEl && sl) {
-      var slDone = 0;
-      if (sl.stars) Object.keys(sl.stars).forEach(function (k) { if (sl.stars[k] > 0) slDone++; });
+      var slDone = 0, slBestL = 0;
+      if (sl.stars) Object.keys(sl.stars).forEach(function (k) { if (sl.stars[k] > 0) { slDone++; if ((+k + 1) > slBestL) slBestL = +k + 1; } });
       var slPills = [];
       if (slDone > 0) slPills.push('🎯 ' + slDone + '/12 cleared');
       if (sl.daily && sl.daily.streak > 0) slPills.push('🔥 ' + sl.daily.streak + 'd streak');
       if (slPills.length) {
         slEl.style.display = 'flex';
         slEl.innerHTML = slPills.map(function (t) { return '<span class="chip live">' + t + '</span>'; }).join('');
+      }
+      if (chalSlBtn && slDone > 0) {
+        chalSlBtn.style.display = '';
+        chalSlBtn.textContent = '⚔️ Dare a Friend: Mission ' + slBestL;
+        chalSlBtn.title = 'Copies a challenge link to beat your Slingshot Mission ' + slBestL + ' score';
       }
     }
   }
@@ -1124,7 +1147,7 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
     var nm = encodeURIComponent(String(sd.name || 'Pilot').replace(/[<>]/g, '').slice(0, 14) || 'Pilot');
     var tok = 'sd.' + nm + '.' + sc + '.classic';
     if (window.SA_TRACK) window.SA_TRACK.event('hub', 'challenge_share', 'sd');
-    shareUrl(new URL('./?challenge=' + encodeURIComponent(tok), location.href).href, 'STARDUST Challenge (' + sc.toLocaleString('en-US') + ' pts)');
+    shareUrl(new URL('./?challenge=' + encodeURIComponent(tok), location.href).href, 'Beat my ' + sc.toLocaleString('en-US') + ' pts in STARDUST!');
   });
   document.getElementById('chalKl').addEventListener('click', function () {
     var kl = safeJsonLs('kessler_save_v1') || {};
@@ -1133,7 +1156,7 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
     if (kl.stars) Object.keys(kl.stars).forEach(function (k) { if (kl.stars[k] > 0 && (+k + 1) > bestL) bestL = +k + 1; });
     var tok = 'kl.' + nm + '.' + ((kl.stars && kl.stars[bestL - 1]) || 3) + '.' + ((kl.best && kl.best[bestL - 1]) || 3) + '.m' + bestL;
     if (window.SA_TRACK) window.SA_TRACK.event('hub', 'challenge_share', 'kl');
-    shareUrl(new URL('./?challenge=' + encodeURIComponent(tok), location.href).href, 'KESSLER Challenge (Mission ' + bestL + ')');
+    shareUrl(new URL('./?challenge=' + encodeURIComponent(tok), location.href).href, 'Beat Mission ' + bestL + ' in KESSLER!');
   });
   document.getElementById('chalSl').addEventListener('click', function () {
     var sl = safeJsonLs('slingshot1') || {};
@@ -1141,7 +1164,7 @@ try { if (typeof window !== 'undefined') window.SA_TRACK = SA_TRACK; } catch (e)
     if (sl.stars) Object.keys(sl.stars).forEach(function (k) { if (sl.stars[k] > 0 && (+k + 1) > bestL) bestL = +k + 1; });
     var tok = 'sl.Pilot.' + ((sl.stars && sl.stars[bestL - 1]) || 3) + '.' + ((sl.best && sl.best[bestL - 1]) || 1) + '.m' + bestL;
     if (window.SA_TRACK) window.SA_TRACK.event('hub', 'challenge_share', 'sl');
-    shareUrl(new URL('./?challenge=' + encodeURIComponent(tok), location.href).href, 'SLINGSHOT Challenge (Mission ' + bestL + ')');
+    shareUrl(new URL('./?challenge=' + encodeURIComponent(tok), location.href).href, 'Beat Mission ' + bestL + ' in SLINGSHOT!');
   });
 
   function checkHubChallenge() {

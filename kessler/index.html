@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>KESSLER — Orbital Debris Clean-Up</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -71,19 +71,20 @@ button:active{transform:scale(.96)}
 
 /* Intro Screen */
 #scr-intro{justify-content:space-between;padding:12px 16px max(16px,env(safe-area-inset-bottom))}
-.intro-top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.intro-top{display:flex;align-items:center;justify-content:space-between;min-height:44px;flex-shrink:0}
 .dots{display:flex;gap:8px;align-items:center}
 .dot{width:10px;height:10px;border-radius:999px;background:#334155;transition:all .2s}
 .dot.on{width:24px;background:var(--cyan)}
-.intro-card{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0;padding:8px 0}
-#intro-cv{width:100%;height:210px;max-height:36dvh;border-radius:16px;border:1px solid rgba(56,189,248,.3);background:#070d1f;display:block}
+.intro-card{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;justify-content:flex-start;gap:12px;padding:8px 0}
+#intro-cv{width:100%;height:clamp(120px,26dvh,210px);flex-shrink:0;border-radius:16px;border:1px solid rgba(56,189,248,.3);background:#070d1f;display:block}
+.app.kbd-open #intro-cv{display:none}
 .intro-k{font-size:12px;font-weight:800;letter-spacing:1.2px;color:var(--cyan)}
 .intro-t{margin:0;font-size:22px;font-weight:900;color:#f8fafc;line-height:1.2}
 .intro-p{margin:0;font-size:14px;line-height:1.5;color:#cbd5e1}
-.intro-name{display:flex;flex-direction:column;gap:6px;background:var(--panel);padding:10px 12px;border-radius:12px;border:1px solid var(--rim)}
+.intro-name{display:flex;flex-direction:column;gap:6px;background:var(--panel);padding:10px 12px;border-radius:12px;border:1px solid var(--rim);flex-shrink:0}
 .intro-name label{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.8px}
-.intro-name input{width:100%;min-height:44px;border-radius:10px;border:1px solid rgba(56,189,248,.35);background:#070d1f;color:#f8fafc;font-size:15px;font-weight:700;padding:8px 12px}
-.intro-nav{display:flex;gap:10px}
+.intro-name input{width:100%;min-height:44px;border-radius:10px;border:1px solid rgba(56,189,248,.35);background:#070d1f;color:#f8fafc;font-size:16px;font-weight:700;padding:8px 12px}
+.intro-nav{display:flex;gap:10px;flex-shrink:0;padding-top:8px}
 .intro-nav button{flex:1;border-radius:12px;font-size:15px;font-weight:800}
 
 /* Levels Screen */
@@ -192,7 +193,7 @@ button:active{transform:scale(.96)}
 .set-sec{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--rim)}
 .set-lbl{font-size:12px;font-weight:800;color:var(--cyan);letter-spacing:.9px}
 .set-row{display:flex;align-items:center;gap:8px;justify-content:space-between}
-.set-in{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--rim);background:#070d1f;color:#f8fafc;padding:8px 10px;font-size:14px;font-weight:700}
+.set-in{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--rim);background:#070d1f;color:#f8fafc;padding:8px 10px;font-size:16px;font-weight:700}
 .lang-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .lbtn{border-radius:10px;background:var(--card);border:1px solid var(--rim);font-size:13px;font-weight:800}
 .lbtn.on{border-color:var(--cyan);background:rgba(14,165,233,.22);color:#e0f2fe}
@@ -219,7 +220,7 @@ button:active{transform:scale(.96)}
 <script src="../analytics-config.js"></script>
 </head>
 <body>
-<div class="app">
+<div id="app" class="app">
 
   <!-- TITLE SCREEN -->
   <section id="scr-title" class="scr on">
@@ -267,8 +268,8 @@ button:active{transform:scale(.96)}
       <h2 id="intro-t" class="intro-t"></h2>
       <p id="intro-p" class="intro-p"></p>
       <div id="intro-name-wrap" class="intro-name" style="display:none">
-        <label id="lbl-intro-name" for="intro-name">DIRECTOR CALLSIGN</label>
-        <input id="intro-name" type="text" maxlength="16" placeholder="Director" autocomplete="off">
+        <label id="lbl-intro-name" for="intro-name">YOUR NAME (OPTIONAL)</label>
+        <input id="intro-name" type="text" maxlength="16" placeholder="Director" autocomplete="off" enterkeyhint="done">
       </div>
     </div>
     <div class="intro-nav">
@@ -412,7 +413,7 @@ button:active{transform:scale(.96)}
       <div class="set-sec">
         <div id="lbl-set-name" class="set-lbl">DIRECTOR NAME</div>
         <div class="set-row">
-          <input id="set-name" class="set-in" type="text" maxlength="16" placeholder="Director" autocomplete="off">
+          <input id="set-name" class="set-in" type="text" maxlength="16" placeholder="Director" autocomplete="off" enterkeyhint="done">
         </div>
       </div>
 
@@ -614,7 +615,7 @@ var KL = (function () {
     } else if (a.k === 'sail') {
       s.sail--; o.g = 1; o.e = -1; s.ev.push({ k: 'sail', id: o.id });
     }
-    grab(s, 0);
+    resolve(s);
     finish(s, false);
     return s;
   }
@@ -721,6 +722,7 @@ var KL = (function () {
           var a = acts[j], s1 = a ? act(s, a) : s;
           if (++nodes > limit) return { ok: false, reason: 'limit', nodes: nodes };
           if (s1.status === 'won') { wins.push({ st: s1, par: s, a: a, eot: false }); continue; }
+          if (s1.status !== 'play') continue;
           var s2 = endTurn(s1);
           if (s2.status === 'won') { wins.push({ st: s2, par: s, a: a, eot: true }); continue; }
           if (s2.status !== 'play') continue;
@@ -837,7 +839,7 @@ KL.LEVELS = [
   tut: [{ t: 'Lower orbits are FASTER. Your tug moves 3 slots per turn, the debris only 2.', at: 'o1', on: 'tap' }, { t: 'Faded ghosts + dotted trails show where everything will be next turn.', at: 'o2', on: 'tap' }, { t: 'Not lined up yet – press END TURN and let the orbits move.', at: 'b-end', on: 'end' }, { t: 'Catch up, then ▲ RAISE when the tug sits right under the debris – moving into debris grabs it instantly.', at: 'o1', on: 'up', turn: 2 }],
   fact: { title: 'Kepler\'s Racetrack', text: 'Lower orbits are faster: the ISS (~400 km) laps Earth every ~92 minutes, while geostationary satellites (35,786 km) take a whole day. To catch a target, spacecraft drop into a lower “phasing” orbit, then climb back up.' } },
 { name: 'Conjunction Alert', short: 'DODGE', icon: 'dodge', hue: 180, rings: 3, fuel: 3, turns: 5, cap: 3, objs: 'S1:0 E2/1:0 T0:9', par: 3,
-  tut: [{ t: 'Pink debris is ECCENTRIC: it swings between two orbits every turn.', at: 'o2', on: 'tap' }, { t: '⚠ Red warning = collision if you end the turn now!', at: 'warn', on: 'tap' }, { t: 'Select the satellite and ▲ or ▼ to dodge.', at: 'o1', on: 'move' }, { t: 'Now park the tug where the debris will land – tugs grab anything that flies into them.', at: 'o3', on: 'tap', turn: 2 }],
+  tut: [{ t: 'Pink debris is ECCENTRIC: it swings between two orbits every turn.', at: 'o2', on: 'tap' }, { t: '⚠ Red warning = collision if you end the turn now!', at: 'warn', on: 'tap' }, { t: 'Select the satellite and ▼ LOWER to dodge (▲ hits the debris above!).', at: 'o1', on: 'move' }, { t: 'Now park the tug where the debris will land – tugs grab anything that flies into them.', at: 'o3', on: 'tap', turn: 2 }],
   fact: { title: 'Conjunction Alerts', text: 'Tracking networks warn operators when two objects may pass dangerously close – a “conjunction”. Satellites then fire thrusters to dodge. Starlink alone reports thousands of avoidance manoeuvres every six months.' } },
 { name: 'Iridium–Cosmos 2009', short: 'IRIDIUM 33', icon: 'boom', hue: 20, rings: 3, fuel: 2, turns: 5, cap: 3, objs: 'D1:0 E2/1:1 S1:11 T0:10', par: 3,
   tut: [{ t: 'Debris hitting debris makes MORE debris: fragments fly into both neighbouring slots.', at: 'o1', on: 'tap' }, { t: 'In a few turns these two meet right next to your satellite. Watch the forecast!', at: 'o3', on: 'tap' }, { t: 'One tug can grab both – if it is in the right place at the right time.', at: 'o4', on: 'tap', turn: 2 }],
@@ -848,7 +850,7 @@ KL.LEVELS = [
 { name: 'Envisat Tag-Team', short: 'ENVISAT', icon: 'sat', hue: 300, rings: 3, fuel: 6, turns: 8, cap: 2, objs: 'T0:0 T2:8 D1:4 D2:3 E1/0:8 S1:11', par: 6,
   tut: [{ t: 'Two tugs! Still only one burn per turn – choose wisely.', at: 'o2', on: 'tap' }],
   fact: { title: 'Envisat', text: 'ESA\'s 8-tonne Envisat went silent in 2012 and still circles at about 770 km. That is too high for air drag to clear it soon, which makes it a top candidate for active removal.' } },
-{ name: 'ISS Avoidance Burn', short: 'ISS BURN', icon: 'station', hue: 45, rings: 3, fuel: 5, turns: 5, cap: 3, goal: 'survive', objs: 'H1:0 E2/1:1 E0/1:0 S2:2', par: 4,
+{ name: 'ISS Avoidance Burn', short: 'ISS BURN', icon: 'station', hue: 45, rings: 3, fuel: 5, turns: 5, cap: 3, goal: 'survive', objs: 'H1:0 E2/1:1 E0/1:0 S2:3', par: 4,
   tut: [{ t: 'The space station is heavy: each burn costs 2 fuel.', at: 'o1', on: 'tap' }, { t: 'No tug this time. Keep everyone safe for 5 turns. ★★★ = least fuel.', at: 'g-turn', on: 'tap' }],
   fact: { title: 'ISS Dodges', text: 'The International Space Station has performed dozens of debris-avoidance manoeuvres since 1999, usually by firing the engines of a docked cargo ship. When warnings come too late, the crew shelters in their return capsules.' } },
 { name: 'Graveyard Orbit', short: 'GRAVEYARD', icon: 'geo', hue: 35, rings: 4, fuel: 6, turns: 8, cap: 3, objs: 'T2:0 D3:0 D3:5 S3:7 D1:9', par: 6,
@@ -860,7 +862,7 @@ KL.LEVELS = [
 { name: 'Drag Sail', short: 'DRAG SAIL', icon: 'sail', hue: 190, rings: 3, fuel: 4, turns: 8, cap: 3, sail: 2, objs: 'T2:0 D1:0 D1:3 D2:8 S1:7', par: 6,
   tut: [{ t: 'New tool: DRAG SAIL. Attach it to debris on a tug\'s spoke – it sinks one orbit per turn until it burns up.', at: 'b-sail', on: 'tap' }],
   fact: { title: 'Drag Sails', text: 'A drag sail is a thin sheet that unfolds from a dead satellite to catch the faint upper atmosphere. The extra drag can bring it down in months or a few years instead of decades.' } },
-{ name: 'RemoveDEBRIS', short: 'REMOVEDEBRIS', icon: 'net', hue: 120, rings: 4, fuel: 4, turns: 7, cap: 2, laser: 1, sail: 1, objs: 'T1:0 T3:1 D2:3 D3:0 E1/2:7 D0:10 S2:2 S1:11', par: 5,
+{ name: 'RemoveDEBRIS', short: 'REMOVEDEBRIS', icon: 'net', hue: 120, rings: 4, fuel: 4, turns: 7, cap: 2, laser: 1, sail: 1, objs: 'T1:0 T3:1 D2:3 D3:0 E1/2:7 D0:10 S2:2 S1:10', par: 5,
   fact: { title: 'RemoveDEBRIS', text: 'In 2018 the UK-led RemoveDEBRIS mission tested junk-catching in orbit: it netted a small target satellite, fired a harpoon into a test panel, and carried a drag sail to speed up its own re-entry.' } },
 { name: 'ELSA-d Docking', short: 'ELSA-d', icon: 'magnet', hue: 330, rings: 3, fuel: 5, turns: 8, cap: 3, objs: 'T0:0 E2/1:0 E1/0:10 E2/1:11 S2:9', par: 6,
   tut: [{ t: 'Three swingers. Don\'t chase them – wait where they will land.', at: 'o1', on: 'tap' }],
@@ -1132,7 +1134,7 @@ var I18N = {
     intro_next: 'Next →',
     intro_start: 'Start Mission 1',
     intro_done: 'Done',
-    intro_name_lbl: 'DIRECTOR CALLSIGN',
+    intro_name_lbl: 'YOUR NAME (OPTIONAL)',
     intro_name_ph: 'Director',
     intro_0_k: 'CHAPTER 1 · KEPLER\'S RACETRACK',
     intro_0_t: 'Lower Orbits Move Faster',
@@ -1402,7 +1404,7 @@ var I18N = {
     intro_next: 'Siguiente →',
     intro_start: 'Misión 1',
     intro_done: 'Listo',
-    intro_name_lbl: 'INDICATIVO DE DIRECCIÓN',
+    intro_name_lbl: 'TU NOMBRE (OPCIONAL)',
     intro_name_ph: 'Director',
     intro_0_k: 'CAPÍTULO 1 · PISTA DE KEPLER',
     intro_0_t: 'Órbitas bajas giran más rápido',
@@ -1672,7 +1674,7 @@ var I18N = {
     intro_next: '次へ →',
     intro_start: 'ミッション1へ',
     intro_done: '完了',
-    intro_name_lbl: '司令官名',
+    intro_name_lbl: 'お名前（任意）',
     intro_name_ph: '司令官',
     intro_0_k: 'CHAPTER 1 · ケプラーの法則',
     intro_0_t: '低い軌道ほど速く回る',
@@ -3201,7 +3203,7 @@ function drawTug(ctx, x, y, k, tm, o, sel, ghost, capSoon) {
   ctx.restore();
 }
 
-function drawOnOrbitMedallion(ctx, x, y, kind, tm, capHighlight, pulseTut) {
+function drawOnOrbitMedallion(ctx, x, y, kind, tm, capHighlight, pulseTut, crashHighlight) {
   var r = 16;
   ctx.save();
   ctx.translate(x, y);
@@ -3215,6 +3217,10 @@ function drawOnOrbitMedallion(ctx, x, y, kind, tm, capHighlight, pulseTut) {
     fillCol = '#450a0a';
     rimCol = '#fb923c';
     glowCol = 'rgba(251, 146, 60, 0.48)';
+  } else if (crashHighlight) {
+    fillCol = '#450a0a';
+    rimCol = '#fb7185';
+    glowCol = 'rgba(251, 113, 133, 0.55)';
   } else if (capHighlight) {
     fillCol = '#064e3b';
     rimCol = '#34d399';
@@ -3589,20 +3595,10 @@ function drawBoard(tm) {
       mp.x = Math.max(24, Math.min(V.w - 24, mp.x));
       mp.y = Math.max(24, Math.min(V.h - 24, mp.y));
 
-      // Guide beam from selected craft to arrow
-      ctx.save();
-      ctx.strokeStyle = la.k === 'dump' ? 'rgba(251, 146, 60, 0.55)' : 'rgba(56, 189, 248, 0.45)';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(pCraft.x, pCraft.y);
-      ctx.lineTo(mp.x, mp.y);
-      ctx.stroke();
-      ctx.restore();
-
-      // Check if tug would capture debris immediately at targetR
+      // Check if tug would capture debris immediately at targetR, or if move causes immediate crash
       var capHL = false;
-      if (selO.t === 'tug' && la.k !== 'dump') {
+      var crashHL = (la.k === 'up' || la.k === 'down') && KL.act(st, la).status === 'lost';
+      if (selO.t === 'tug' && la.k !== 'dump' && !crashHL) {
         for (var oi = 0; oi < st.objs.length; oi++) {
           var ob = st.objs[oi];
           if (ob.t === 'deb' && ob.r === targetR && ob.s === selO.s && selO.c < st.cap) {
@@ -3611,8 +3607,19 @@ function drawBoard(tm) {
           }
         }
       }
+      // Guide beam from selected craft to arrow
+      ctx.save();
+      ctx.strokeStyle = la.k === 'dump' ? 'rgba(251, 146, 60, 0.55)' : (crashHL ? 'rgba(251, 113, 133, 0.7)' : 'rgba(56, 189, 248, 0.45)');
+      ctx.lineWidth = 2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(pCraft.x, pCraft.y);
+      ctx.lineTo(mp.x, mp.y);
+      ctx.stroke();
+      ctx.restore();
+
       var tutPulse = (typeof G !== 'undefined' && G.hint && G.hint.id === selO.id && G.hint.k === la.k);
-      drawOnOrbitMedallion(ctx, mp.x, mp.y, la.k, tm, capHL, tutPulse);
+      drawOnOrbitMedallion(ctx, mp.x, mp.y, la.k, tm, capHL, tutPulse, crashHL);
       if (typeof G !== 'undefined') G.hitActs.push({ k: la.k, x: mp.x, y: mp.y, r: 28 });
     }
   }
@@ -4603,6 +4610,7 @@ function doAct(kind) {
     buzz(18);
   }
 
+  var crashBooms = [];
   for (var ei = 0; ei < next.ev.length; ei++) {
     var ev = next.ev[ei];
     if (ev.k === 'cap') {
@@ -4625,6 +4633,20 @@ function doAct(kind) {
       burst(rfPos.x, rfPos.y, '#34d399', 20, 100, 3);
       floatTxt(rfPos.x, rfPos.y - 10, '+2 ⛽', '#34d399');
       trk('refuel_used');
+    } else if (ev.k === 'burn') {
+      SV.d.stats.burnedTotal = (SV.d.stats.burnedTotal || 0) + 1;
+      SV.save();
+      SFX.burn();
+      showBanner(t('banner_burn'));
+      burst(V.cx, V.cy, '#fb923c', 16, 95, 2.8);
+    } else if (ev.k === 'boom') {
+      crashBooms.push(ev);
+      var kp = pos(ev.r, ev.s);
+      SFX.boom();
+      buzz([35, 30, 55]);
+      shock(kp.x, kp.y, '#fb7185', 56);
+      burst(kp.x, kp.y, '#fb7185', 22, 130, 3.2);
+      floatTxt(kp.x, kp.y, '💥', '#fb7185');
     } else if (ev.k === 'dump') {
       SV.d.stats.burnedTotal = (SV.d.stats.burnedTotal || 0) + (ev.n || 1);
       SV.save();
@@ -4641,7 +4663,8 @@ function doAct(kind) {
   }
 
   G.st = next;
-  G.lastCrash = null;
+  if (G.sel != null && !KL.byId(next, G.sel)) G.sel = null;
+  G.lastCrash = (next.status === 'lost' && crashBooms.length) ? { booms: crashBooms, from: fromMap, turn: st.turn } : null;
   G.crashView = false;
   G.anim = { from: fromMap, dur: 0.24, t: 0, beams: beams };
   refreshGameUI();
@@ -4775,6 +4798,7 @@ function solveFromState(s0, limit) {
         var s1 = a ? KL.act(s, a) : s;
         if (++nodes > limit) return { ok: false, reason: 'limit', nodes: nodes };
         if (s1.status === 'won') { wins.push({ st: s1, par: s, a: a, eot: false }); continue; }
+        if (s1.status !== 'play') continue;
         var s2 = KL.endTurn(s1);
         if (s2.status === 'won') { wins.push({ st: s2, par: s, a: a, eot: true }); continue; }
         if (s2.status !== 'play') continue;
@@ -5557,8 +5581,48 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
+function initMobileViewport() {
+  var appEl = $('app') || document.querySelector('.app'), kbdFocused = false;
+  if (!appEl) return;
+  function syncVV() {
+    var vv = window.visualViewport;
+    if (!vv) {
+      appEl.classList.toggle('kbd-open', kbdFocused || window.innerHeight < 520);
+      return;
+    }
+    var shrunk = vv.height < window.innerHeight * 0.8;
+    appEl.style.height = shrunk ? Math.round(vv.height) + 'px' : '';
+    appEl.style.maxHeight = shrunk ? Math.round(vv.height) + 'px' : '';
+    appEl.classList.toggle('kbd-open', kbdFocused || shrunk || vv.height < 520);
+    if (vv.offsetTop) window.scrollTo(0, 0);
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncVV);
+    window.visualViewport.addEventListener('scroll', syncVV);
+  }
+  window.addEventListener('resize', syncVV);
+  ['intro-name', 'set-name'].forEach(function (id) {
+    var inp = $(id); if (!inp) return;
+    inp.addEventListener('focus', function () {
+      kbdFocused = true; syncVV();
+      setTimeout(function () { try { inp.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 120);
+    });
+    inp.addEventListener('blur', function () {
+      kbdFocused = false;
+      appEl.style.height = ''; appEl.style.maxHeight = '';
+      appEl.classList.remove('kbd-open');
+      window.scrollTo(0, 0);
+      setTimeout(function () { window.scrollTo(0, 0); syncVV(); layout(); }, 60);
+      setTimeout(function () { window.scrollTo(0, 0); syncVV(); layout(); }, 260);
+    });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+  });
+  syncVV();
+}
+
 function boot() {
   SV.load();
+  initMobileViewport();
   layout();
   wireEvents();
   var launchedCustom = null;

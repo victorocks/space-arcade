@@ -1,8 +1,10 @@
-const CACHE = 'stardust-pwa-v6';
+const CACHE = 'stardust-pwa-v8';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './native-bridge.js',
+  './privacy.html',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -16,5 +18,18 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const isNav = e.request.mode === 'navigate' || /\.html($|\?)/i.test(e.request.url) || e.request.url.endsWith('/');
+  if (isNav) {
+    e.respondWith(
+      fetch(e.request).then((res) => {
+        if (res && res.ok) {
+          const cp = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, cp));
+        }
+        return res;
+      }).catch(() => caches.match(e.request).then((hit) => hit || caches.match('./index.html')))
+    );
+    return;
+  }
   e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).catch(() => caches.match('./index.html'))));
 });
