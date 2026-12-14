@@ -27,7 +27,40 @@
       if (P.App.exitApp) P.App.exitApp();
     });
   }
+  if (isNative && P.App && typeof P.App.getInfo === 'function') {
+    try {
+      var gi = P.App.getInfo();
+      if (gi && typeof gi.then === 'function') {
+        gi.then(function (info) {
+          if (info && (info.version || info.build)) {
+            window.SD_APP_INFO = {
+              version: String(info.version || ''),
+              build: String(info.build || ''),
+              id: String(info.id || '')
+            };
+            if (window.SD_CLOUD && window.SD_CLOUD.notifyAuthChange) window.SD_CLOUD.notifyAuthChange();
+          }
+        }, function () {});
+      }
+    } catch (e) {}
+  }
 
+  window.SD_PUBLIC_URL = 'https://victorocks.github.io/space-arcade/stardust/';
+  if (isNative && P.Share && typeof P.Share.share === 'function') {
+    window.SD_NATIVE_SHARE_TEXT = function (opts) {
+      try {
+        var o = opts || {};
+        if (!o.text) return Promise.resolve(false);
+        return P.Share.share({
+          title: o.title || 'STARDUST',
+          text: String(o.text),
+          dialogTitle: o.dialogTitle || 'Challenge a Friend'
+        }).then(function () { return true; }, function () { return false; });
+      } catch (e) {
+        return Promise.resolve(false);
+      }
+    };
+  }
   if (isNative && P.Filesystem && P.Share && typeof P.Filesystem.writeFile === 'function' && typeof P.Share.share === 'function') {
     window.SD_NATIVE_SHARE_IMAGE = function (opts) {
       try {
@@ -69,7 +102,14 @@
     return a[id] || '';
   }
 
-  var signedIn = false, playerId = '', playerName = '';
+  var signedIn = false, playerId = '', playerName = '', lastAuthError = '', lastAuthReason = '';
+  function fmtAuthErr(err) {
+    if (!err) return 'unknown_error';
+    var code = (err.code !== undefined && err.code !== null && err.code !== '') ? String(err.code) : '';
+    var msg = err.message ? String(err.message) : '';
+    if (code && msg && msg.indexOf(code) === -1) return 'code ' + code + ': ' + msg;
+    return msg || (code ? 'code ' + code : String(err));
+  }
   function syncPlayerAndBackfill() {
     if (!window.SD_CLOUD) return;
     if (window.SD_CLOUD.onNativeSignIn) window.SD_CLOUD.onNativeSignIn();
@@ -85,6 +125,13 @@
     var pl = res && res.player;
     playerId = (signedIn && pl && pl.playerId) ? String(pl.playerId) : '';
     playerName = (signedIn && pl && pl.displayName) ? String(pl.displayName) : '';
+    if (signedIn) {
+      lastAuthError = '';
+      lastAuthReason = '';
+    } else if (res && res.reason) {
+      lastAuthReason = String(res.reason);
+      lastAuthError = '';
+    }
     if (signedIn && !playerId && GS && typeof GS.getPlayer === 'function') {
       try {
         var gp = GS.getPlayer();
@@ -101,7 +148,7 @@
       } catch (e) {}
     }
     if (signedIn) syncPlayerAndBackfill();
-    else if (wasSignedIn && window.SD_CLOUD && window.SD_CLOUD.notifyAuthChange) window.SD_CLOUD.notifyAuthChange();
+    else if ((wasSignedIn || lastAuthReason) && window.SD_CLOUD && window.SD_CLOUD.notifyAuthChange) window.SD_CLOUD.notifyAuthChange();
     return signedIn;
   }
 
@@ -117,17 +164,41 @@
   window.SD_CLOUD.registerNativeProvider({
     name: plat === 'android' ? 'GooglePlayGames' : plat === 'ios' ? 'AppleGameCenter' : 'NativeGameServices',
     signIn: function () {
-      if (!GS || typeof GS.signIn !== 'function') return false;
+      if (!GS || typeof GS.signIn !== 'function') return { ok: false, reason: 'unavailable' };
       try {
         var res = GS.signIn({ silent: false });
-        if (res && typeof res.then === 'function') return res.then(function (r) { return applyAuth(r); }, function () { return false; });
+        if (res && typeof res.then === 'function') {
+          return res.then(function (r) {
+            if (applyAuth(r)) return { ok: true };
+            lastAuthReason = (r && r.reason) ? String(r.reason) : 'not_authenticated';
+            lastAuthError = '';
+            if (window.SD_CLOUD && window.SD_CLOUD.notifyAuthChange) window.SD_CLOUD.notifyAuthChange();
+            return { ok: false, reason: lastAuthReason };
+          }, function (err) {
+            lastAuthReason = 'error';
+            lastAuthError = fmtAuthErr(err);
+            if (window.SD_CLOUD && window.SD_CLOUD.notifyAuthChange) window.SD_CLOUD.notifyAuthChange();
+            return { ok: false, reason: 'error', error: lastAuthError };
+          });
+        }
         signedIn = !!res;
-        if (signedIn) syncPlayerAndBackfill();
-        return signedIn;
-      } catch (e) { return false; }
+        if (signedIn) {
+          lastAuthError = '';
+          lastAuthReason = '';
+          syncPlayerAndBackfill();
+          return { ok: true };
+        }
+        lastAuthReason = 'not_authenticated';
+        return { ok: false, reason: lastAuthReason };
+      } catch (e) {
+        lastAuthReason = 'error';
+        lastAuthError = fmtAuthErr(e);
+        return { ok: false, reason: 'error', error: lastAuthError };
+      }
     },
     isSignedIn: function () { return signedIn; },
     getPlayerName: function () { return playerName; },
+    getLastAuthError: function () { return lastAuthError || lastAuthReason || ''; },
     submitScore: function (o) {
       try {
         var lb = mapLb(o && o.mode);
@@ -235,7 +306,13 @@
   if (GS && typeof GS.signIn === 'function') {
     try {
       var si = GS.signIn({ silent: true });
-      if (si && typeof si.then === 'function') si.then(applyAuth, function () {});
+      if (si && typeof si.then === 'function') {
+        si.then(applyAuth, function (err) {
+          lastAuthReason = 'error';
+          lastAuthError = fmtAuthErr(err);
+          if (window.SD_CLOUD && window.SD_CLOUD.notifyAuthChange) window.SD_CLOUD.notifyAuthChange();
+        });
+      }
     } catch (e) {}
   }
 })();

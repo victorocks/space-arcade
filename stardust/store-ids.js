@@ -4,10 +4,10 @@ window.SD_STORE_IDS = {
   // Paste the generated opaque IDs (e.g. "CgkI...") for each leaderboard and achievement below.
   android: {
     leaderboards: {
-      classic: '', // CgkI... (STARDUST Classic Best Score)
-      daily: '',   // CgkI... (STARDUST Daily Challenge)
-      tide: '',    // CgkI... (STARDUST Tidal Shift)
-      rush: ''     // CgkI... (STARDUST 90s Rush)
+      classic: 'CgkIw6e-0pcCEAIQAQ', // STARDUST Classic Best Score
+      daily: 'CgkIw6e-0pcCEAIQAg',   // STARDUST Daily Challenge
+      tide: 'CgkIw6e-0pcCEAIQAw',    // STARDUST Tidal Shift
+      rush: 'CgkIw6e-0pcCEAIQBA'     // STARDUST 90s Rush
     },
     achievements: {
       first_merge: '',     // CgkI... First Accretion
