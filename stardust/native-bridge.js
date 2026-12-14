@@ -17,7 +17,7 @@
     P.App.addListener('appStateChange', function (st) {
       if (st && !st.isActive) {
         if (typeof window.SD_ON_PAUSE === 'function') window.SD_ON_PAUSE();
-        if (window.SD_CLOUD && window.SD_CLOUD.syncCloud) window.SD_CLOUD.syncCloud();
+        if (window.SD_CLOUD && window.SD_CLOUD.scheduleCloudSave) window.SD_CLOUD.scheduleCloudSave(true);
       } else if (st && st.isActive && typeof window.SD_ON_RESUME === 'function') {
         window.SD_ON_RESUME();
       }
@@ -72,9 +72,12 @@
   var signedIn = false, playerId = '', playerName = '';
   function syncPlayerAndBackfill() {
     if (!window.SD_CLOUD) return;
-    if (window.SD_CLOUD.notifyAuthChange) window.SD_CLOUD.notifyAuthChange();
-    if (window.SD_CLOUD.hydrateNativeStore) window.SD_CLOUD.hydrateNativeStore();
-    if (window.SD_CLOUD.pushLocalToNative) window.SD_CLOUD.pushLocalToNative();
+    if (window.SD_CLOUD.onNativeSignIn) window.SD_CLOUD.onNativeSignIn();
+    else {
+      if (window.SD_CLOUD.notifyAuthChange) window.SD_CLOUD.notifyAuthChange();
+      if (window.SD_CLOUD.hydrateNativeStore) window.SD_CLOUD.hydrateNativeStore();
+      if (window.SD_CLOUD.pushLocalToNative) window.SD_CLOUD.pushLocalToNative();
+    }
   }
   function applyAuth(res) {
     var wasSignedIn = signedIn;
@@ -90,7 +93,10 @@
             if (p && p.playerId) playerId = String(p.playerId);
             if (p && p.displayName) playerName = String(p.displayName);
             syncPlayerAndBackfill();
-          }, function () {});
+          }, function () {
+            if (window.SD_CLOUD && window.SD_CLOUD.notifyAuthChange) window.SD_CLOUD.notifyAuthChange();
+          });
+          return signedIn;
         }
       } catch (e) {}
     }
@@ -173,27 +179,41 @@
     },
     loadCloud: function () {
       try {
-        if (!signedIn || !playerId || !GS || typeof GS.loadSnapshot !== 'function') return null;
+        if (!signedIn || !playerId || !GS || typeof GS.loadSnapshot !== 'function') {
+          return Promise.resolve({ ok: false, error: 'not_signed_in' });
+        }
         return GS.loadSnapshot({ name: 'stardust_main', expectedPlayerId: playerId }).then(function (r) {
+          var parsed = null;
           if (r && r.snapshot && typeof r.snapshot.data === 'string' && r.snapshot.data) {
-            try { return JSON.parse(r.snapshot.data); } catch (e) {}
+            try { parsed = JSON.parse(r.snapshot.data); } catch (e) {}
           }
-          return null;
-        }, function () { return null; });
-      } catch (e) { return null; }
+          return { ok: true, data: parsed };
+        }, function (err) {
+          return { ok: false, error: String((err && err.message) || err || 'load_failed') };
+        });
+      } catch (e) {
+        return Promise.resolve({ ok: false, error: String((e && e.message) || e || 'load_failed') });
+      }
     },
     saveCloud: function (payload) {
       try {
-        if (!signedIn || !playerId || !GS || typeof GS.saveSnapshot !== 'function' || !payload) return;
-        var p = GS.saveSnapshot({
+        if (!signedIn || !playerId || !GS || typeof GS.saveSnapshot !== 'function' || !payload) {
+          return Promise.resolve({ ok: false, error: 'not_signed_in' });
+        }
+        return GS.saveSnapshot({
           name: 'stardust_main',
           data: JSON.stringify(payload),
           description: 'Best ' + (payload.best || 0),
-          progressValue: Math.floor(payload.best || 0),
+          progressValue: Math.max(0, Math.floor(Number(payload.best) || 0)),
           expectedPlayerId: playerId
+        }).then(function () {
+          return { ok: true };
+        }, function (err) {
+          return { ok: false, error: String((err && err.message) || err || 'save_failed') };
         });
-        if (p && typeof p.catch === 'function') p.catch(function () {});
-      } catch (e) {}
+      } catch (e) {
+        return Promise.resolve({ ok: false, error: String((e && e.message) || e || 'save_failed') });
+      }
     },
     requestReview: function () {
       try {

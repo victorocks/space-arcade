@@ -68,7 +68,7 @@
         if (!state || typeof state.isActive !== 'boolean') return;
         if (!state.isActive) {
           try { if (typeof window.KL_ON_PAUSE === 'function') window.KL_ON_PAUSE(); } catch (e) {}
-          try { if (window.KL_CLOUD && typeof window.KL_CLOUD.syncNativePush === 'function') window.KL_CLOUD.syncNativePush(); } catch (e) {}
+          try { if (window.KL_CLOUD && typeof window.KL_CLOUD.scheduleNativePush === 'function') window.KL_CLOUD.scheduleNativePush(true); } catch (e) {}
         } else {
           try { if (typeof window.KL_ON_RESUME === 'function') window.KL_ON_RESUME(); } catch (e) {}
         }
@@ -97,6 +97,25 @@
     var cachedPlayerId = '';
     var cachedDisplayName = '';
 
+    function handleAuthUpdate(isNowSignedIn, pl) {
+      var prev = signedIn;
+      signedIn = !!isNowSignedIn;
+      if (signedIn && pl) {
+        cachedPlayerId = pl.playerId || cachedPlayerId;
+        cachedDisplayName = pl.displayName || cachedDisplayName;
+      } else if (!signedIn) {
+        cachedPlayerId = '';
+        cachedDisplayName = '';
+      }
+      if (!window.KL_CLOUD) return;
+      if (signedIn && !prev) {
+        if (typeof window.KL_CLOUD.onNativeSignIn === 'function') window.KL_CLOUD.onNativeSignIn();
+        else if (typeof window.KL_CLOUD.notifyAuthChange === 'function') window.KL_CLOUD.notifyAuthChange();
+      } else if (typeof window.KL_CLOUD.notifyAuthChange === 'function') {
+        window.KL_CLOUD.notifyAuthChange();
+      }
+    }
+
     function ensureInit() {
       if (initPromise) return initPromise;
       if (typeof PlayGames.initialize !== 'function') {
@@ -106,12 +125,7 @@
       initPromise = Promise.resolve().then(function () {
         if (typeof PlayGames.addListener === 'function') {
           PlayGames.addListener('signInStateChanged', function (st) {
-            signedIn = !!(st && st.signedIn);
-            if (st && st.player) {
-              cachedPlayerId = st.player.playerId || cachedPlayerId;
-              cachedDisplayName = st.player.displayName || cachedDisplayName;
-            }
-            if (window.KL_CLOUD && typeof window.KL_CLOUD.notifyAuthChange === 'function') window.KL_CLOUD.notifyAuthChange();
+            handleAuthUpdate(!!(st && st.signedIn), st && st.player);
           });
         }
         return PlayGames.initialize();
@@ -136,12 +150,10 @@
       signIn: async function (silent) {
         await ensureInit();
         var res = await PlayGames.signIn({ silent: !!silent });
-        signedIn = !!(res && res.signedIn);
-        if (res && res.player) {
-          cachedPlayerId = res.player.playerId || cachedPlayerId;
-          cachedDisplayName = res.player.displayName || cachedDisplayName;
+        if (res && res.signedIn && (!res.player || !res.player.playerId)) {
+          await ensurePlayerId();
         }
-        if (window.KL_CLOUD && typeof window.KL_CLOUD.notifyAuthChange === 'function') window.KL_CLOUD.notifyAuthChange();
+        handleAuthUpdate(!!(res && res.signedIn), (res && res.player) || { playerId: cachedPlayerId, displayName: cachedDisplayName });
         return res;
       },
       isSignedInSync: function () { return signedIn; },
@@ -194,40 +206,41 @@
         await ensureInit();
         if (typeof PlayGames.showAchievements === 'function') return PlayGames.showAchievements();
       },
-      push: async function (jsonStr) {
+      push: async function (jsonStr, meta) {
         if (Preferences && typeof Preferences.set === 'function') {
           Preferences.set({ key: 'kessler_save_v1', value: String(jsonStr) }).catch(function () {});
         }
         await ensureInit();
         var pid = await ensurePlayerId();
-        if (!pid || typeof PlayGames.saveSnapshot !== 'function') return { ok: false, reason: 'not_signed_in' };
-        await PlayGames.saveSnapshot({
-          name: 'kessler-save-v1',
-          data: String(jsonStr),
-          description: 'KESSLER Orbital Progress',
-          expectedPlayerId: pid
-        });
-        return { ok: true };
+        if (!signedIn || !pid || typeof PlayGames.saveSnapshot !== 'function') return { ok: false, reason: 'not_signed_in' };
+        try {
+          await PlayGames.saveSnapshot({
+            name: 'kessler-save-v1',
+            data: String(jsonStr),
+            description: (meta && meta.description) || 'KESSLER Orbital Progress',
+            progressValue: Math.max(0, Math.floor(Number(meta && meta.progressValue) || 0)),
+            expectedPlayerId: pid
+          });
+          return { ok: true };
+        } catch (e) {
+          return { ok: false, reason: String((e && e.message) || e || 'save_failed') };
+        }
       },
       pull: async function () {
         await ensureInit();
         var pid = await ensurePlayerId();
-        if (typeof PlayGames.loadSnapshot === 'function') {
-          try {
-            var res = await PlayGames.loadSnapshot({
-              name: 'kessler-save-v1',
-              expectedPlayerId: pid || undefined
-            });
-            if (res && res.snapshot && res.snapshot.data) return res.snapshot.data;
-          } catch (e) {}
+        if (!signedIn || !pid || typeof PlayGames.loadSnapshot !== 'function') {
+          return { ok: false, error: 'not_signed_in' };
         }
-        if (Preferences && typeof Preferences.get === 'function') {
-          try {
-            var pref = await Preferences.get({ key: 'kessler_save_v1' });
-            if (pref && pref.value) return pref.value;
-          } catch (e) {}
+        try {
+          var res = await PlayGames.loadSnapshot({
+            name: 'kessler-save-v1',
+            expectedPlayerId: pid
+          });
+          return { ok: true, data: (res && res.snapshot && res.snapshot.data) ? res.snapshot.data : null };
+        } catch (e) {
+          return { ok: false, error: String((e && e.message) || e || 'load_failed') };
         }
-        return null;
       },
       requestReview: async function () {
         if (InAppReview && typeof InAppReview.requestReview === 'function') {
@@ -237,18 +250,8 @@
     };
 
     window.KL_CLOUD.registerNativeProvider(providerId, adapter);
-    // Attempt silent native sign-in on boot so snapshots and leaderboards stay synced without prompting
-    adapter.signIn(true).then(function (res) {
-      if (res && res.signedIn && typeof window.KL_CLOUD.pullNative === 'function') {
-        window.KL_CLOUD.pullNative(function (cloudData) {
-          if (window.KESSLER_UI && window.KESSLER_UI.sv && cloudData && cloudData.totalStars >= (window.KESSLER_UI.sv.d.totalStars || 0)) {
-            window.KESSLER_UI.sv.d = cloudData;
-            if (typeof window.KESSLER_UI.sv.save === 'function') window.KESSLER_UI.sv.save();
-            if (typeof window.KESSLER_UI.refreshTitle === 'function') window.KESSLER_UI.refreshTitle();
-          }
-        });
-      }
-    }).catch(function () {});
+    // Attempt silent native sign-in on boot; onNativeSignIn() pulls, merges, and syncs back cleanly
+    adapter.signIn(true).catch(function () {});
     return true;
   }
 

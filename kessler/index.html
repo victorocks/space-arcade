@@ -1476,6 +1476,7 @@ var I18N = {
     pgs_achievements: '🎖️ Play Trophies',
     pgs_sync: '☁️ Sync Cloud',
     pgs_synced: '☁️ Cloud save synced!',
+    pgs_sync_fail: '⚠️ Cloud sync needs sign-in & Saved Games ON',
     pgs_local_note: 'Sign in to sync Google Play / Game Center saves',
     set_rm: 'Reduced Motion: {v}',
     set_cb: 'Color-Blind: {v}',
@@ -1758,6 +1759,7 @@ var I18N = {
     pgs_achievements: '🎖️ Trofeos Play',
     pgs_sync: '☁️ Sincronizar',
     pgs_synced: '☁️ ¡Guardado sincronizado!',
+    pgs_sync_fail: '⚠️ Activa sesión y Partidas guardadas para sincronizar',
     pgs_local_note: 'Inicia sesión para sincronizar Play Games / Game Center',
     set_rm: 'Menos movimiento: {v}',
     set_cb: 'Daltonismo: {v}',
@@ -2040,6 +2042,7 @@ var I18N = {
     pgs_achievements: '🎖️ 実績一覧',
     pgs_sync: '☁️ クラウド同期',
     pgs_synced: '☁️ クラウド同期完了！',
+    pgs_sync_fail: '⚠️ クラウド同期にはサインインとセーブデータ有効化が必要です',
     pgs_local_note: 'サインインでPlay Games / Game Center同期',
     set_rm: '動きを減らす: {v}',
     set_cb: '色覚サポート: {v}',
@@ -2268,6 +2271,75 @@ function sanitizeSave(raw) {
   return d;
 }
 
+function capPrefs() {
+  try { return (typeof window !== 'undefined' && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences) || null; } catch (e) { return null; }
+}
+
+function mergeSaves(a, b) {
+  var pa = sanitizeSave(a), pb = sanitizeSave(b);
+  var out = sanitizeSave((pb.lastSaved || 0) >= (pa.lastSaved || 0) ? pb : pa);
+  if (!out.name) out.name = pa.name || pb.name || '';
+  var maxLvl = (typeof KL !== 'undefined' && KL.LEVELS) ? KL.LEVELS.length : 20;
+  out.stars = {};
+  out.best = {};
+  out.facts = {};
+  for (var i = 0; i < maxLvl; i++) {
+    var st = Math.max((pa.stars && pa.stars[i]) || 0, (pb.stars && pb.stars[i]) || 0);
+    if (st > 0) out.stars[i] = st;
+    var ba = (pa.best && pa.best[i] !== undefined) ? pa.best[i] : null;
+    var bb = (pb.best && pb.best[i] !== undefined) ? pb.best[i] : null;
+    if (ba !== null || bb !== null) {
+      out.best[i] = (ba !== null && bb !== null) ? Math.min(ba, bb) : (ba !== null ? ba : bb);
+    }
+    if ((pa.facts && pa.facts[i]) || (pb.facts && pb.facts[i])) out.facts[i] = true;
+  }
+  out.daily = {};
+  var mergeDaily = function (src) {
+    if (!src || !src.daily) return;
+    for (var k in src.daily) if (Object.prototype.hasOwnProperty.call(src.daily, k)) {
+      var cur = out.daily[k], nxt = src.daily[k];
+      if (!cur || nxt.stars > cur.stars || (nxt.stars === cur.stars && nxt.turns < cur.turns)) {
+        out.daily[k] = { stars: nxt.stars, turns: nxt.turns };
+      }
+    }
+  };
+  mergeDaily(pa);
+  mergeDaily(pb);
+  out.ach = {};
+  var mergeAch = function (src) {
+    if (!src || !src.ach) return;
+    for (var ka in src.ach) if (Object.prototype.hasOwnProperty.call(src.ach, ka) && src.ach[ka]) {
+      out.ach[ka] = out.ach[ka] ? Math.min(out.ach[ka], src.ach[ka]) : src.ach[ka];
+    }
+  };
+  mergeAch(pa);
+  mergeAch(pb);
+  out.seenTut = {};
+  var kt;
+  for (kt in pa.seenTut) if (Object.prototype.hasOwnProperty.call(pa.seenTut, kt) && pa.seenTut[kt]) out.seenTut[kt] = true;
+  for (kt in pb.seenTut) if (Object.prototype.hasOwnProperty.call(pb.seenTut, kt) && pb.seenTut[kt]) out.seenTut[kt] = true;
+  out.stats = {
+    burnedTotal: Math.max((pa.stats && pa.stats.burnedTotal) || 0, (pb.stats && pb.stats.burnedTotal) || 0),
+    laserUsed: Math.max((pa.stats && pa.stats.laserUsed) || 0, (pb.stats && pb.stats.laserUsed) || 0),
+    sailUsed: Math.max((pa.stats && pa.stats.sailUsed) || 0, (pb.stats && pb.stats.sailUsed) || 0)
+  };
+  out.bestStreak = Math.max(pa.bestStreak || 0, pb.bestStreak || 0);
+  if ((pb.lastDaily || 0) > (pa.lastDaily || 0)) {
+    out.lastDaily = pb.lastDaily;
+    out.streak = pb.streak || 0;
+  } else if ((pa.lastDaily || 0) > (pb.lastDaily || 0)) {
+    out.lastDaily = pa.lastDaily;
+    out.streak = pa.streak || 0;
+  } else {
+    out.lastDaily = pa.lastDaily || pb.lastDaily || 0;
+    out.streak = Math.max(pa.streak || 0, pb.streak || 0);
+  }
+  out.introSeen = !!(pa.introSeen || pb.introSeen);
+  out.reviewAsked = !!(pa.reviewAsked || pb.reviewAsked);
+  out.lastSaved = Math.max(pa.lastSaved || 0, pb.lastSaved || 0);
+  return out;
+}
+
 var SV = {
   d: freshSave(),
   storageBlocked: false,
@@ -2282,17 +2354,29 @@ var SV = {
     }
     return SV.d;
   },
-  save: function () {
+  save: function (skipCloud) {
     SV.d.muted = (!SV.d.musicOn && !SV.d.sfxOn);
     SV.d.lastSaved = Date.now();
+    var raw = JSON.stringify(SV.d);
+    var ok = false;
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(SV.d));
+      localStorage.setItem(SAVE_KEY, raw);
       SV.storageBlocked = false;
-      return true;
+      ok = true;
     } catch (e) {
       SV.storageBlocked = true;
-      return false;
+      ok = false;
     }
+    try {
+      var cp = capPrefs();
+      if (cp && typeof cp.set === 'function') cp.set({ key: SAVE_KEY, value: raw }).catch(function () {});
+    } catch (e) {}
+    if (!skipCloud) {
+      try {
+        if (typeof KL_CLOUD === 'object' && KL_CLOUD && KL_CLOUD.scheduleNativePush) KL_CLOUD.scheduleNativePush(false);
+      } catch (e) {}
+    }
+    return ok;
   }
 };
 
@@ -2472,15 +2556,18 @@ var KL_CLOUD = (function () {
     { id: 'icloud', statusKey: 'prov_icloud', available: false }
   ];
   var authListeners = [];
+  var cloudHydrated = false;
+  var cloudDirty = false;
+  var pushTm = 0;
+  var lastSyncAt = 0;
+  var lastError = '';
+  var onMergeCb = null;
+  var lastPlayerKey = '';
+
+  function setOnMerge(fn) { onMergeCb = (typeof fn === 'function') ? fn : null; }
 
   function onAuthChange(fn) {
     if (typeof fn === 'function' && authListeners.indexOf(fn) < 0) authListeners.push(fn);
-  }
-
-  function notifyAuthChange() {
-    for (var i = 0; i < authListeners.length; i++) {
-      try { authListeners[i](); } catch (e) {}
-    }
   }
 
   function getPrimaryNative() {
@@ -2493,16 +2580,6 @@ var KL_CLOUD = (function () {
       return { id: k, adapter: nativeAdapters[k] };
     }
     return null;
-  }
-
-  function registerNativeProvider(id, adapter) {
-    if (!id || !adapter || typeof adapter !== 'object') return false;
-    nativeAdapters[id] = adapter;
-    for (var i = 0; i < providers.length; i++) {
-      if (providers[i].id === id) providers[i].available = true;
-    }
-    notifyAuthChange();
-    return true;
   }
 
   function isNativeSignedIn() {
@@ -2521,6 +2598,64 @@ var KL_CLOUD = (function () {
       if (typeof p.adapter.getPlayerName === 'function') return p.adapter.getPlayerName() || '';
     } catch (e) {}
     return '';
+  }
+
+  function notifyAuthChange() {
+    var signed = isNativeSignedIn();
+    if (!signed) {
+      cloudHydrated = false;
+      lastPlayerKey = '';
+      if (pushTm) { clearTimeout(pushTm); pushTm = 0; }
+    } else {
+      var p = getPrimaryNative();
+      var pk = (p ? p.id : '') + '|' + getNativePlayerName();
+      if (lastPlayerKey && pk !== lastPlayerKey) cloudHydrated = false;
+      lastPlayerKey = pk;
+    }
+    for (var i = 0; i < authListeners.length; i++) {
+      try { authListeners[i](); } catch (e) {}
+    }
+  }
+
+  function mergeAndApply(raw) {
+    if (!raw || typeof raw !== 'object') return false;
+    SV.d = mergeSaves(SV.d, raw);
+    SV.save(true);
+    if (typeof onMergeCb === 'function') {
+      try { onMergeCb(SV.d); } catch (e) {}
+    }
+    return true;
+  }
+
+  function hydratePrefs() {
+    try {
+      var cp = capPrefs();
+      if (cp && typeof cp.get === 'function') {
+        return Promise.resolve(cp.get({ key: SAVE_KEY })).then(function (pref) {
+          if (pref && pref.value) {
+            try {
+              var res = importJson(pref.value);
+              if (res && res.ok && res.data) mergeAndApply(res.data);
+              else mergeAndApply(JSON.parse(pref.value));
+            } catch (e) {}
+          }
+        }, function () {});
+      }
+    } catch (e) {}
+    return Promise.resolve();
+  }
+
+  function registerNativeProvider(id, adapter) {
+    if (!id || !adapter || typeof adapter !== 'object') return false;
+    nativeAdapters[id] = adapter;
+    for (var i = 0; i < providers.length; i++) {
+      if (providers[i].id === id) providers[i].available = true;
+    }
+    cloudHydrated = false;
+    notifyAuthChange();
+    if (isNativeSignedIn()) syncNow();
+    else hydratePrefs();
+    return true;
   }
 
   function signInNative(silent) {
@@ -2580,12 +2715,42 @@ var KL_CLOUD = (function () {
   }
 
   function syncNativePush(d) {
-    var json = exportJson(d || SV.d);
-    for (var id in nativeAdapters) if (Object.prototype.hasOwnProperty.call(nativeAdapters, id)) {
-      try {
-        if (typeof nativeAdapters[id].push === 'function') nativeAdapters[id].push(json);
-      } catch (e) {}
+    if (pushTm) { clearTimeout(pushTm); pushTm = 0; }
+    cloudDirty = false;
+    var data = d || SV.d;
+    var json = exportJson(data);
+    var stars = totalStars(data);
+    var cleared = clearedCount(data);
+    var maxLvl = (typeof KL !== 'undefined' && KL.LEVELS) ? KL.LEVELS.length : 20;
+    var meta = { progressValue: stars, description: cleared + '/' + maxLvl + ' missions · ' + stars + '★' };
+    var p = getPrimaryNative();
+    if (!p || typeof p.adapter.push !== 'function') return Promise.resolve({ ok: false, reason: 'no_native_adapter' });
+    try {
+      return Promise.resolve(p.adapter.push(json, meta)).then(function (res) {
+        if (res && typeof res === 'object' && res.ok === false) {
+          lastError = res.reason || res.error || 'push_failed';
+          return { ok: false, reason: lastError };
+        }
+        lastSyncAt = Date.now();
+        lastError = '';
+        notifyAuthChange();
+        return { ok: true };
+      }, function (err) {
+        lastError = String((err && err.message) || err || 'push_failed');
+        return { ok: false, reason: lastError };
+      });
+    } catch (e) {
+      lastError = String((e && e.message) || e || 'push_failed');
+      return Promise.resolve({ ok: false, reason: lastError });
     }
+  }
+
+  function scheduleNativePush(immediate) {
+    cloudDirty = true;
+    if (!isNativeSignedIn() || !cloudHydrated) return;
+    if (immediate) { syncNativePush(SV.d); return; }
+    if (pushTm) clearTimeout(pushTm);
+    pushTm = setTimeout(function () { syncNativePush(SV.d); }, 1500);
   }
 
   function notifyAchievement(achId) {
@@ -2604,21 +2769,84 @@ var KL_CLOUD = (function () {
     }
   }
 
-  function pullNative(cb) {
-    for (var id in nativeAdapters) if (Object.prototype.hasOwnProperty.call(nativeAdapters, id)) {
-      try {
-        if (typeof nativeAdapters[id].pull === 'function') {
-          var p = nativeAdapters[id].pull();
-          if (p && typeof p.then === 'function') {
-            p.then(function (raw) {
-              if (!raw) return;
-              var res = typeof raw === 'string' ? importJson(raw) : { ok: true, data: sanitizeSave(raw) };
-              if (res && res.ok && res.data && typeof cb === 'function') cb(res.data);
-            }, function () {});
-          }
-        }
-      } catch (e) {}
+  function pushLocalProgressToNative() {
+    if (!isNativeSignedIn()) return;
+    var stars = totalStars(SV.d);
+    if (stars > 0) notifyScore('stars', stars);
+    var rk = getRank(SV.d);
+    if (rk && rk.cur > 0) notifyScore('rank_score', rk.cur);
+    if (SV.d.bestStreak > 0) notifyScore('streak', SV.d.bestStreak);
+    if (SV.d.ach) {
+      for (var ka in SV.d.ach) if (Object.prototype.hasOwnProperty.call(SV.d.ach, ka) && SV.d.ach[ka]) notifyAchievement(ka);
     }
+  }
+
+  function parsePullPayload(raw) {
+    if (!raw) return null;
+    if (typeof raw === 'string') {
+      var res = importJson(raw);
+      if (res && res.ok && res.data) return res.data;
+      try { return sanitizeSave(JSON.parse(raw)); } catch (e) { return null; }
+    }
+    if (typeof raw === 'object') return sanitizeSave(raw);
+    return null;
+  }
+
+  function pullNative(cb) {
+    return hydratePrefs().then(function () {
+      var p = getPrimaryNative();
+      if (!p || typeof p.adapter.pull !== 'function' || !isNativeSignedIn()) {
+        return { ok: false, merged: false, hydrated: false, error: 'not_signed_in' };
+      }
+      try {
+        return Promise.resolve(p.adapter.pull()).then(function (res) {
+          if (res && typeof res === 'object' && Object.prototype.hasOwnProperty.call(res, 'ok') && typeof res.ok === 'boolean') {
+            if (!res.ok) {
+              lastError = res.error || res.reason || 'load_failed';
+              return { ok: false, merged: false, hydrated: false, error: lastError };
+            }
+            cloudHydrated = true;
+            lastError = '';
+            var parsed = parsePullPayload(res.data);
+            var mergedNew = !!(parsed && mergeAndApply(parsed));
+            if (mergedNew && typeof cb === 'function') cb(SV.d);
+            return { ok: true, merged: mergedNew, hydrated: true };
+          }
+          cloudHydrated = true;
+          lastError = '';
+          var parsedLegacy = parsePullPayload(res);
+          var mergedLegacy = !!(parsedLegacy && mergeAndApply(parsedLegacy));
+          if (mergedLegacy && typeof cb === 'function') cb(SV.d);
+          return { ok: true, merged: mergedLegacy, hydrated: true };
+        }, function (err) {
+          lastError = String((err && err.message) || err || 'load_failed');
+          return { ok: false, merged: false, hydrated: false, error: lastError };
+        });
+      } catch (e) {
+        lastError = String((e && e.message) || e || 'load_failed');
+        return { ok: false, merged: false, hydrated: false, error: lastError };
+      }
+    });
+  }
+
+  function syncNow() {
+    if (!isNativeSignedIn()) return Promise.resolve({ ok: false, merged: false, reason: 'not_signed_in' });
+    return pullNative().then(function (h) {
+      if (!h || !h.hydrated) return { ok: false, merged: false, reason: (h && h.error) || 'load_failed' };
+      pushLocalProgressToNative();
+      return syncNativePush(SV.d).then(function (p) {
+        return { ok: !!(p && p.ok), merged: !!h.merged, reason: (p && p.reason) || '' };
+      });
+    });
+  }
+
+  function onNativeSignIn() {
+    notifyAuthChange();
+    return syncNow();
+  }
+
+  function getCloudStatus() {
+    return { hydrated: cloudHydrated, dirty: cloudDirty, lastSyncAt: lastSyncAt, lastError: lastError };
   }
 
   function encodePuzzle(def) {
@@ -2676,6 +2904,7 @@ var KL_CLOUD = (function () {
     importCode: importCode,
     exportJson: exportJson,
     importJson: importJson,
+    mergeSaves: mergeSaves,
     encodePuzzle: encodePuzzle,
     decodePuzzle: decodePuzzle,
     providers: providers,
@@ -2689,10 +2918,17 @@ var KL_CLOUD = (function () {
     requestNativeReview: requestNativeReview,
     onAuthChange: onAuthChange,
     notifyAuthChange: notifyAuthChange,
+    setOnMerge: setOnMerge,
+    hydratePrefs: hydratePrefs,
     syncNativePush: syncNativePush,
+    scheduleNativePush: scheduleNativePush,
+    pushLocalProgressToNative: pushLocalProgressToNative,
     notifyAchievement: notifyAchievement,
     notifyScore: notifyScore,
-    pullNative: pullNative
+    pullNative: pullNative,
+    syncNow: syncNow,
+    onNativeSignIn: onNativeSignIn,
+    getCloudStatus: getCloudStatus
   };
 })();
 var KL_PUZZLE = { encode: KL_CLOUD.encodePuzzle, decode: KL_CLOUD.decodePuzzle };
@@ -6482,7 +6718,7 @@ function onWin() {
       KL_CLOUD.notifyScore('rank_score', getRank().cur);
       KL_CLOUD.notifyScore('streak', SV.d.bestStreak || 0);
     }
-    if (KL_CLOUD.syncNativePush) KL_CLOUD.syncNativePush(SV.d);
+    if (KL_CLOUD.scheduleNativePush) KL_CLOUD.scheduleNativePush(true);
   }
   $('modal').classList.add('on');
 }
@@ -6968,24 +7204,18 @@ function wireEvents() {
   };
   if ($('b-pgs-sync')) $('b-pgs-sync').onclick = function () {
     SFX.click();
-    if (typeof KL_CLOUD === 'undefined') return;
-    if (KL_CLOUD.pullNative) {
-      KL_CLOUD.pullNative(function (cloudData) {
-        if (!cloudData) return;
-        var cloudStars = totalStars(cloudData), localStars = totalStars(SV.d);
-        if (cloudStars >= localStars) {
-          SV.d = cloudData;
-          SV.save();
-          syncReducedMotionClass();
-          AU.applyAudioSettings();
-          applyLang();
-          renderSettings();
-          checkAchs();
-        }
-      });
-    }
-    if (KL_CLOUD.syncNativePush) KL_CLOUD.syncNativePush(SV.d);
-    showToast(t('pgs_synced'));
+    if (typeof KL_CLOUD === 'undefined' || !KL_CLOUD.syncNow) return;
+    KL_CLOUD.syncNow().then(function (res) {
+      refreshNativeUI();
+      if ($('md-settings').classList.contains('on')) renderSettings();
+      if (res && res.ok) {
+        SFX.win();
+        showToast(t('pgs_synced'));
+      } else {
+        SFX.warn();
+        showToast(t('pgs_sync_fail'));
+      }
+    });
   };
   $('b-set-intro').onclick = function () {
     SFX.click();
@@ -7001,7 +7231,9 @@ function wireEvents() {
     SFX.click();
     SV.d.name = cleanName($('set-name').value);
     var ok = SV.save();
-    KL_CLOUD.syncNativePush(SV.d);
+    if (typeof KL_CLOUD !== 'undefined' && KL_CLOUD.isNativeSignedIn && KL_CLOUD.isNativeSignedIn() && KL_CLOUD.syncNow) {
+      KL_CLOUD.syncNow().then(function () { updateSaveStatus(); });
+    }
     updateSaveStatus();
     showToast(ok ? t('saved_toast') : t('no_storage_toast'));
   };
@@ -7160,6 +7392,16 @@ function boot() {
   layout();
   wireEvents();
   if (typeof KL_CLOUD !== 'undefined' && KL_CLOUD.onAuthChange) KL_CLOUD.onAuthChange(refreshNativeUI);
+  if (typeof KL_CLOUD !== 'undefined' && KL_CLOUD.setOnMerge) {
+    KL_CLOUD.setOnMerge(function () {
+      syncReducedMotionClass();
+      AU.applyAudioSettings();
+      applyLang();
+      if ($('md-settings').classList.contains('on')) renderSettings();
+      checkAchs();
+    });
+  }
+  if (typeof KL_CLOUD !== 'undefined' && KL_CLOUD.hydratePrefs) KL_CLOUD.hydratePrefs();
   var launchedCustom = null;
   try {
     var qs = new URLSearchParams(location.search || '');
@@ -7195,7 +7437,7 @@ function boot() {
 window.KL_ON_PAUSE = function () {
   AU.setAudioPaused(true);
   SV.save();
-  if (typeof KL_CLOUD !== 'undefined' && KL_CLOUD.syncNativePush) KL_CLOUD.syncNativePush(SV.d);
+  if (typeof KL_CLOUD !== 'undefined' && KL_CLOUD.scheduleNativePush) KL_CLOUD.scheduleNativePush(true);
 };
 
 window.KL_ON_RESUME = function () {
